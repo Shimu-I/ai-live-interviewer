@@ -6,10 +6,14 @@ We decode the browser's recording to raw audio ourselves (instead of letting
 faster-whisper do it) because faster-whisper's built-in decoder passes an
 option to PyAV that some PyAV versions reject ("unexpected keyword argument
 'metadata_errors'"). Handing Whisper a ready-made audio array sidesteps that.
+
+Two modes: the final transcript (accurate, beam search) and "fast" partial
+transcripts used for the live words-as-you-speak display (greedy decoding).
 """
 import logging
 import shutil
 import subprocess
+import threading
 from functools import lru_cache
 
 from fastapi import HTTPException
@@ -19,6 +23,8 @@ from app.config import settings
 log = logging.getLogger("uvicorn.error")
 
 SAMPLE_RATE = 16000
+SILENCE_RMS = 0.002  # quieter than this is treated as silence (avoids "Thank you." hallucinations)
+_lock = threading.Lock()  # one transcription at a time on the shared model
 
 
 @lru_cache(maxsize=1)
@@ -83,7 +89,7 @@ def _decode_audio(path: str):
             raise RuntimeError(f"PyAV: {type(e1).__name__}: {e1} | ffmpeg: {e2}")
 
 
-def transcribe_audio(file_path: str) -> str:
+def transcribe_audio(file_path: str, fast: bool = False) -> str:
     try:
         model = _get_model()
     except Exception as e:
@@ -93,11 +99,21 @@ def transcribe_audio(file_path: str) -> str:
         )
 
     try:
+        import numpy as np
+
         audio = _decode_audio(file_path)
         if audio.size < SAMPLE_RATE * 0.3:  # under ~0.3 s of audio
             return ""
-        segments, _info = model.transcribe(audio, beam_size=5)
-        return " ".join(seg.text.strip() for seg in segments).strip()
+        if float(np.sqrt(np.mean(np.square(audio)))) < SILENCE_RMS:
+            return ""
+        with _lock:
+            segments, _info = model.transcribe(
+                audio,
+                beam_size=1 if fast else 5,
+                vad_filter=False,
+                condition_on_previous_text=False,
+            )
+            return " ".join(seg.text.strip() for seg in segments).strip()
     except Exception as e:
         log.exception("Transcription failed")
         raise HTTPException(status_code=500, detail=f"Transcription failed: {type(e).__name__}: {e}")
