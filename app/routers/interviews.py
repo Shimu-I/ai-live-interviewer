@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, Request, Form, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, Form, HTTPException
 from fastapi.responses import RedirectResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
@@ -12,6 +12,7 @@ from app.deps import get_current_user
 from app.models.user import User
 from app.models.interview import Interview, InterviewStatus, InterviewType, Difficulty
 from app.models.interview_message import InterviewMessage, Speaker
+from app.services.evaluation import ensure_pending_evaluation, run_evaluation
 
 router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
@@ -128,14 +129,25 @@ class EndIn(BaseModel):
 def end_interview(
     interview_id: str,
     body: EndIn,
+    background_tasks: BackgroundTasks,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """Marks the interview finished and starts writing the performance report
+    in the background. Safe to call twice (the second call changes nothing)."""
     interview = _get_owned_interview(interview_id, user, db)
+
+    if body.status not in ("COMPLETED", "QUIT", "TIME_EXPIRED"):
+        raise HTTPException(status_code=400, detail="Invalid end status.")
+    if interview.status in (InterviewStatus.COMPLETED, InterviewStatus.QUIT, InterviewStatus.TIME_EXPIRED):
+        return JSONResponse({"ok": True, "already_ended": True})
 
     interview.status = InterviewStatus(body.status)
     interview.ended_at = datetime.utcnow()
     if body.actual_duration is not None:
-        interview.actual_duration = body.actual_duration
+        interview.actual_duration = max(0, min(body.actual_duration, interview.duration + 30))
     db.commit()
+
+    ensure_pending_evaluation(db, interview)
+    background_tasks.add_task(run_evaluation, interview.id)
     return JSONResponse({"ok": True})
