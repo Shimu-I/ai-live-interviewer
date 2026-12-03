@@ -10,6 +10,7 @@ from app.models.interview_message import InterviewMessage
 from app.models.practice_question import PracticeQuestion
 from app.models.question_bookmark import QuestionBookmark
 from app.models.analytics_snapshot import AnalyticsSnapshot
+from app.models.interview_evaluation import InterviewEvaluation
 
 __all__ = [
     "User",
@@ -18,4 +19,5 @@ __all__ = [
     "PracticeQuestion",
     "QuestionBookmark",
     "AnalyticsSnapshot",
+    "InterviewEvaluation",
 ]
