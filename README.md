@@ -102,10 +102,10 @@ Status legend: ✅ Done · 🚧 In progress · ⬜ Not started
 | **0** | Project foundation: folder structure, README, docs, update/ZIP tooling | ✅ Done |
 | **1** | Landing page, interview setup UI, basic auth, DB schema, interview creation | ✅ Done (this step) |
 | **2** | Voice MVP: mic, voice orb, live transcript, start/stop — rebuilt on a **free local stack** (Ollama + Whisper + Piper) | ✅ Done (this step) |
-| **3** | Interview Orchestrator: memory manager, topic manager, question strategy engine, follow-up engine, timer/time intelligence | ⬜ Not started |
+| **3** | Interview Orchestrator: memory manager, topic manager, question strategy engine, follow-up engine, timer/time intelligence | 🚧 Time intelligence done (wrap-up and time-up interruptions); topic tracking, memory and follow-up engine not started |
 | **4** | Advanced interview: adaptive difficulty, resume analysis, job-description analysis, STAR detection, answer-length handling | ⬜ Not started |
-| **5** | Evaluation: interview summary, strengths/weaknesses, scored feedback, transcript (MD/TXT/PDF later), interview history | ⬜ Not started |
-| **6** | Dashboard: overview stats, interview history (all/completed/quit/expired/failed), interview details, practice center, bookmarks, analytics over time, role statistics, recent activity | ⬜ Not started |
+| **5** | Evaluation: interview summary, strengths/weaknesses, scored feedback, transcript (MD/TXT/PDF later), interview history | ✅ Done (PDF export still to come) |
+| **6** | Dashboard: overview stats, interview history (all/completed/quit/expired/failed), interview details, practice center, bookmarks, analytics over time, role statistics, recent activity | 🚧 Per-user dashboard, history, analytics, role stats and activity done; practice center and bookmarks not started |
 | **7** | Advanced/production: interview replay, cost monitoring & rate limiting, security hardening, deployment | ⬜ Not started |
 
 We execute **one phase/step at a time**, and this table (plus the Progress Log below)
@@ -233,6 +233,33 @@ Prisma schema will be created in Phase 1 (`backend/prisma/schema.prisma`).
 - `scripts/setup-local-ai.sh` — one-time: pulls the Ollama model, downloads the
   Piper voice, pre-downloads the Whisper model.
 - OpenAI code is still in the repo but unused; `OPENAI_API_KEY` is no longer needed.
+
+### Step 3 — Live streaming, time awareness, evaluation and per-user dashboard (done)
+- **Streaming replies:** `app/services/llm.py` streams the Ollama reply and splits it into sentences
+  (`text_utils.pop_sentences`); each sentence is voiced by Piper as soon as it is written, so the
+  interviewer starts talking after the first sentence. The browser shows the words one at a time,
+  in step with the audio.
+- **Live transcription of you:** while you speak, the recording so far is sent for quick draft
+  transcripts (`POST .../partial-transcript`, greedy Whisper) and appears word by word; the final
+  accurate transcript replaces it when you click Stop.
+- **Time awareness (`services/timing.py`):** at about 15% of the interview left (20-60 s) the
+  interviewer cuts in — "time to wrap up" — even mid-answer (your answer so far is kept). At zero it
+  cuts in again — "sorry, we're out of time" — and ends the interview. The AI's own replies also
+  receive the time remaining and switch to closing remarks.
+- **Performance report:** when an interview ends, the AI judges it like a hiring manager
+  (`services/evaluation.py`, background job, ~1-3 min on CPU): overall + 5 skill scores, verdict,
+  strengths, weaknesses, how to improve, question-by-question feedback, plus speaking metrics
+  (`services/metrics.py`). Stored in the new `interview_evaluations` table (created automatically).
+- **Per-user dashboard (`/dashboard`):** interviews given, practice minutes, score trend, skill
+  breakdown, weak areas, improvement tips, role stats, 14-day activity and streak, filterable history.
+  Every query is filtered by the signed-in user. Report page: `/interviews/{id}/report`; transcript
+  downloads (`.md`, `.txt`) from the report page.
+- Tests: `python -m unittest discover -s tests -t .` (pure logic), `python tests/integration/check_*.py`
+  (endpoints and report generator with stand-ins), `node tests/js/test_voice_utils.js` and
+  `node tests/js/sim_interview_flow.js` (browser logic).
+- **Not yet built:** topic tracking / follow-up engine (Phase 3), practice center and bookmarks
+  (Phase 6), PDF export. Reports use your local model, so their quality depends on it; set
+  `OLLAMA_EVAL_MODEL` for a stronger judge.
 
 ### How to Run This Right Now
 ```bash

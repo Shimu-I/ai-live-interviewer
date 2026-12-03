@@ -2,6 +2,20 @@
 
 All notable changes to this project are logged here, most recent first.
 
+## [Step 3] — Live streaming, time awareness, performance reports, per-user dashboard
+- Interviewer replies stream sentence by sentence (LLM -> sentence splitter -> Piper); words appear
+  one at a time in step with the voice. Piper now stays loaded in memory (falls back to the command).
+- Live word-by-word draft transcription of the candidate while speaking (`partial-transcript`).
+- Wrap-up warning at ~15% time left and "sorry, out of time" cutoff at zero, including mid-answer;
+  time remaining is also given to the AI each turn.
+- End-of-interview AI evaluation (scores, verdict, strengths, weaknesses, tips, per-question
+  feedback, speaking metrics) written in the background and stored in `interview_evaluations`.
+- `/dashboard` (per user): totals, practice minutes, score trend, skill breakdown, weak areas,
+  tips, role stats, activity/streak, filterable history. `/interviews/{id}/report` with
+  `.md`/`.txt` transcript downloads. Login/signup now land on the dashboard.
+- `/end` is idempotent; interviews are evaluated once. New optional `OLLAMA_EVAL_MODEL`.
+- Added unit, integration and browser-logic tests under `tests/`.
+
 ## [Fix] — Speech-to-text crash: "open() got an unexpected keyword argument 'metadata_errors'"
 - faster-whisper's built-in audio decoder passes an option some PyAV versions reject. The app now
   decodes the recording itself (basic PyAV calls, ffmpeg as fallback) and gives Whisper the raw audio.
