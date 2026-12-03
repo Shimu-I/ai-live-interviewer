@@ -12,3 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
     sync();
   });
 });
+
+// Remember the browser's time zone so the dashboard's "today", streaks and
+// activity chart follow the user's local clock instead of UTC.
+document.cookie = "tz_offset=" + new Date().getTimezoneOffset() + "; path=/; max-age=31536000; SameSite=Lax";
