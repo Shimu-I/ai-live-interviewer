@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     ollama_host: str = "http://localhost:11434"
     ollama_model: str = "llama3.2"
 
+    # Model used to write the end-of-interview performance report. Leave empty
+    # to reuse OLLAMA_MODEL. A bigger model (e.g. qwen2.5:7b) judges better but
+    # is slower on CPU; the report is written in the background after you finish.
+    ollama_eval_model: str = ""
+
     # Speech-to-text: faster-whisper, runs locally on CPU. Downloads the model
     # automatically on first use (cached under ~/.cache/huggingface).
     whisper_model: str = "base.en"

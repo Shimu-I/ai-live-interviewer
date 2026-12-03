@@ -1,61 +1,74 @@
 """
-Generates the AI interviewer's next message using a local Ollama model — no
-API key, no per-token cost, runs entirely on your machine.
+Streams the AI interviewer's reply from a local Ollama model, one finished
+sentence at a time, so the voice can start speaking after the first sentence
+instead of waiting for the whole answer. No API key, no per-token cost.
+
 Requires Ollama running locally with a model pulled:  ollama pull llama3.2
 """
+import json
+
 import httpx
-from fastapi import HTTPException
 
 from app.config import settings
-from app.models.interview import Interview
-from app.models.interview_message import InterviewMessage
-from app.services.prompt_builder import build_instructions
+from app.services.text_utils import pop_sentences
+
+OPENING_NUDGE = "(The interview is starting now. Greet the candidate briefly and ask your first question.)"
 
 
-def _history_to_messages(history: list[InterviewMessage]) -> list[dict]:
-    role_map = {"AI": "assistant", "USER": "user"}
-    return [{"role": role_map[m.speaker.value], "content": m.content} for m in history]
+class LLMError(Exception):
+    """Raised when the local model can't be reached or misbehaves."""
 
 
-async def generate_ai_message(interview: Interview, history: list[InterviewMessage]) -> str:
-    """history = the interview's messages so far, oldest first. Returns the AI's
-    next message as plain text (spoken via TTS by the caller)."""
-    messages = [{"role": "system", "content": build_instructions(interview)}]
-    messages.extend(_history_to_messages(history))
-
+async def stream_sentences(system_prompt: str, history: list):
+    """
+    history = [{"role": "assistant"|"user", "content": str}, ...] oldest first.
+    Async generator yielding complete, speakable sentences as the model writes them.
+    """
+    messages = [{"role": "system", "content": system_prompt}] + list(history)
     if not history:
-        messages.append({
-            "role": "user",
-            "content": "(The interview is starting now. Greet the candidate briefly and ask your first question.)",
-        })
+        messages.append({"role": "user", "content": OPENING_NUDGE})
 
     payload = {
         "model": settings.ollama_model,
         "messages": messages,
-        "stream": False,
-        "keep_alive": "30m",  # keep the model loaded in RAM between turns
-        "options": {"temperature": 0.7, "num_predict": 160},  # cap reply length = faster
+        "stream": True,
+        "keep_alive": "30m",  # keep the model in RAM between turns
+        "options": {"temperature": 0.7, "num_predict": 160, "num_ctx": 4096},
     }
 
+    buffer = ""
     try:
-        async with httpx.AsyncClient(timeout=180.0) as client:
-            response = await client.post(f"{settings.ollama_host}/api/chat", json=payload)
+        timeout = httpx.Timeout(180.0, connect=10.0)
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            async with client.stream("POST", f"{settings.ollama_host}/api/chat", json=payload) as response:
+                if response.status_code >= 400:
+                    body = (await response.aread()).decode("utf-8", errors="ignore")
+                    raise LLMError(f"Ollama error ({response.status_code}): {body[:300]}")
+                async for line in response.aiter_lines():
+                    if not line.strip():
+                        continue
+                    data = json.loads(line)
+                    if data.get("error"):
+                        raise LLMError(f"Ollama error: {data['error']}")
+                    piece = (data.get("message") or {}).get("content", "")
+                    if piece:
+                        buffer += piece
+                        sentences, buffer = pop_sentences(buffer)
+                        for sentence in sentences:
+                            yield sentence
+                    if data.get("done"):
+                        break
     except httpx.ConnectError:
-        raise HTTPException(
-            status_code=503,
-            detail=(
-                f"Couldn't reach Ollama at {settings.ollama_host}. Make sure Ollama is "
-                f"running (`ollama serve`) and the model is pulled: `ollama pull {settings.ollama_model}`."
-            ),
+        raise LLMError(
+            f"Couldn't reach Ollama at {settings.ollama_host}. Make sure Ollama is running "
+            f"(`ollama serve`) and the model is pulled: `ollama pull {settings.ollama_model}`."
         )
+    except httpx.ReadTimeout:
+        raise LLMError("The local model took too long to answer. Try a smaller model (see OLLAMA_MODEL in .env).")
 
-    if response.status_code >= 400:
-        raise HTTPException(status_code=502, detail=f"Ollama error ({response.status_code}): {response.text}")
-
-    content = response.json().get("message", {}).get("content", "").strip()
-    if not content:
-        raise HTTPException(status_code=502, detail="Ollama returned an empty response.")
-    return content
+    sentences, _ = pop_sentences(buffer, final=True)
+    for sentence in sentences:
+        yield sentence
 
 
 def warm_up() -> None:
