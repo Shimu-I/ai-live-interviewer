@@ -5,7 +5,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.database import Base, engine
 from app import models  # noqa: F401 — ensures all models are registered before create_all
-from app.routers import auth, pages, interviews, realtime, voice_local
+from app.routers import auth, pages, interviews, realtime, voice_local, dashboard
 
 app = FastAPI(title="AI Live Interviewer")
 
@@ -20,6 +20,7 @@ app.include_router(auth.router)
 app.include_router(interviews.router)
 app.include_router(realtime.router)  # optional paid path (OpenAI) — unused by default
 app.include_router(voice_local.router)  # default: free local voice pipeline
+app.include_router(dashboard.router)  # per-user dashboard, reports, transcript downloads
 
 
 @app.middleware("http")
@@ -35,7 +36,7 @@ async def redirect_wildcard_host(request: Request, call_next):
 
 @app.on_event("startup")
 def warm_up_models():
-    """Preload the LLM and speech-to-text model in the background so the first
+    """Preload the LLM, speech-to-text model and voice in the background so the first
     interview turn isn't slow. Failures are ignored (e.g. Ollama not running yet)."""
     import threading
 
@@ -50,6 +51,11 @@ def warm_up_models():
             _get_model()
         except Exception as e:
             print(f"[warm-up] Speech-to-text not preloaded: {e}")
+        try:
+            from app.services.tts import warm_up_voice
+            warm_up_voice()
+        except Exception as e:
+            print(f"[warm-up] Voice not preloaded: {e}")
 
     threading.Thread(target=work, daemon=True).start()
 

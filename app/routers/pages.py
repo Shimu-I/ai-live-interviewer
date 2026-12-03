@@ -6,6 +6,7 @@ from app.database import get_db
 from app.deps import get_current_user_optional, get_current_user
 from app.models.user import User
 from app.models.interview import Interview
+from app.services.timing import wrap_up_seconds
 
 router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
@@ -61,5 +62,11 @@ def interview_live(
             "interview_ready.html", {"request": request, "user": user, "interview": interview}
         )
     return templates.TemplateResponse(
-        "interview_live.html", {"request": request, "user": user, "interview": interview}
+        "interview_live.html",
+        {
+            "request": request,
+            "user": user,
+            "interview": interview,
+            "wrap_up_seconds": wrap_up_seconds(interview.duration),
+        },
     )

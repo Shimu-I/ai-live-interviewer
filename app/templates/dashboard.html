@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — AI Live Interviewer{% endblock %}
+{% block content %}
+<div class="page dashboard">
+
+  <div class="dash-head">
+    <div>
+      <h1>Welcome back, {{ user.full_name or user.email.split('@')[0] }}</h1>
+      <p class="subtitle" style="margin-bottom:0;">Your personal interview practice dashboard. Only you can see it.</p>
+    </div>
+    <a class="btn" href="/setup">Start new interview</a>
+  </div>
+
+  {% if not d.has_data %}
+  <div class="card empty-state">
+    <h2>No interviews yet</h2>
+    <p class="hint">Finish your first interview and this page fills up with your progress: scores, weak areas, practice time and activity.</p>
+    <a class="btn" href="/setup">Start your first interview</a>
+  </div>
+  {% endif %}
+
+  {% if d.has_data %}
+  <div class="stat-grid">
+    <div class="stat-card">
+      <span class="stat-label">Interviews given</span>
+      <span class="stat-value">{{ d.totals.given }}</span>
+      <span class="stat-note">{{ d.totals.completed }} completed · {{ d.totals.quit }} quit · {{ d.totals.expired }} timed out</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Practice time</span>
+      <span class="stat-value">{{ d.minutes_total }}<small> min</small></span>
+      <span class="stat-note">avg {{ d.minutes_avg }} min per interview</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Average score</span>
+      <span class="stat-value">{{ d.scores.avg if d.scores.avg is not none else '—' }}</span>
+      <span class="stat-note">
+        {% if d.scores.trend is not none %}
+          {{ '▲' if d.scores.trend >= 0 else '▼' }} {{ d.scores.trend|abs }} vs earlier ·
+        {% endif %}
+        best {{ d.scores.best if d.scores.best is not none else '—' }}
+      </span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Day streak</span>
+      <span class="stat-value">{{ d.activity.streak }}<small> {{ 'day' if d.activity.streak == 1 else 'days' }}</small></span>
+      <span class="stat-note">{{ d.activity.week_interviews }} interview{{ '' if d.activity.week_interviews == 1 else 's' }} this week</span>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h2>Score over time</h2>
+      {% if d.score_history %}
+      <div class="bar-chart">
+        {% for p in d.score_history %}
+        <a class="bar-col" href="/interviews/{{ p.id }}/report" title="{{ p.role }}: {{ p.score }}">
+          <span class="bar-val">{{ p.score }}</span>
+          <div class="bar {{ score_class(p.score) }}" style="height: {{ p.score }}%"></div>
+          <span class="bar-label">{{ p.date }}</span>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="hint">Your scores appear here once a performance report has been written.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Skill breakdown</h2>
+      {% if d.categories %}
+        {% for c in d.categories %}
+        <div class="hbar-row">
+          <div class="hbar-top"><span>{{ c.label }}</span><strong>{{ c.avg }}</strong></div>
+          <div class="hbar"><span class="{{ score_class(c.avg) }}" style="width: {{ c.avg }}%"></span></div>
+        </div>
+        {% endfor %}
+        <p class="hint" style="margin-top:12px;">Weakest first. Work on <strong>{{ d.weakest|join(' and ') }}</strong> next.</p>
+      {% else %}
+      <p class="hint">Skill scores appear after your first performance report.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h2>Where you're lacking</h2>
+      {% if d.weaknesses %}
+      <ul class="plain-list">{% for w in d.weaknesses %}<li>{{ w }}</li>{% endfor %}</ul>
+      {% else %}<p class="hint">Nothing yet. Weak points from your reports are collected here.</p>{% endif %}
+    </div>
+    <div class="card">
+      <h2>How to grow stronger</h2>
+      {% if d.tips %}
+      <ul class="plain-list">{% for t in d.tips %}<li>{{ t }}</li>{% endfor %}</ul>
+      {% else %}<p class="hint">Improvement tips from your reports are collected here.</p>{% endif %}
+      {% if d.strengths %}
+      <h3 class="mini-head">Your strengths</h3>
+      <ul class="plain-list good">{% for s in d.strengths %}<li>{{ s }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h2>Interviews by role</h2>
+      <table class="table">
+        <thead><tr><th>Role</th><th>Interviews</th><th>Minutes</th><th>Avg score</th></tr></thead>
+        <tbody>
+        {% for r in d.roles %}
+          <tr><td>{{ r.role }}</td><td>{{ r.count }}</td><td>{{ r.minutes }}</td>
+              <td>{% if r.avg_score is not none %}<span class="pill-score {{ score_class(r.avg_score) }}">{{ r.avg_score }}</span>{% else %}—{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Activity, last 14 days</h2>
+      <div class="activity-chart">
+        {% for day in d.activity.days %}
+        <div class="activity-col" title="{{ day.weekday }} {{ day.label }}: {{ day.count }} interview(s), {{ day.minutes }} min">
+          <div class="activity-bar" style="height: {{ day.pct }}%"></div>
+          <span class="bar-label">{{ day.label }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      <p class="hint" style="margin-top:10px;">
+        {{ d.activity.active_days }} active day{{ '' if d.activity.active_days == 1 else 's' }} ·
+        {{ d.activity.week_minutes }} min practiced this week
+      </p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-head">
+      <h2 style="margin:0;">Interview history</h2>
+      <div class="chips">
+        <a class="chip {{ 'active' if status == 'all' else '' }}" href="/dashboard">All</a>
+        <a class="chip {{ 'active' if status == 'completed' else '' }}" href="/dashboard?status=completed">Completed</a>
+        <a class="chip {{ 'active' if status == 'quit' else '' }}" href="/dashboard?status=quit">Quit early</a>
+        <a class="chip {{ 'active' if status == 'expired' else '' }}" href="/dashboard?status=expired">Time ran out</a>
+      </div>
+    </div>
+    {% if d.history %}
+    <div class="table-scroll">
+    <table class="table">
+      <thead><tr><th>Role</th><th>Date</th><th>Duration</th><th>Status</th><th>Score</th><th></th></tr></thead>
+      <tbody>
+      {% for h in d.history %}
+        <tr>
+          <td>{{ h.role }}<br><span class="hint">{{ h.type }}</span></td>
+          <td>{{ h.date_label }}<br><span class="hint">{{ h.time_label }}</span></td>
+          <td>{{ h.duration_label }}</td>
+          <td><span class="badge badge-{{ h.status_class }}">{{ h.status_label }}</span></td>
+          <td>
+            {% if h.score is not none %}<span class="pill-score {{ score_class(h.score) }}">{{ h.score }}</span>
+            {% elif h.eval_status == 'PENDING' %}<span class="hint">writing report…</span>
+            {% else %}—{% endif %}
+          </td>
+          <td class="right">
+            {% if h.status == 'CREATED' %}<a href="/interviews/{{ h.id }}/live">Start</a>
+            {% else %}<a href="/interviews/{{ h.id }}/report">View report</a>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% if d.history_total > d.history|length %}<p class="hint">Showing the latest {{ d.history|length }} of {{ d.history_total }}.</p>{% endif %}
+    {% else %}
+    <p class="hint">No interviews match this filter.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

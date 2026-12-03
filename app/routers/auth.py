@@ -41,7 +41,7 @@ def signup_submit(
     db.refresh(user)
 
     token = create_access_token(user.id)
-    response = RedirectResponse(url="/setup", status_code=303)
+    response = RedirectResponse(url="/dashboard", status_code=303)
     response.set_cookie(COOKIE_NAME, token, max_age=COOKIE_MAX_AGE, httponly=True)
     return response
 
@@ -67,7 +67,7 @@ def login_submit(
         )
 
     token = create_access_token(user.id)
-    response = RedirectResponse(url="/setup", status_code=303)
+    response = RedirectResponse(url="/dashboard", status_code=303)
     response.set_cookie(COOKIE_NAME, token, max_age=COOKIE_MAX_AGE, httponly=True)
     return response
 

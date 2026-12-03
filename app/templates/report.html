@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Interview report — AI Live Interviewer{% endblock %}
+{% block content %}
+<div class="page report">
+
+  <div class="dash-head">
+    <div>
+      <h1>{{ interview.job_role }}</h1>
+      <p class="subtitle" style="margin-bottom:0;">
+        {{ interview.interview_type.value.title() }} · {{ interview.difficulty.value.title() }} ·
+        {{ status_label }} · {{ duration_label }} of {{ interview.duration // 60 }} min · {{ date_label }}
+      </p>
+    </div>
+    <div class="head-actions">
+      <a class="btn btn-secondary" href="/dashboard">Dashboard</a>
+      <a class="btn" href="/setup">New interview</a>
+    </div>
+  </div>
+
+  {% if not finished %}
+  <div class="card">
+    <h2>This interview isn't finished</h2>
+    <p class="hint">The report is written once an interview ends.</p>
+    {% if interview.status.value == 'CREATED' %}<a class="btn" href="/interviews/{{ interview.id }}/live">Start it now</a>{% endif %}
+  </div>
+
+  {% elif not evaluation or evaluation.status == 'PENDING' %}
+  <div class="card report-pending" id="pending-card">
+    <h2>Your interviewer is writing your report…</h2>
+    <p class="hint" id="pending-note">A local AI model reads your whole interview and judges it. On a CPU this usually takes 1 to 3 minutes. You can leave this page open, it refreshes by itself.</p>
+    <div class="spinner"></div>
+  </div>
+
+  {% elif evaluation.status == 'FAILED' %}
+  <div class="card">
+    <h2>The report couldn't be written</h2>
+    <p class="error-box">{{ evaluation.error or 'Unknown error.' }}</p>
+    <p class="hint">Make sure Ollama is running, then try again.</p>
+    <button class="btn" id="retry-btn">Try again</button>
+  </div>
+
+  {% elif evaluation.status == 'SKIPPED' %}
+  <div class="card">
+    <h2>Nothing to evaluate</h2>
+    <p class="hint">{{ evaluation.summary }}</p>
+  </div>
+
+  {% else %}
+  <div class="card verdict">
+    <div class="score-ring {{ score_class(evaluation.overall_score) }}" style="--p: {{ evaluation.overall_score }}">
+      <span>{{ evaluation.overall_score }}</span>
+    </div>
+    <div>
+      <h2 style="margin-bottom:6px;">Interviewer's verdict</h2>
+      <p style="margin:0;">{{ evaluation.summary }}</p>
+      {% if evaluation.model_used %}<p class="hint" style="margin-top:8px;">Written by {{ evaluation.model_used }} running on your computer. Treat the scores as guidance, not a final judgement.</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h2>Scores by skill</h2>
+      {% for key in CATEGORY_KEYS %}
+      {% set v = evaluation.category_scores[key] %}
+      <div class="hbar-row">
+        <div class="hbar-top"><span>{{ CATEGORY_LABELS[key] }}</span><strong>{{ v }}</strong></div>
+        <div class="hbar"><span class="{{ score_class(v) }}" style="width: {{ v }}%"></span></div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="card">
+      <h2>How you spoke</h2>
+      {% set m = evaluation.speaking_metrics or {} %}
+      <div class="metric-grid">
+        <div><strong>{{ m.answers_given or 0 }}</strong><span>answers given</span></div>
+        <div><strong>{{ m.total_words or 0 }}</strong><span>words spoken</span></div>
+        <div><strong>{{ m.avg_words_per_answer or 0 }}</strong><span>words per answer</span></div>
+        <div><strong>{{ m.very_short_answers or 0 }}</strong><span>very short answers</span></div>
+        <div><strong>{{ m.fillers_per_100_words or 0 }}</strong><span>fillers per 100 words</span></div>
+        <div><strong>{% if m.vocabulary_diversity is not none and m.vocabulary_diversity is defined %}{{ m.vocabulary_diversity }}%{% else %}—{% endif %}</strong><span>vocabulary variety</span></div>
+      </div>
+      {% if m.filler_breakdown %}
+      <p class="hint" style="margin-top:10px;">Filler words: {% for word, n in m.filler_breakdown.items() %}"{{ word }}" × {{ n }}{{ ', ' if not loop.last }}{% endfor %}.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="three-col">
+    <div class="card"><h2>Strengths</h2>
+      <ul class="plain-list good">{% for s in evaluation.strengths %}<li>{{ s }}</li>{% else %}<li class="hint">None noted.</li>{% endfor %}</ul></div>
+    <div class="card"><h2>Where you're lacking</h2>
+      <ul class="plain-list">{% for w in evaluation.weaknesses %}<li>{{ w }}</li>{% else %}<li class="hint">None noted.</li>{% endfor %}</ul></div>
+    <div class="card"><h2>How to improve</h2>
+      <ul class="plain-list">{% for t in evaluation.improvement_tips %}<li>{{ t }}</li>{% else %}<li class="hint">None noted.</li>{% endfor %}</ul></div>
+  </div>
+
+  {% if evaluation.question_feedback %}
+  <div class="card">
+    <h2>Question by question</h2>
+    {% for q in evaluation.question_feedback %}
+    <div class="qa-card">
+      <div class="qa-top"><strong>{{ q.question }}</strong>
+        {% if q.score is not none %}<span class="pill-score {{ score_class(q.score) }}">{{ q.score }}</span>{% endif %}</div>
+      {% if q.answer_summary %}<p class="hint" style="margin:4px 0;">You said: {{ q.answer_summary }}</p>{% endif %}
+      <p style="margin:4px 0 0;">{{ q.feedback }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endif %}
+
+  {% if finished %}
+  <div class="card">
+    <div class="table-head">
+      <h2 style="margin:0;">Transcript</h2>
+      <div class="chips">
+        <a class="chip" href="/interviews/{{ interview.id }}/download?format=md">Download .md</a>
+        <a class="chip" href="/interviews/{{ interview.id }}/download?format=txt">Download .txt</a>
+      </div>
+    </div>
+    <div class="transcript" style="max-height:none;">
+      {% for m in messages %}
+      <div class="transcript-line {{ 'ai' if m.speaker.value == 'AI' else 'user' }}">
+        <span class="transcript-speaker">{{ 'Interviewer' if m.speaker.value == 'AI' else 'You' }}</span>
+        <div>{{ m.content }}</div>
+      </div>
+      {% else %}<p class="hint">No messages were recorded.</p>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% if finished and (not evaluation or evaluation.status == 'PENDING') %}
+<script>
+  // Refresh by itself once the report is written.
+  (function poll() {
+    fetch("/api/interviews/{{ interview.id }}/evaluation-status").then(r => r.json()).then(d => {
+      if (d.status !== "PENDING" && d.status !== "NONE") location.reload();
+      else setTimeout(poll, 4000);
+    }).catch(() => setTimeout(poll, 6000));
+  })();
+</script>
+{% endif %}
+{% if finished and evaluation and evaluation.status == 'FAILED' %}
+<script>
+  document.getElementById("retry-btn").addEventListener("click", async (e) => {
+    e.target.disabled = true; e.target.textContent = "Starting…";
+    await fetch("/api/interviews/{{ interview.id }}/evaluate", { method: "POST" });
+    location.reload();
+  });
+</script>
+{% endif %}
+{% endblock %}

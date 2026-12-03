@@ -12,8 +12,9 @@
     {% if interview.status.value in ("COMPLETED", "QUIT", "TIME_EXPIRED") %}
       <p class="hint">
         This interview has ended (status: <code>{{ interview.status.value }}</code>).
-        Interview history and transcript downloads are coming in a later phase.
       </p>
+      <a class="btn" href="/interviews/{{ interview.id }}/report" style="margin-top:12px; display:inline-block;">View performance report</a>
+      <a class="btn btn-secondary" href="/dashboard" style="margin-top:12px; display:inline-block;">Dashboard</a>
     {% else %}
       <p class="hint">
         When you're ready — find a quiet spot and make sure your microphone is
