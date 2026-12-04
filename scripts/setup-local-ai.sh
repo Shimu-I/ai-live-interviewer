@@ -17,8 +17,9 @@ command -v ollama >/dev/null || { echo "Ollama not found. Install from https://o
 echo "==> Pulling LLM: $MODEL (one-time download)"
 ollama pull "$MODEL"
 
-echo "==> Downloading Piper voice: $VOICE (one-time, ~60MB)"
-python -m piper.download_voices "$VOICE"
+echo "==> Downloading Piper voice: $VOICE (one-time, ~60MB) into voices/"
+mkdir -p voices
+( cd voices && python -m piper.download_voices "$VOICE" )
 
 echo "==> Downloading speech-to-text model: $WHISPER_MODEL (one-time)"
 python -c "import os; from faster_whisper import WhisperModel; WhisperModel(os.environ['WHISPER_MODEL'], device='cpu', compute_type='int8'); print('Whisper ready.')"
