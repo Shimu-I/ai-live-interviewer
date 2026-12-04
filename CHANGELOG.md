@@ -2,6 +2,14 @@
 
 All notable changes to this project are logged here, most recent first.
 
+## [Fix] — "Unable to find voice: en_US-lessac-medium"
+- The Piper voice is now looked up in a dedicated `voices/` folder (plus the project root, the
+  current folder and ~/.local/share/piper) and passed to Piper by absolute path, so it no longer
+  depends on which folder the server was started from.
+- If the voice is missing the app downloads it by itself (once; needs internet), including at startup.
+- Speech errors now say which voice file was used and what Piper actually reported.
+- `scripts/setup-local-ai.sh` downloads the voice into `voices/`.
+
 ## [Step 3] — Live streaming, time awareness, performance reports, per-user dashboard
 - Interviewer replies stream sentence by sentence (LLM -> sentence splitter -> Piper); words appear
   one at a time in step with the voice. Piper now stays loaded in memory (falls back to the command).
