@@ -327,8 +327,8 @@ Topics the interviewer should probe for each new role. Existing roles stay as th
 cd /mnt/DA6E520E6E51E433/projects_s/ai-live-interviewer
 ./scripts/run.sh
 
-# Apply a patch, then upload it
-bash ~/patches/apply-patch-0XX.sh
+# Apply a patch (the script sits in the project folder), then upload it
+bash apply-patch-0XX.sh
 git push
 
 # Run the checks
@@ -356,6 +356,7 @@ node tests/js/sim_interview_flow.js
 | 5 | AI performance report, per-user dashboard, downloads | patch 011 |
 | 6 | Voice lookup in `voices/`, auto-download, clear errors | patch 012 |
 | — | This roadmap added | patch 013 |
+| — | Contributors section and patch log added; patches run from the project folder | patch 014 |
 
 (Add a row here after every step, with the patch number.)
 
@@ -365,5 +366,6 @@ node tests/js/sim_interview_flow.js
 
 After every step I will update the tracker table in section 2, add a row to the progress
 log in section 9, and ship the change in the same patch, so this file always matches the
-project. Step numbers are permanent. If we add a new step, it gets the next free number and
+project. Every package I give you is also recorded in `docs/PATCH_LOG.md`, and you tell me
+when you have applied it. Step numbers are permanent. If we add a new step, it gets the next free number and
 the order is explained in section 2.
