@@ -10,6 +10,9 @@ every step** so that any future Claude session (or you) can open this file and k
 exactly what exists, what doesn't, and what's next. Do not delete history from the
 "Progress Log" — append to it.
 
+**Where are we, and what is next?** See [`docs/ROADMAP.md`](docs/ROADMAP.md): the numbered
+plan, every decision with its reason, hosting notes and the progress log.
+
 ---
 
 ## 1. Source Specs
