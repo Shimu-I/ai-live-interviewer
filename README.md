@@ -11,7 +11,8 @@ exactly what exists, what doesn't, and what's next. Do not delete history from t
 "Progress Log" — append to it.
 
 **Where are we, and what is next?** See [`docs/ROADMAP.md`](docs/ROADMAP.md): the numbered
-plan, every decision with its reason, hosting notes and the progress log.
+plan, every decision with its reason, hosting notes and the progress log. Every package
+delivered, and whether it was applied, is recorded in [`docs/PATCH_LOG.md`](docs/PATCH_LOG.md).
 
 ---
 
@@ -283,3 +284,21 @@ Paste this file's contents (or just say "continue from the README") at the start
 a new conversation, and ask Claude to proceed with the next unstarted phase in
 Section 4. Claude should always update Section 4's status table and append to the
 Progress Log at the end of a step.
+
+---
+
+## 8. Contributors
+
+| Who | Role | What they do |
+|-----|------|--------------|
+| **Shimu** (GitHub: [Shimu-I](https://github.com/Shimu-I)) | Project lead, product owner, tester and maintainer | Sets the vision and the features; makes the decisions (free and open-source only, Python stack, AI and ML roles, hosting goals); runs every patch on real hardware (Ubuntu, Ryzen 5, 16 GB RAM, no GPU) and reports what breaks; owns the repository and its git history |
+| **Claude** (AI assistant by Anthropic) | Software architect, developer, tester and documenter | Designs the architecture; writes the code, tests and patch scripts; researches options (for example free hosting terms); writes the documentation; keeps the roadmap and the patch log |
+| ChatGPT (early planning) | Initial feature planning | Produced the first feature lists that became `docs/spec-*.md` |
+
+An honest note on testing: Claude tests the code with stand-ins for the real AI tools, so
+what works on a real machine is confirmed by Shimu's runs. The record of what was delivered
+and what was confirmed is in [`docs/PATCH_LOG.md`](docs/PATCH_LOG.md).
+
+**Built with:** FastAPI, SQLAlchemy, Jinja2, Ollama, faster-whisper and Piper.
+
+(To change how a name is shown, edit this section.)
