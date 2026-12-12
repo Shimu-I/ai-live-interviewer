@@ -1,5 +1,7 @@
 # AI Live Interviewer
 
+[![CI](https://github.com/Shimu-I/ai-live-interviewer/actions/workflows/ci.yml/badge.svg)](https://github.com/Shimu-I/ai-live-interviewer/actions/workflows/ci.yml)
+
 A real-time, human-like AI voice interview platform. The AI interviewer conducts a
 natural, adaptive conversation with a candidate — it does **not** behave like a fixed
 questionnaire. It listens, remembers, analyzes each answer, and decides what to ask
