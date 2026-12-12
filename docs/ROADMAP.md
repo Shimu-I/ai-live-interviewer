@@ -1,7 +1,6 @@
 # AI Live Interviewer — Roadmap, Decisions and Progress
 
-*Last updated: 5 December 2026, after patch 014. Re-planned in patch 015 for a React / TypeScript app,
-CI/CD and an AI-engineering showcase.*
+*Last updated: 5 December 2026, after step 6.*
 
 This is the "where are we and where are we going" file. Come back to it any time.
 It records **the goal**, **what exists today**, **every decision with the reason behind
@@ -25,9 +24,6 @@ updated in the same patch (see "How this file is kept up to date" at the bottom)
   Engineer, RAG Engineer and NLP Engineer, each with questions specific to that role.
 - A modern, good-looking home page and app.
 - Other people can use it, without it costing you money.
-- **Portfolio-grade:** a React + TypeScript + Tailwind front end on a typed Python API, automated
-  checks on every push (CI), and visible AI-engineering work: retrieval over your resume and the
-  job description, an evaluation harness that measures the AI's quality, and live metrics.
 
 ---
 
@@ -54,26 +50,12 @@ Step numbers never change once given, so "step 7" always means the same thing.
 | 14 | Interview "brain": topic tracking, follow-up engine, adaptive difficulty | PLANNED |
 | 15 | Practice center, bookmarks, PDF export | PLANNED |
 | 16 | Security, usage limits and polish for public use | PLANNED |
-| 17 | GitHub Actions CI: checks on every push, status badge (`docs/CI_CD.md`) | DELIVERED (patch 015), confirm after the first green run |
-| 18 | API-first backend: typed JSON API under `/api/v1`, OpenAPI contract | **NEXT** |
-| 19 | RAG over your resume and the job description (embeddings and retrieval) | PLANNED |
-| 20 | Evaluation harness for the interviewer and the report writer (offline scorecards, run in CI) | PLANNED |
-| 21 | Observability: per-turn latency and quality metrics, logs, a metrics view | PLANNED |
-| 22 | Portfolio polish: architecture diagram, demo video, case-study README, screenshots | PLANNED |
 
-**Order of work (re-planned 5 December 2026):**
-17 CI, then 18 API-first backend, then 9 React foundation and home page, then 10 interview screen
-(**step 7, the live captions, is built here, inside the new screen**), then 11 dashboard and report,
-then 8 roles, then the AI-engineering showcase (19, 20, 21), then 12 provider switch, 13 hosting
-and CD, 14 interview brain, 15 practice center, 16 security, and finally 22 portfolio polish.
-
-**Why this order:** the goal is now a portfolio-grade React + TypeScript application. We build CI
-first, so every later step is checked automatically on GitHub (I cannot build or type-check a
-React app in my own workspace, but GitHub's machines can). Next comes the typed JSON API, so the
-React app is built once against a stable contract. The live captions are built inside the new
-interview screen instead of the old one, so we do not build them twice. The AI-engineering
-showcase (retrieval, evaluation, observability) comes right after the core experience works.
-Hosting comes later because what we can host depends on the front end and the provider switch.
+**Why this order:** the live-caption lag is the most painful problem, so it goes first.
+Roles are small and need no new screens, so they come second. The home page and the
+in-page report are designed *in the new front end* (steps 9 and 10) so we don't build
+them twice. Hosting comes after the front end and the provider switch, because what we can
+host depends on both.
 
 ---
 
@@ -207,47 +189,6 @@ same profiles feed the topic tracker in step 14.
 report, with a modern look in the existing forest-green theme.
 **Why:** doing it now in the old pages would mean doing it twice.
 
-### D8. CI/CD (step 17, and step 13 for CD)
-
-**Choice:** GitHub Actions for CI now; CD later through the hosting platforms plus an optional
-Docker release workflow. Details and how to read the results: `docs/CI_CD.md`.
-**Why:** it is free for public repositories, it is where recruiters look (a green badge shows the
-project is tested), and it checks the React app for us before we ever run it.
-**Trade-off:** CI cannot judge voice quality or answer quality; the evaluation harness (step 20) covers
-AI quality.
-
-### D9. The React application architecture (steps 18, 9, 10, 11)
-
-**Choice:**
-- **API-first backend (step 18):** FastAPI exposes a typed JSON API under `/api/v1` (accounts, roles,
-  interviews, dashboard, reports). FastAPI publishes an OpenAPI description, and the front end
-  **generates its TypeScript types from it**, so a backend change that breaks the front end is caught
-  by the type checker and by CI.
-- **Front end:** Next.js (App Router) with TypeScript in strict mode, Tailwind CSS, shadcn/ui
-  components, TanStack Query for server data, and Recharts for the dashboard charts.
-- **Same-origin proxy:** in development the front end proxies `/api` to FastAPI, so login cookies work
-  and the microphone keeps working on `localhost`.
-- **Tests:** Vitest for components and logic, and Playwright end-to-end tests for the interview screen
-  later.
-- **Migration:** page by page. The old pages keep working until each one is replaced.
-**Why:** this is the standard, employer-recognised stack, and the typed contract between Python and
-TypeScript is itself a good thing to show in a portfolio.
-
-### D10. The AI-engineering showcase (steps 19, 20, 21)
-
-What makes this more than a CRUD app with a chatbot. Each item is something an employer can read and
-verify.
-
-| Step | What we build | What it shows |
-|------|---------------|---------------|
-| 19 RAG | Split your resume and the job description into chunks, embed them locally, retrieve the most relevant chunks for each question, and ground the interviewer in them | Embeddings, chunking, vector search, grounding, retrieval evaluation (recall@k) |
-| 20 Evaluation harness | A fixed set of sample interviews and answers; scripted checks that score the interviewer's questions and the report writer (score calibration, JSON validity, consistency); a scorecard published from CI | Evaluating LLM systems, regression testing for prompts and models |
-| 21 Observability | Per-turn timings (time to first word, speech latency), token counts, model used, and a metrics view; structured logs | Measuring and tuning an AI system's latency and cost |
-
-**Why:** it turns "I used a local LLM" into "I built, measured and improved an AI system".
-**Honest limit:** with a small local model, scores are indicative, not exact; the harness shows
-trends and regressions, not absolute truth.
-
 ---
 
 ## 5. Step details
@@ -330,41 +271,6 @@ transcripts as PDF.
 
 Rate limits and usage caps, input checks, secrets handling, privacy notes, accessibility,
 performance and final design polish for public use.
-
-### Step 17 — GitHub Actions CI (DELIVERED, patch 015)
-
-`.github/workflows/ci.yml` with three jobs (backend checks, browser logic, API smoke test), a CI
-badge in the README, and `docs/CI_CD.md`. **Done when:** the Actions tab shows a green run after
-`git push`. The API smoke test is the first real run of the full app outside your machine, so a
-first failure there is expected to teach us something.
-
-### Step 18 — API-first backend (NEXT)
-
-Add `/api/v1` JSON endpoints for sign up, log in, log out, current user, role list, create and get
-interview, dashboard data and report data, with typed request and response models. Keep the existing
-streaming interview endpoints. Add API tests to the CI smoke test. **Done when:** everything the
-current pages show can be fetched as typed JSON, and the OpenAPI description is generated and
-checked in CI.
-
-### Step 19 — RAG over your resume and the job description
-
-Chunking, local embeddings, a small vector index, retrieval per question, and a visible "why this
-question" (which resume lines it came from). Measure retrieval with recall@k on sample data.
-
-### Step 20 — Evaluation harness
-
-Sample interviews with known answers, automatic checks for the interviewer and report writer, and a
-scorecard that CI can run and compare over time.
-
-### Step 21 — Observability
-
-Record time to first word, time to first sound, speech-to-text latency, tokens and model per turn;
-show them in a metrics view and keep structured logs.
-
-### Step 22 — Portfolio polish
-
-Architecture diagram, a short demo video, screenshots, a case-study README (problem, design, trade-offs,
-results, what I would do next), and a clean "run it yourself" guide.
 
 ---
 
@@ -451,7 +357,6 @@ node tests/js/sim_interview_flow.js
 | 6 | Voice lookup in `voices/`, auto-download, clear errors | patch 012 |
 | — | This roadmap added | patch 013 |
 | — | Contributors section and patch log added; patches run from the project folder | patch 014 |
-| 17 | CI added (GitHub Actions); roadmap re-planned for React/TypeScript and an AI-engineering showcase | patch 015 |
 
 (Add a row here after every step, with the patch number.)
 
