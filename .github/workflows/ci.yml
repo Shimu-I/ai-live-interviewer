@@ -1,0 +1,70 @@
+name: CI
+
+# Runs on every push, every pull request, and on demand (Actions tab > CI > Run workflow).
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+# A new push cancels the older run of the same branch.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend checks (Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Syntax check
+        run: python -m compileall -q app tests
+      - name: Unit tests (pure logic)
+        run: python -m unittest discover -s tests -t . -v
+      - name: Integration checks (real route code, stand-ins for the AI tools)
+        run: |
+          python tests/integration/check_stream_endpoints.py
+          python tests/integration/check_evaluation_runner.py
+          python tests/integration/check_tts_voice_lookup.py
+
+  browser-logic:
+    name: Browser logic (Node)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Syntax check
+        run: |
+          node --check app/static/js/voice.js
+          node --check app/static/js/voice-utils.js
+      - name: Helper tests
+        run: node tests/js/test_voice_utils.js
+      - name: Simulated interview (wrap-up warning and time-up cutoff)
+        run: node tests/js/sim_interview_flow.js
+
+  api-smoke:
+    name: API smoke test (real FastAPI + SQLite)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install dependencies (without the heavy speech models)
+        run: |
+          python -m pip install --upgrade pip
+          grep -v -E '^(faster-whisper|piper-tts)' requirements.txt > requirements-ci.txt
+          pip install -r requirements-ci.txt
+      - name: Run the smoke test
+        run: python -m unittest discover -s tests/api -t . -p "check_*.py" -v
