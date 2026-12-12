@@ -1,6 +1,6 @@
 # Patch Log — everything delivered, applied and discussed
 
-*Last updated: 5 December 2026, with patch 014.*
+*Last updated: 5 December 2026, with patch 015.*
 
 This file is the record of every package Claude has given Shimu, whether it was applied,
 and what we discussed and decided along the way. A new row is added with every patch.
@@ -19,17 +19,17 @@ the chat:
 
 | Count | Total |
 |-------|-------|
-| Packages delivered (all kinds), including patch 014 | **20** |
-| Patches proper (10 update zips + patch scripts 011 to 014) | **14** |
-| Applied, confirmed | 13 |
+| Packages delivered (all kinds), including patch 015 | **21** |
+| Patches proper (10 update zips + patch scripts 011 to 015) | **15** |
+| Applied, confirmed | 15 |
 | Applied, assumed | 2 |
 | Replaced by a later package | 3 |
-| Waiting for confirmation | 2 (patches 013 and 014) |
-| Discussions logged (section 3) | 14 |
+| Waiting for confirmation | 1 (patch 015) |
+| Discussions logged (section 3) | 15 |
 
-Git commits so far: 26 from `commit-history.sh`, 12 from patch 011, 3 from patch 012. Patches
-013 and 014 add 2 and 3 more, so the repository should reach **46 commits** once both are
-applied and pushed.
+Git commits so far: 26 from `commit-history.sh`, 12 from patch 011, 3 from patch 012, 2 from
+patch 013 and 3 from patch 014: **46**. Patch 015 adds 5 more, so the repository should reach
+**51 commits** once it is applied and pushed.
 
 ---
 
@@ -55,8 +55,9 @@ applied and pushed.
 | 16 | `commit-history.sh` | 26-commit history, pushed to GitHub | Confirmed |
 | 17 | `apply-patch-011.sh` | Live streaming text, wrap-up and time-up interruptions, AI performance report, per-user dashboard (12 commits) | Confirmed |
 | 18 | `apply-patch-012.sh` | Piper voice lookup in `voices/`, auto-download, clear errors (3 commits) | Confirmed |
-| 19 | `apply-patch-013.sh` | Roadmap with decisions and 16-step tracker (2 commits) | Waiting |
-| 20 | `apply-patch-014.sh` | Contributors section, this patch log, patch scripts kept out of git status (3 commits) | Waiting |
+| 19 | `apply-patch-013.sh` | Roadmap with decisions and 16-step tracker (2 commits) | Confirmed |
+| 20 | `apply-patch-014.sh` | Contributors section, this patch log, patch scripts kept out of git status (3 commits) | Confirmed |
+| 21 | `apply-patch-015.sh` | GitHub Actions CI, API smoke test, CI/CD guide, README badge, roadmap re-plan, patch log (5 commits) | Waiting |
 
 ---
 
@@ -80,6 +81,7 @@ What we talked through, and what came out of it.
 | D-12 | Repository check | 26 commits, one branch, no large files; Claude cannot push to GitHub from the chat |
 | D-13 | Roadmap talk (patch 013) | Caption lag causes, report in the same screen, free hosting facts, new AI and ML roles, front-end framework, home page; 16-step tracker |
 | D-14 | Contributors and records (patch 014) | Names and roles recorded; this log started; patch scripts run from the project folder |
+| D-15 | CI/CD and a React/TypeScript app (patch 015) | CI added now, CD planned with hosting; roadmap re-planned: typed API first, then React, then an AI-engineering showcase |
 
 ---
 
