@@ -109,6 +109,9 @@ class UserJourney(unittest.TestCase):
         dash = self.alice.get("/dashboard")
         self.assertIn("RAG Engineer", dash.text)
         self.assertIn("View report", dash.text)
+        for section in ("Skill radar", "Your focus plan", "Your strengths", "What keeps coming up", "Concrete examples", "<svg"):
+            self.assertIn(section, dash.text, section)
+        self.assertNotIn("Where you're lacking", dash.text)
         self.assertIn("RAG Engineer", self.alice.get("/dashboard?status=quit").text)
         self.assertIn("No interviews match", self.alice.get("/dashboard?status=completed").text)
 
