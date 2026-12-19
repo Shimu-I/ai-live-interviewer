@@ -20,7 +20,7 @@ from app.models.interview_message import InterviewMessage, Speaker
 from app.services.llm import stream_sentences, LLMError
 from app.services.prompt_builder import build_instructions
 from app.services.stt import transcribe_audio
-from app.services.text_utils import pick_interrupt
+from app.services.text_utils import INTERRUPT_TEXTS, pick_interrupt
 from app.services.timing import remaining_seconds, time_note, is_wrap_up
 from app.services.tts import synthesize_speech
 
@@ -188,7 +188,7 @@ async def partial_transcript(
 
 
 class InterruptIn(BaseModel):
-    kind: str  # "wrap_up" or "time_up"
+    kind: str  # "wrap_up", "closing" or "time_up"
 
 
 @router.post("/api/interviews/{interview_id}/interrupt")
@@ -198,10 +198,12 @@ async def interrupt(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """The interviewer cuts in: either 'time is almost up, let's wrap up' or
-    'sorry, we're out of time'. Saved to the transcript; returns spoken audio."""
+    """The interviewer cuts in with a fixed phrase: 'time is almost up, let's wrap up' (wrap_up),
+    'thank you, we're out of time' after the candidate finished their last answer (closing), or
+    'sorry, we're out of time' when nothing was in progress (time_up). Saved to the transcript;
+    returns spoken audio."""
     interview = _get_owned_interview(interview_id, user, db)
-    if body.kind not in ("wrap_up", "time_up"):
+    if body.kind not in INTERRUPT_TEXTS:
         raise HTTPException(status_code=400, detail="Unknown interruption type.")
 
     text = pick_interrupt(body.kind)

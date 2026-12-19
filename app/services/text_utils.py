@@ -78,6 +78,12 @@ INTERRUPT_TEXTS = {
         "I'll jump in here, because we're almost out of time. Let's wrap up. Go ahead and finish your thought.",
         "Excuse me for cutting in. We only have a little time left, so please bring your answer to a close.",
     ],
+    # Time is up and the candidate has just finished their answer: thank them and conclude.
+    "closing": [
+        "Thank you, that was helpful. We're out of time now, so I'll wrap up here. Thanks so much for speaking with me today, and best of luck.",
+        "Thanks for finishing that thought. That's all the time we have, so let's conclude here. It was a pleasure talking with you, and good luck.",
+    ],
+    # Time is up and nothing was in progress (or the candidate kept going far too long).
     "time_up": [
         "I'm sorry, but we're out of time and can't go any longer. Thank you so much for your time today. It was a pleasure speaking with you.",
         "I'm sorry to stop you there, but our time is up and we can't continue any further. Thank you for the conversation, and best of luck.",
