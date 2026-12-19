@@ -4,8 +4,9 @@
 //    words appear one at a time, in step with the voice.
 //  * While you speak, drafts of your words are transcribed every moment and
 //    appear one word at a time; the final transcript replaces the draft.
-//  * When time is nearly up the interviewer cuts in to say it's time to wrap up;
-//    at zero it cuts in again: sorry, we're out of time. Then the report is written.
+//  * When time is nearly up the interviewer cuts in to say it's time to wrap up (even mid-answer).
+//    At zero it never cuts a candidate off mid-answer: you finish your answer, then the interviewer
+//    concludes. (A very long answer is politely cut off after GRACE_SECONDS.) Then the report is written.
 document.addEventListener("DOMContentLoaded", () => {
   if (!document.getElementById("interview-root")) return;
   const U = window.VoiceUtils;
@@ -13,6 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const interviewId = window.INTERVIEW_ID;
   const TOTAL_SECONDS = window.INTERVIEW_DURATION_SECONDS;
   const WRAP_AT = window.WRAP_UP_SECONDS;
+  const GRACE_SECONDS = window.GRACE_SECONDS || 120;   // how long you may keep answering after time is up
   let secondsRemaining = TOTAL_SECONDS;
   let secondsElapsed = 0;
 
@@ -25,7 +27,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const evalStatus = $("eval-status"), reportLink = $("report-link");
 
   // ── state ───────────────────────────────────────────────────────────────
-  let ended = false, closing = false, timeUp = false;
+  let ended = false, closing = false, timeUp = false, concluding = false;
+  let graceTimer = null, interruptSpeaking = false;
   let timerStarted = false, timerInterval = null;
   let wrapNoticeGiven = false, pendingWrapUp = false, spokeAnything = false;
   // your answer
@@ -38,7 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let playing = false, stopAi = false, currentPlayFinish = null;
   const playQueue = [];
 
-  const stopped = () => ended || closing || timeUp;
+  const stopped = () => ended || closing || concluding;
 
   const LABELS = {
     idle: "Your turn \u2014 click \u201cStart answering\u201d",
@@ -95,7 +98,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function triggerWrapUp() {
-    if (wrapNoticeGiven || stopped()) return;
+    if (wrapNoticeGiven || stopped() || timeUp) return;
     wrapNoticeGiven = true;
     wrapBanner.style.display = "block";
     if (isRecording) {
@@ -109,16 +112,35 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Time is up. A candidate who is mid-answer is never cut off: they finish, click Stop, and then
+  // the interviewer concludes. If nothing is in progress we conclude straight away.
   async function triggerTimeUp() {
     if (timeUp || ended) return;
     timeUp = true;
     clearInterval(timerInterval);
+    if (isRecording) {
+      wrapBanner.textContent = "Time is up. Finish your answer, then click \u201cStop & send answer\u201d. The interviewer will then conclude.";
+      wrapBanner.style.display = "block";
+      graceTimer = setTimeout(() => concludeInterview("time_up"), GRACE_SECONDS * 1000);   // safety net
+      return;
+    }
+    wrapBanner.style.display = "none";
+    if (aiBusy || uploading || interruptSpeaking) return;   // concluded as soon as that step finishes
+    await concludeInterview("time_up");
+  }
+
+  // The closing sequence: save any answer still being recorded, speak the closing line, end the interview.
+  // kind "closing"  = the candidate has just finished their answer.
+  // kind "time_up"  = nothing was in progress (or the grace period ran out): "sorry, we're out of time".
+  async function concludeInterview(kind) {
+    if (concluding || ended) return;
+    concluding = true;
+    clearTimeout(graceTimer);
     wrapBanner.style.display = "none";
     hideAnswerControls();
-    stopAiOutput();
-    if (isRecording) { try { await finishAnswer(); } catch (e) { /* keep going */ } }
+    if (isRecording) { try { await finishAnswer(); } catch (e) { /* too short to keep */ } }
     else { await pendingUpload; }
-    await speakInterrupt("time_up");
+    await speakInterrupt(kind);
     await endInterview("TIME_EXPIRED");
   }
 
@@ -182,6 +204,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function afterAiTurn() {
     if (stopped()) return;
+    if (timeUp) { concludeInterview("time_up"); return; }
     if (!spokeAnything) { startControls.style.display = "flex"; startBtn.disabled = false; liveControls.style.display = "none"; return; }
     if (pendingWrapUp) { pendingWrapUp = false; speakInterrupt("wrap_up"); return; }
     showAnswerControls();
@@ -244,12 +267,13 @@ document.addEventListener("DOMContentLoaded", () => {
     maybeFinishAiTurn();
   }
 
-  // One-off spoken interruption (wrap-up warning or time-up).
+  // One-off spoken interruption: the wrap-up warning, or the closing line when time is up.
   async function speakInterrupt(kind) {
     stopAiOutput();
     stopAi = false;
     hideAnswerControls();
     setOrb("thinking");
+    interruptSpeaking = true;
     try {
       await pendingUpload;                         // keep the transcript in order
       const res = await fetch(`/api/interviews/${interviewId}/interrupt`, {
@@ -259,13 +283,21 @@ document.addEventListener("DOMContentLoaded", () => {
       const text = U.base64ToUtf8(res.headers.get("X-AI-Text-Base64"));
       const bytes = new Uint8Array(await res.arrayBuffer());
       // A late wrap-up warning is dropped if time ran out or the interview was ended meanwhile.
-      if (kind === "wrap_up" ? stopped() : ended) return;
-      aiLine = createLine("AI");
-      await playItem({ text, bytes, duration: U.wavDurationSeconds(bytes) });
+      const drop = kind === "wrap_up" ? (stopped() || timeUp) : ended;
+      if (!drop) {
+        aiLine = createLine("AI");
+        await playItem({ text, bytes, duration: U.wavDurationSeconds(bytes) });
+      }
     } catch (e) {
       console.error(e);
+    } finally {
+      interruptSpeaking = false;
     }
-    if (kind === "wrap_up" && !stopped()) { setOrb("idle"); showAnswerControls(); }
+    if (kind === "wrap_up" && !stopped()) {
+      if (timeUp) { await concludeInterview("time_up"); return; }   // time ran out during the warning
+      setOrb("idle");
+      showAnswerControls();
+    }
   }
 
   // ── your answer ─────────────────────────────────────────────────────────
@@ -329,7 +361,7 @@ document.addEventListener("DOMContentLoaded", () => {
       showError(reasons[e.name] || `Couldn't access your microphone (${e.name}: ${e.message}).`);
       return;
     }
-    if (stopped()) { releaseStream(); return; }
+    if (stopped() || timeUp) { releaseStream(); return; }
     recordedChunks = [];
     recordingId += 1;
     recordingMime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "audio/webm";
@@ -384,17 +416,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function afterUserAnswer() {
     if (stopped()) return;
+    if (timeUp) { await concludeInterview("closing"); return; }   // they finished their last answer
     if (pendingWrapUp) { pendingWrapUp = false; await speakInterrupt("wrap_up"); return; }
     await runAiTurn();
   }
 
   async function onRecordClick() {
     if (stopped()) return;
-    if (!isRecording) { await startRecording(); return; }
+    if (!isRecording) { if (timeUp) return; await startRecording(); return; }
     try {
       await finishAnswer();
     } catch (e) {
       showError("Couldn't process your answer. " + (e.message || ""));
+      if (timeUp) { await concludeInterview("time_up"); return; }
       showAnswerControls();
       return;
     }
@@ -405,7 +439,7 @@ document.addEventListener("DOMContentLoaded", () => {
   async function endInterview(status) {
     if (ended) return;
     ended = true; closing = true;
-    clearInterval(timerInterval);
+    clearInterval(timerInterval); clearTimeout(graceTimer);
     stopPartialLoop(); stopAiOutput(); releaseStream();
     setOrb("finished");
     startControls.style.display = answerControls.style.display = liveControls.style.display = "none";
@@ -450,7 +484,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function manualEnd() {
-    if (ended || closing) return;
+    if (ended || closing || concluding) return;
     if (!confirm("End this interview now?")) return;
     closing = true;
     hideAnswerControls();
