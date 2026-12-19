@@ -1,6 +1,6 @@
 # Patch Log — everything delivered, applied and discussed
 
-*Last updated: 5 December 2026, with patch 016.*
+*Last updated: 5 December 2026, with patch 017.*
 
 This file is the record of every package Claude has given Shimu, whether it was applied,
 and what we discussed and decided along the way. A new row is added with every patch.
@@ -19,17 +19,17 @@ the chat:
 
 | Count | Total |
 |-------|-------|
-| Packages delivered (all kinds), including patch 016 | **22** |
-| Patches proper (10 update zips + patch scripts 011 to 016) | **16** |
+| Packages delivered (all kinds), including patch 017 | **23** |
+| Patches proper (10 update zips + patch scripts 011 to 017) | **17** |
 | Applied, confirmed | 15 |
 | Applied, assumed | 2 |
 | Replaced by a later package | 3 |
-| Waiting for confirmation | 2 (patches 015 and 016) |
-| Discussions logged (section 3) | 16 |
+| Waiting for confirmation | 3 (patches 015, 016 and 017) |
+| Discussions logged (section 3) | 17 |
 
 Git commits so far: 26 from `commit-history.sh`, 12 from patch 011, 3 from patch 012, 2 from
-patch 013 and 3 from patch 014: **46**. Patch 015 adds 5 more (51), and patch 016 adds 4 (**55**), once both are
-applied and pushed.
+patch 013 and 3 from patch 014: **46**. Patch 015 adds 5 more (51), patch 016 adds 4 (55), and patch 017 adds 5 (**60**), once all
+are applied and pushed.
 
 ---
 
@@ -59,6 +59,7 @@ applied and pushed.
 | 20 | `apply-patch-014.sh` | Contributors section, this patch log, patch scripts kept out of git status (3 commits) | Confirmed |
 | 21 | `apply-patch-015.sh` | GitHub Actions CI, API smoke test, CI/CD guide, README badge, roadmap re-plan, patch log (5 commits) | Waiting |
 | 22 | `apply-patch-016.sh` | At time up the candidate finishes their answer, then the interviewer concludes; new closing phrase; four simulated-interview tests (4 commits) | Waiting |
+| 23 | `apply-patch-017.sh` | Dashboard redesign: skill radar, focus plan, strength chips and recurring-issue cards instead of long text lists (5 commits) | Waiting |
 
 ---
 
@@ -84,6 +85,7 @@ What we talked through, and what came out of it.
 | D-14 | Contributors and records (patch 014) | Names and roles recorded; this log started; patch scripts run from the project folder |
 | D-15 | CI/CD and a React/TypeScript app (patch 015) | CI added now, CD planned with hosting; roadmap re-planned: typed API first, then React, then an AI-engineering showcase |
 | D-16 | Ending an interview (patch 016) | Keep the "time is almost up" interruption as is; at zero let the person finish their answer, then the interviewer concludes |
+| D-17 | Too much text on the dashboard (patch 017) | The dashboard worked (reports and analytics showed up); the feedback lists were a wall of text, so they became a radar, a focus plan, chips and grouped issue cards |
 
 ---
 

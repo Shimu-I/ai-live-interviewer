@@ -2,6 +2,17 @@
 
 All notable changes to this project are logged here, most recent first.
 
+## [Change] — Dashboard: visuals instead of walls of text
+- The "Where you're lacking" / "How to grow stronger" / strengths lists are replaced by:
+  - **Skill radar** (SVG): your five skills as a shape, average plus a dashed line for your latest interview.
+  - **Your focus plan**: your three weakest skills with a progress bar, a next goal and one short action each.
+  - **Your strengths**: chips (with "x3" = in three interviews) instead of paragraphs.
+  - **What keeps coming up**: similar feedback from all your reports grouped into up to four cards
+    ("3 of 4 interviews"), each with a one-line headline and one tip; the full sentences are behind
+    "See all feedback".
+- Grouping is done with keywords (`analytics.classify`), not the AI, so it is instant and testable.
+- About 40% less text is visible in that area, on the sample from the user's own report data.
+
 ## [Change] — At time up, finish your answer first
 - The "time is almost up, let's wrap up" interruption is unchanged: it still cuts in, even mid-answer.
 - At zero the interviewer no longer cuts a candidate off mid-answer. A banner asks you to finish and
