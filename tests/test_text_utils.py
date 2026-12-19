@@ -61,6 +61,13 @@ class Interrupts(unittest.TestCase):
         for text in INTERRUPT_TEXTS["time_up"]:
             self.assertIn("sorry", text.lower())
 
+    def test_closing_thanks_and_concludes_without_cutting_off(self):
+        for text in INTERRUPT_TEXTS["closing"]:
+            lowered = text.lower()
+            self.assertIn("thank", lowered)
+            self.assertIn("time", lowered)
+            self.assertNotIn("sorry", lowered)      # the candidate was allowed to finish, so no apology
+
     def test_slugify(self):
         self.assertEqual(slugify("Machine Learning Engineer!"), "machine-learning-engineer")
 

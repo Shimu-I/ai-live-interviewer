@@ -141,6 +141,13 @@ async def main():
     r = await vl.interrupt("iv1", vl.InterruptIn(kind="time_up"), user, FakeDB(interview(IS.ACTIVE), []))
     text = base64.b64decode(r.headers["X-AI-Text-Base64"]).decode()
     assert "sorry" in text.lower() and r.media_type == "audio/wav" and len(saved) == 1 and saved[0].content == text
+    saved.clear()
+    r = await vl.interrupt("iv1", vl.InterruptIn(kind="closing"), user, FakeDB(interview(IS.ACTIVE), []))
+    text = base64.b64decode(r.headers["X-AI-Text-Base64"]).decode()
+    assert "thank" in text.lower() and "sorry" not in text.lower() and len(saved) == 1 and saved[0].content == text
+    saved.clear()
+    r = await vl.interrupt("iv1", vl.InterruptIn(kind="wrap_up"), user, FakeDB(interview(IS.ACTIVE), []))
+    assert r.media_type == "audio/wav" and len(saved) == 1
     try:
         await vl.interrupt("iv1", vl.InterruptIn(kind="bogus"), user, FakeDB(interview(IS.ACTIVE), []))
         raise SystemExit("bogus kind accepted")
