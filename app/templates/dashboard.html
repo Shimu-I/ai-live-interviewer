@@ -67,38 +67,99 @@
     </div>
 
     <div class="card">
-      <h2>Skill breakdown</h2>
-      {% if d.categories %}
-        {% for c in d.categories %}
-        <div class="hbar-row">
-          <div class="hbar-top"><span>{{ c.label }}</span><strong>{{ c.avg }}</strong></div>
-          <div class="hbar"><span class="{{ score_class(c.avg) }}" style="width: {{ c.avg }}%"></span></div>
-        </div>
-        {% endfor %}
-        <p class="hint" style="margin-top:12px;">Weakest first. Work on <strong>{{ d.weakest|join(' and ') }}</strong> next.</p>
+      <h2>Skill radar</h2>
+      {% set r = d.insights.radar %}
+      {% if r %}
+      <div class="radar-wrap">
+        <svg class="radar" viewBox="0 0 300 270" role="img" aria-label="Radar chart of your five skill scores">
+          {% for ring in r.rings %}<polygon class="radar-ring" points="{{ ring }}" />{% endfor %}
+          {% for a in r.axes %}<line class="radar-axis" x1="{{ r.cx }}" y1="{{ r.cy }}" x2="{{ a.x }}" y2="{{ a.y }}" />{% endfor %}
+          {% if r.latest_poly %}<polygon class="radar-latest" points="{{ r.latest_poly }}" />{% endif %}
+          <polygon class="radar-area" points="{{ r.poly }}" />
+          {% for dot in r.dots %}<circle class="radar-dot {{ score_class(dot.score) }}" cx="{{ dot.x }}" cy="{{ dot.y }}" r="4.5" />{% endfor %}
+          {% for l in r.labels %}<text class="radar-label" x="{{ l.x }}" y="{{ l.y }}" text-anchor="{{ l.anchor }}">{{ l.text }}</text>{% endfor %}
+        </svg>
+        <ul class="radar-legend">
+          {% for item in r.legend %}<li><span class="legend-dot {{ score_class(item.score) }}"></span>{{ item.label }}<strong>{{ item.score }}</strong></li>{% endfor %}
+        </ul>
+      </div>
+      <p class="hint" style="margin-top:6px;">
+        <span class="key key-area"></span>Average
+        {% if r.latest_poly %}<span class="key key-latest"></span>Latest interview{% endif %}
+      </p>
       {% else %}
-      <p class="hint">Skill scores appear after your first performance report.</p>
+      <p class="hint">Your skill shape appears after your first performance report.</p>
       {% endif %}
     </div>
   </div>
 
   <div class="two-col">
     <div class="card">
-      <h2>Where you're lacking</h2>
-      {% if d.weaknesses %}
-      <ul class="plain-list">{% for w in d.weaknesses %}<li>{{ w }}</li>{% endfor %}</ul>
-      {% else %}<p class="hint">Nothing yet. Weak points from your reports are collected here.</p>{% endif %}
-    </div>
-    <div class="card">
-      <h2>How to grow stronger</h2>
-      {% if d.tips %}
-      <ul class="plain-list">{% for t in d.tips %}<li>{{ t }}</li>{% endfor %}</ul>
-      {% else %}<p class="hint">Improvement tips from your reports are collected here.</p>{% endif %}
-      {% if d.strengths %}
-      <h3 class="mini-head">Your strengths</h3>
-      <ul class="plain-list good">{% for s in d.strengths %}<li>{{ s }}</li>{% endfor %}</ul>
+      <h2>Your focus plan</h2>
+      {% if d.insights.focus_plan %}
+        {% for f in d.insights.focus_plan %}
+        <div class="focus-item">
+          <div class="focus-top">
+            <span class="focus-rank">{{ loop.index }}</span>
+            <strong>{{ f.label }}</strong>
+            <span class="focus-score">{{ f.avg }} <small>&rarr; {{ f.goal }}</small></span>
+          </div>
+          <div class="goal-bar">
+            <span class="goal-fill {{ score_class(f.avg) }}" style="width: {{ f.avg }}%"></span>
+            <span class="goal-mark" style="left: {{ f.goal }}%" title="Next goal: {{ f.goal }}"></span>
+          </div>
+          <p class="focus-action"><span>Try</span>{{ f.action }}</p>
+        </div>
+        {% endfor %}
+      {% elif d.insights.evaluated %}
+        <p class="hint">All your skills are at 90 or above. Keep practising to stay sharp.</p>
+      {% else %}
+        <p class="hint">Your three weakest skills, with a next goal for each, appear after your first report.</p>
       {% endif %}
     </div>
+    <div class="card">
+      <h2>Your strengths</h2>
+      {% if d.insights.strength_chips %}
+      <div class="chip-row">
+        {% for c in d.insights.strength_chips %}
+        <span class="chip-good"{% if c.title %} title="{{ c.title }}"{% endif %}>{{ c.label }}{% if c.count > 1 %}<em>&times;{{ c.count }}</em>{% endif %}</span>
+        {% endfor %}
+      </div>
+      <p class="hint" style="margin-top:12px;">&times;N means it showed up in N of your interviews.</p>
+      {% else %}
+      <p class="hint">Strengths from your reports appear here.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-head">
+      <h2 style="margin:0;">What keeps coming up</h2>
+      {% if d.insights.evaluated %}<span class="hint">across your {{ d.insights.evaluated }} report{{ '' if d.insights.evaluated == 1 else 's' }}</span>{% endif %}
+    </div>
+    {% if d.insights.themes %}
+    <div class="issue-grid">
+      {% for t in d.insights.themes %}
+      <div class="issue-card sev-{{ 'high' if t.pct >= 66 else 'mid' if t.pct >= 34 else 'low' }}">
+        <div class="issue-top"><strong>{{ t.label }}</strong><span class="issue-count">{{ t.interviews }} of {{ t.total }}</span></div>
+        <div class="issue-bar" title="{{ t.pct }}% of your reports"><span style="width: {{ t.pct }}%"></span></div>
+        <p class="issue-line">{{ t.headline }}</p>
+        <p class="issue-tip"><span>Try</span>{{ t.tip }}</p>
+        {% if t.issues|length > 1 or t.tips %}
+        <details>
+          <summary>See all feedback ({{ t.issues|length + t.tips|length }})</summary>
+          {% if t.issues|length > 1 %}<ul class="plain-list">{% for i in t.issues %}<li>{{ i }}</li>{% endfor %}</ul>{% endif %}
+          {% if t.tips %}<p class="mini-head">Tips from your reports</p><ul class="plain-list good">{% for tip in t.tips %}<li>{{ tip }}</li>{% endfor %}</ul>{% endif %}
+        </details>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% elif d.insights.other_issues %}
+    <ul class="plain-list">{% for i in d.insights.other_issues %}<li>{{ i }}</li>{% endfor %}</ul>
+    {% else %}
+    <p class="hint">Feedback that repeats across your reports is grouped here.</p>
+    {% endif %}
   </div>
 
   <div class="two-col">
