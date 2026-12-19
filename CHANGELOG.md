@@ -2,6 +2,17 @@
 
 All notable changes to this project are logged here, most recent first.
 
+## [Change] — At time up, finish your answer first
+- The "time is almost up, let's wrap up" interruption is unchanged: it still cuts in, even mid-answer.
+- At zero the interviewer no longer cuts a candidate off mid-answer. A banner asks you to finish and
+  click Stop; your answer is saved and the interviewer concludes with a thank-you ("closing"), then the
+  interview ends as TIME_EXPIRED. A very long answer is still cut off politely after 120 seconds
+  (`GRACE_SECONDS`) with the old "sorry, we're out of time" line ("time_up").
+- If nothing is in progress at zero, the interviewer concludes at once; if the interviewer is speaking,
+  it finishes its turn first.
+- `/interrupt` accepts a third kind, `closing`. The browser simulation test now covers four cases.
+
+
 ## [Fix] — "Unable to find voice: en_US-lessac-medium"
 - The Piper voice is now looked up in a dedicated `voices/` folder (plus the project root, the
   current folder and ~/.local/share/piper) and passed to Piper by absolute path, so it no longer
