@@ -7,7 +7,6 @@ __pycache__/
 *.db
 
 backups/
-updates/*.zip
 
 .DS_Store
 *.log
@@ -24,6 +23,7 @@ voices/
 .jwt_secret
 test-results/
 playwright-report/
+.claude/launch.json
 
 # Original mockups stay on the PC
 design-references/

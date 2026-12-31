@@ -421,17 +421,10 @@ Topics the interviewer should probe for each new role. Existing roles stay as th
 cd /mnt/DA6E520E6E51E433/projects_s/ai-live-interviewer
 ./scripts/run.sh
 
-# Apply a patch (the script sits in the project folder), then upload it
-bash apply-patch-0XX.sh
-git push
-
-# Run the checks
+# Run the checks (all of them: docs/CI_CD.md)
 python -m unittest discover -s tests -t .
-python tests/integration/check_stream_endpoints.py
 python tests/integration/check_evaluation_runner.py
 python tests/integration/check_tts_voice_lookup.py
-node tests/js/test_voice_utils.js
-node tests/js/sim_interview_flow.js
 
 # Re-download the voice and models
 ./scripts/setup-local-ai.sh
