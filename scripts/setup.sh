@@ -11,7 +11,7 @@ pip install -r requirements.txt
 
 if [ ! -f .env ]; then
   cp .env.example .env
-  echo "Created .env from .env.example — edit it and add your OPENAI_API_KEY when you get to the voice phase."
+  echo "Created .env from .env.example. The defaults work as they are."
 fi
 
 echo "Setup complete. Run the app with: ./scripts/run.sh"

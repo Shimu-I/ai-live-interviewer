@@ -50,7 +50,7 @@ def _call_ollama(messages: list) -> str:
         "stream": False,
         "format": "json",
         "keep_alive": "30m",
-        "options": {"temperature": 0.3, "num_ctx": 8192, "num_predict": 1100},
+        "options": {"temperature": 0.3, "num_ctx": settings.llm_context, "num_predict": 1100},
     }
     try:
         with httpx.Client(timeout=httpx.Timeout(900.0, connect=10.0)) as client:

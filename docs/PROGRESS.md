@@ -5,8 +5,8 @@ What is finished and what is left. Updated with every step.
 | Step | What | Status |
 |------|------|--------|
 | 1 | Groundwork: latest packages, migrations, known fixes | Done |
-| 2 | Natural voice and hands-free turns | Next |
-| 3 | Smarter interviewer and a typed JSON API | To do |
+| 2 | Natural voice and hands-free turns | Done (the new screen for it arrives in step 4) |
+| 3 | Smarter interviewer and a typed JSON API | Next |
 | 4 | New React design on every page | To do |
 | 5 | Practice center, bookmarks, PDF export | To do |
 | 6 | Quality checks, limits, real-browser tests | To do |
@@ -25,3 +25,22 @@ Each step has a GitHub issue and a pull request. The reasons behind choices are 
 - The daily interview limit and the maximum length are enforced.
 - The unused OpenAI realtime route is gone. It referred to settings that no longer existed.
 - The newer roadmap and the CI badge, lost when patch 014 was re-applied after 015, are back.
+
+## Step 2: Natural voice (done)
+
+- Kokoro voice with five interviewers to choose from; Piper is the fallback.
+- You just talk. The interviewer hears when you start, waits when you pause to think, and
+  answers when you are done.
+- You can interrupt it. "Okay" or "mm-hm" doesn't stop it for good: it carries on.
+- A short, varied reaction plays at once while the real reply is being written.
+- One question at a time, no empty praise, and no slowdown in long interviews.
+- Pause and continue later, or type an answer instead of speaking.
+
+Measured on a Ryzen 5 7430U without a graphics card, with a synthetic candidate talking in
+real time (`tests/live/talk.py`, a handful of turns, so read these as rough figures):
+
+| What | Before | Now |
+|------|--------|-----|
+| Re-reading the conversation each turn | 2.0 s, growing to 3.4 s after three turns | about 1.1 s, steady |
+| First sound after you stop talking | not measured (you had to click first) | 1.5 to 1.9 s |
+| Interviewer stops when you cut in | not possible | about 0.5 s |

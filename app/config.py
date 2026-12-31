@@ -46,6 +46,14 @@ class Settings(BaseSettings):
     # scripts/setup-local-ai.sh (python -m piper.download_voices <voice>).
     piper_voice: str = "en_US-lessac-medium"
 
+    # "auto" = Kokoro when its files are in voices/, otherwise Piper. "piper" forces Piper.
+    tts_engine: str = "auto"
+    tts_threads: int = 6
+
+    # Tokens the interviewer can keep in mind. Every call uses the same number, because
+    # Ollama reloads the model (many seconds) whenever it changes.
+    llm_context: int = 8192
+
     # Cost / usage limits
     max_interview_duration_seconds: int = 7200
     max_daily_interviews_per_user: int = 10

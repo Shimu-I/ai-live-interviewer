@@ -17,7 +17,20 @@ command -v ollama >/dev/null || { echo "Ollama not found. Install from https://o
 echo "==> Pulling LLM: $MODEL (one-time download)"
 ollama pull "$MODEL"
 
-echo "==> Downloading Piper voice: $VOICE (one-time, ~60MB) into voices/"
+echo "==> Downloading Kokoro, the natural voice (one-time, ~350 MB) into voices/"
+mkdir -p voices
+KOKORO=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+fetch() {  # file, expected SHA-256: skipped when already complete, rejected when it doesn't match
+  if ! echo "$2  voices/$1" | sha256sum --check --status 2>/dev/null; then
+    curl -fL --progress-bar -o "voices/$1.part" "$KOKORO/$1"
+    echo "$2  voices/$1.part" | sha256sum --check --status || { echo "voices/$1 is damaged, please run this again"; exit 1; }
+    mv "voices/$1.part" "voices/$1"
+  fi
+}
+fetch kokoro-v1.0.onnx 7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5
+fetch voices-v1.0.bin bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d
+
+echo "==> Downloading Piper, the fallback voice: $VOICE (one-time, ~60MB) into voices/"
 mkdir -p voices
 ( cd voices && python -m piper.download_voices "$VOICE" )
 

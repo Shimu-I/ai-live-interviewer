@@ -20,7 +20,7 @@ class Timing(unittest.TestCase):
         self.assertEqual(remaining_seconds(start, 600, now=start + timedelta(seconds=9999)), 0)
 
     def test_notes_by_phase(self):
-        self.assertIn("Time remaining", time_note(400, 600))
+        self.assertIn("6 min 40 s left", time_note(400, 600))
         self.assertIn("ALMOST UP", time_note(30, 600))
         self.assertEqual(time_note(0, 600), TIME_UP_NOTE)
 

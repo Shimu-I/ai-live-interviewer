@@ -53,6 +53,9 @@ class Interview(Base):
     actual_duration = Column(Integer, nullable=True)  # seconds actually used
     status = Column(Enum(InterviewStatus), default=InterviewStatus.CREATED)
 
+    interviewer = Column(String, nullable=True)  # which voice asks the questions (app/services/speech.py)
+    paused_at = Column(DateTime, nullable=True)
+
     # Optional inputs the orchestrator uses for context
     job_description = Column(Text, nullable=True)
     resume_text = Column(Text, nullable=True)

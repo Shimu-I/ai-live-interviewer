@@ -72,6 +72,17 @@ def pop_sentences(buffer: str, final: bool = False, min_len: int = 18):
     return sentences, remainder
 
 
+def pop_first_clause(buffer: str, min_len: int = 22):
+    """The opening clause of a reply ("On the churn model,"), so the voice can start before
+    the whole sentence is written. Returns (clause, rest), or (None, buffer) if not yet."""
+    match = re.search(r"[,;:](?=\s)", buffer[min_len:])
+    if not match:
+        return None, buffer
+    end = min_len + match.end()
+    clause = clean_for_speech(buffer[:end])
+    return (clause, buffer[end:]) if len(clause) >= min_len else (None, buffer)
+
+
 INTERRUPT_TEXTS = {
     "wrap_up": [
         "Sorry to interrupt, but we're running short on time, so let's start wrapping up. Please finish your last point.",
