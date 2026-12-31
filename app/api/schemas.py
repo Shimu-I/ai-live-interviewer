@@ -92,6 +92,23 @@ class Health(BaseModel):
     voice: Check
 
 
+class Topic(BaseModel):
+    """Something to ask about, with the line it comes from."""
+    source: Literal["job", "resume"]
+    topic: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=100)]
+    quote: Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)]
+
+
+class TopicsIn(BaseModel):
+    source: Literal["job", "resume"]
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=20, max_length=20000)]
+    job_role: Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)] = ""
+
+
+class DocumentText(BaseModel):
+    text: str
+
+
 class InterviewIn(BaseModel):
     job_role: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=80)]
     experience_level: Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)] | None = None
@@ -101,6 +118,7 @@ class InterviewIn(BaseModel):
     interviewer: str | None = None
     job_description: Annotated[str, StringConstraints(strip_whitespace=True, max_length=12000)] = ""
     resume_text: Annotated[str, StringConstraints(strip_whitespace=True, max_length=20000)] = ""
+    focus: list[Topic] = Field([], max_length=7)
 
 
 class Message(BaseModel):
@@ -141,12 +159,29 @@ class Found(BaseModel):
     result: Literal["none", "vague", "measured"]
 
 
+class StrategyStep(BaseModel):
+    title: str
+    hint: str
+    shows: Literal["answered", "detail", "reason", "result"]     # the fact in `Found` this step provides
+    cues: list[str]
+
+
+class Strategy(BaseModel):
+    """How to approach a question. Not an answer."""
+    kind: Literal["story", "approach", "choice", "concept", "you"]
+    name: str
+    looks_for: str
+    steps: list[StrategyStep]
+    avoid: str
+
+
 class QuestionFeedback(BaseModel):
     question: str
     answer_summary: str
     feedback: str
     score: int | None
     found: Found | None = None              # missing in reports from before it was kept
+    strategy: Strategy
 
 
 class Filler(BaseModel):
@@ -175,6 +210,7 @@ class Report(BaseModel):
     weaknesses: list[str]
     tips: list[str]
     questions: list[QuestionFeedback]
+    adding_cues: bool                       # the strategies are still getting their cues
     speaking: Speaking
 
 
@@ -297,6 +333,7 @@ class PracticeQuestionOut(BaseModel):
     score: int | None
     feedback: str | None
     previous_answer: str | None
+    strategy: Strategy
     interview_id: str | None
     attempts: list[Attempt]
     created_at: datetime

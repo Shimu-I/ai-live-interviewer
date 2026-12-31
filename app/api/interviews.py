@@ -1,7 +1,8 @@
+import logging
 from datetime import timedelta
 
 import httpx
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, BackgroundTasks, Body, Depends, HTTPException, Query, Response
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -14,9 +15,9 @@ from app.deps import get_current_user
 from app.limits import ai_call
 from app.models import Interview, InterviewEvaluation, User
 from app.models.interview import Difficulty, InterviewType
-from app.services import practice, prep, speech
+from app.services import documents, focus, practice, prep, speech, strategy
 from app.services.analytics import STATUS_LABELS
-from app.services.evaluation import reset_for_retry, run_evaluation
+from app.services.evaluation import ask_json, is_running, reset_for_retry, run_evaluation
 from app.services.lifecycle import ENDED
 from app.services.roles import ROLES
 from app.services.text_utils import slugify
@@ -24,6 +25,7 @@ from app.services.transcript_export import to_markdown, to_text
 from app.voice.director import make_plan
 
 router = APIRouter(tags=["interviews"])
+log = logging.getLogger("uvicorn.error")
 
 
 @router.get("/options")
@@ -89,16 +91,39 @@ def check_daily_limit(db: Session, user: User) -> None:
         raise HTTPException(429, f"That's {settings.max_daily_interviews_per_user} interviews in a day, which is the limit. Come back tomorrow.")
 
 
+@router.post("/documents/text", dependencies=[Depends(get_current_user)])
+def read_document(file: bytes = Body(media_type="application/octet-stream")) -> s.DocumentText:
+    """The text of a PDF, Word or text file. The file isn't kept."""
+    try:
+        return s.DocumentText(text=documents.text_of(file)[:20000])
+    except documents.Unreadable as e:
+        raise HTTPException(422, str(e))
+
+
+@router.post("/topics", dependencies=[Depends(ai_call)])
+def find_topics(body: s.TopicsIn) -> list[s.Topic]:
+    """What a resume or job description gives an interviewer to ask about."""
+    role = body.job_role or "this job"
+    try:
+        raw = ask_json(focus.build_messages(body.source, role, body.text), focus.reply_schema(body.source), 400, 0.0)
+        return [s.Topic(**t) for t in focus.read_topics(body.source, raw, body.text)]
+    except Exception:
+        log.exception("finding topics")
+        raise HTTPException(503, "The topics couldn't be picked out. The interviewer will still read your text.")
+
+
 @router.post("/interviews", status_code=201)
 def create_interview(body: s.InterviewIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> s.InterviewOut:
     check_daily_limit(db, user)
     seconds = min(body.minutes * 60, settings.max_interview_duration_seconds)
+    own = [t.model_dump() for t in body.focus]
     interview = Interview(
         user_id=user.id, job_role=body.job_role, experience_level=body.experience_level or None,
         interview_type=InterviewType(body.interview_type), difficulty=Difficulty(body.difficulty), duration=seconds,
         interviewer=speech.interviewer(body.interviewer).id,
         job_description=body.job_description or None, resume_text=body.resume_text or None,
-        topics_remaining=make_plan(body.job_role, body.interview_type, seconds), topics_completed=[],
+        topics_remaining=make_plan(body.job_role, body.interview_type, seconds, own), topics_completed=[],
+        candidate_profile={"focus": own},
     )
     db.add(interview)
     db.commit()
@@ -135,7 +160,8 @@ def report(interview_id: str, user: User = Depends(get_current_user), db: Sessio
         skills=skills_out(ev.category_scores) if ev and ev.status == "COMPLETED" else [],
         strengths=(ev.strengths or []) if ev else [], weaknesses=(ev.weaknesses or []) if ev else [],
         tips=(ev.improvement_tips or []) if ev else [],
-        questions=[s.QuestionFeedback(**q) for q in (ev.question_feedback or [])] if ev else [],
+        questions=[s.QuestionFeedback(**{"strategy": strategy.plain(q["question"]), **q}) for q in (ev.question_feedback or [])] if ev else [],
+        adding_cues=bool(ev) and ev.status == "COMPLETED" and is_running(interview.id),
         speaking=s.Speaking(**known, fillers=fillers),
     )
 
@@ -153,6 +179,8 @@ def rewrite_report(
     interview = owned_interview(db, user, interview_id)
     if interview.status not in ENDED:
         raise HTTPException(400, "This interview hasn't finished yet.")
+    if is_running(interview.id):
+        raise HTTPException(409, "This report is still being worked on. Try again in a minute.")
     reset_for_retry(db, interview)
     background.add_task(run_evaluation, interview.id)
     return s.ReportStatus(status="PENDING", score=None)

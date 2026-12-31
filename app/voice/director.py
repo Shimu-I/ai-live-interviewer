@@ -3,6 +3,7 @@ to make it. The model only finds the words. A small model asked to do all of thi
 stays on one subject or jumps around, so the plan is kept here, in plain and testable code."""
 import re
 
+from app.services.focus import mix
 from app.services.grounding import best_chunk
 from app.services.roles import topics_for
 from app.voice.turns import _ASKED, _DONT_KNOW, words
@@ -15,10 +16,11 @@ MOST_TOPICS = 20
 OPENING = "their background"
 
 
-def make_plan(role: str, kind: str, seconds: int) -> list:
-    """The opening topic plus as many as the time allows."""
+def make_plan(role: str, kind: str, seconds: int, own: list | None = None) -> list:
+    """The opening topic plus as many as the time allows. `own` are the ones found in the
+    resume and job description (focus.py); they take turns with the usual ones."""
     room = max(1, min(MOST_TOPICS, round((seconds - 60) / SECONDS_PER_TOPIC)))
-    return [OPENING] + topics_for(role, kind)[:room]
+    return [OPENING] + mix(own or [], topics_for(role, kind))[:room]
 
 
 def strength_of(answer: str) -> int:
@@ -31,11 +33,12 @@ def strength_of(answer: str) -> int:
 
 
 class Director:
-    def __init__(self, plan: list, done: list, difficulty: str, resume: str = "", job: str = ""):
+    def __init__(self, plan: list, done: list, difficulty: str, resume: str = "", job: str = "", own: list | None = None):
         self.left = list(plan)
         self.done = list(done)
         self.adaptive = difficulty == "ADAPTIVE"
         self.resume, self.job = resume or "", job or ""
+        self.own = {t["topic"]: t for t in own or []}
         self.follow_ups = 0
         self.stuck = 0
         self.form = 0               # how the last answers went, -2 to 2
@@ -57,10 +60,13 @@ class Director:
         self.basis = None
         if not self.left:
             return "Ask about something they mentioned earlier that you haven't explored."
-        for source, text in (("resume", self.resume), ("job description", self.job)):
-            if piece := best_chunk(self.left[0], text):
-                self.basis = {"source": source, "text": piece[:300]}
-                break
+        if mine := self.own.get(self.left[0]):
+            self.basis = {"source": "resume" if mine["source"] == "resume" else "job description", "text": mine["quote"]}
+        else:
+            for source, text in (("resume", self.resume), ("job description", self.job)):
+                if piece := best_chunk(self.left[0], text):
+                    self.basis = {"source": source, "text": piece[:300]}
+                    break
         note = f"Change the subject now. Ask about: {self.left[0]}."
         if self.basis and self.basis["source"] == "resume":
             note += f' Link it to this from their resume: "{self.basis["text"]}"'
