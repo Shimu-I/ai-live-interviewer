@@ -2,7 +2,6 @@ import base64
 import json
 import logging
 import tempfile
-from datetime import datetime
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, Response
@@ -12,6 +11,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
+from app.clock import utcnow
 from app.database import get_db, SessionLocal
 from app.deps import get_current_user
 from app.models.user import User
@@ -104,7 +104,7 @@ async def ai_turn(
                 itv = session.get(Interview, iid)
                 if itv is not None and itv.status == InterviewStatus.CREATED:
                     itv.status = InterviewStatus.ACTIVE
-                    itv.started_at = datetime.utcnow()
+                    itv.started_at = utcnow()
                 session.commit()
             finally:
                 session.close()

@@ -91,7 +91,7 @@ def dashboard(
     rows = [_row(i, evaluations.get(i.id)) for i in interviews]
     data = summarize(rows, tz_offset_minutes=_tz_offset(request), status_filter=status)
     return templates.TemplateResponse(
-        "dashboard.html", {"request": request, "user": user, "d": data, "status": status}
+        request, "dashboard.html", {"user": user, "d": data, "status": status}
     )
 
 
@@ -105,9 +105,9 @@ def report(
     interview = _owned_interview(interview_id, user, db)
     stamp = interview.started_at or interview.created_at
     return templates.TemplateResponse(
+        request,
         "report.html",
         {
-            "request": request,
             "user": user,
             "interview": interview,
             "evaluation": _evaluation(interview.id, db),

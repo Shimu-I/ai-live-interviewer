@@ -16,7 +16,7 @@ COOKIE_MAX_AGE = 60 * 60 * 24 * 7  # 1 week, matches token expiry
 
 @router.get("/signup")
 def signup_page(request: Request):
-    return templates.TemplateResponse("signup.html", {"request": request, "error": None})
+    return templates.TemplateResponse(request, "signup.html", {"error": None})
 
 
 @router.post("/signup")
@@ -30,8 +30,7 @@ def signup_submit(
     existing = db.query(User).filter(User.email == email).first()
     if existing:
         return templates.TemplateResponse(
-            "signup.html",
-            {"request": request, "error": "An account with that email already exists."},
+            request, "signup.html", {"error": "An account with that email already exists."},
             status_code=400,
         )
 
@@ -48,7 +47,7 @@ def signup_submit(
 
 @router.get("/login")
 def login_page(request: Request):
-    return templates.TemplateResponse("login.html", {"request": request, "error": None})
+    return templates.TemplateResponse(request, "login.html", {"error": None})
 
 
 @router.post("/login")
@@ -61,8 +60,7 @@ def login_submit(
     user = db.query(User).filter(User.email == email).first()
     if not user or not verify_password(password, user.hashed_password):
         return templates.TemplateResponse(
-            "login.html",
-            {"request": request, "error": "Incorrect email or password."},
+            request, "login.html", {"error": "Incorrect email or password."},
             status_code=400,
         )
 

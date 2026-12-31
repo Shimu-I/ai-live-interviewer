@@ -7,6 +7,7 @@ database queries live in app/routers/dashboard.py.
 import math
 from datetime import datetime, timedelta
 
+from app.clock import utcnow
 from app.services.eval_parse import CATEGORY_KEYS, CATEGORY_LABELS
 
 STATUS_LABELS = {
@@ -241,7 +242,7 @@ def summarize(rows, tz_offset_minutes: int = 0, now=None, status_filter: str = "
     overall_score, category_scores, strengths, weaknesses, tips.
     tz_offset_minutes is JavaScript's Date.getTimezoneOffset() (UTC minus local).
     """
-    now = now or datetime.utcnow()
+    now = now or utcnow()
     local = lambda dt: dt - timedelta(minutes=tz_offset_minutes)
     today = local(now).date()
 

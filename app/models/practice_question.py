@@ -1,9 +1,9 @@
 import enum
 import uuid
-from datetime import datetime
 
 from sqlalchemy import Column, String, DateTime, ForeignKey, Enum, Text
 
+from app.clock import utcnow
 from app.database import Base
 
 
@@ -40,4 +40,4 @@ class PracticeQuestion(Base):
     category = Column(Enum(PracticeCategory), default=PracticeCategory.WEAK_ANSWER)
     status = Column(Enum(PracticeStatus), default=PracticeStatus.NEW)
 
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)

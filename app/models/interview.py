@@ -1,10 +1,10 @@
 import enum
 import uuid
-from datetime import datetime
 
 from sqlalchemy import Column, String, Integer, DateTime, ForeignKey, Enum, JSON, Text
 from sqlalchemy.orm import relationship
 
+from app.clock import utcnow
 from app.database import Base
 
 
@@ -70,7 +70,7 @@ class Interview(Base):
 
     started_at = Column(DateTime, nullable=True)
     ended_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
     user = relationship("User", back_populates="interviews")
     messages = relationship(

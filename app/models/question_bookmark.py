@@ -1,8 +1,8 @@
 import uuid
-from datetime import datetime
 
 from sqlalchemy import Column, String, DateTime, ForeignKey
 
+from app.clock import utcnow
 from app.database import Base
 
 
@@ -16,4 +16,4 @@ class QuestionBookmark(Base):
     id = Column(String, primary_key=True, default=gen_id)
     user_id = Column(String, ForeignKey("users.id"), nullable=False, index=True)
     practice_question_id = Column(String, ForeignKey("practice_questions.id"), nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
