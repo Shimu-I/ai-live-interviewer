@@ -2,6 +2,12 @@
 
 All notable changes to this project are logged here, most recent first.
 
+## [2.3.0] — 31 December 2026
+- **How to approach it:** every question in the report, and on the Practice page, has a strategy: what the
+  interviewer wants to see, four steps, cues and a trap. It shows which steps your answer already had.
+- **Your resume and job description:** upload a PDF, Word or text file. You see which topics the interviewer takes from
+  them and can leave some out. Skills that are only in the job ad now come up too.
+
 ## [2.2.0] — 31 December 2026
 - **One menu:** the same bar in the same place on every page. It stays there when you scroll. The
   menu at the side is gone, so the pages have more room.

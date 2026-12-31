@@ -29,3 +29,5 @@ Decisions D1 to D10, made before this folder existed, are in [ROADMAP.md](../ROA
 | [0022](0022-questions-from-published-lists.md) | Preparation questions come from published lists |
 | [0023](0023-one-frame-that-grows.md) | One menu around every page, and a size that grows with the screen |
 | [0024](0024-shared-parts.md) | Every page is built from the same parts |
+| [0025](0025-a-strategy-not-an-answer.md) | A strategy, not an answer, and who writes which part |
+| [0026](0026-topics-from-your-papers.md) | The resume and job description decide what is asked |

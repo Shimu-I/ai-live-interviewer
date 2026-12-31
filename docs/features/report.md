@@ -2,7 +2,8 @@
 
 **What you see.** Pictures first, with the words next to them: your score, a column for each answer, your
 five skills as a shape, what went well and what was missing, and the next steps. Each question shows
-what your answer had (an answer, details, a reason, a result) with written feedback. Then how long and
+what your answer had (an answer, details, a reason, a result) with written feedback, and
+[how to approach it](strategy.md) next time. Then how long and
 how you spoke, and the transcript. Pick a column to jump to that answer. You can bookmark questions, save it as a PDF, or
 delete the interview. "Write this report again" gives you a fresh one if something looks wrong.
 
