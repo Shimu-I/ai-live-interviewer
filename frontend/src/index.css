@@ -90,6 +90,7 @@
   html { scroll-behavior: auto; }
   *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+@page { margin: 14mm; }
 @media print {
   :root, [data-theme="dark"] { color-scheme: light; --page: #fff; --surface: #fff; --ink: #0e241b; --muted: #4c665a; --line: #cfe0d7; --brand: #0b7a54; --tint: #e6f5ed; --sunken: #f1f8f4; --shadow: none; --chart-1: #0b8a5f; --on-brand: #fff; --bad: #b3302b; --warn: #8f5a00; }
   .no-print { display: none !important; }
