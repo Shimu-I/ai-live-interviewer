@@ -7,12 +7,15 @@ const EYE_LEFT = 172;
 const EYE_RIGHT = 297;
 const EYE_Y = 217;
 
+/** Each interviewer has a colour of their own. Maya keeps the green of the app. */
+const HUE: Record<string, number> = { claire: 45, marcus: 100, emma: 165, george: -115 };
+
 /**
  * The interviewer. The picture stays still; the face on its screen is drawn live, so it
  * blinks, looks up while it thinks, and its mouth follows the sound of its own voice.
  * `level` returns how loud the voice is right now, 0 to 1.
  */
-export function Robot({ mood = "calm", level, className = "" }: { mood?: Mood; level?: () => number; className?: string }) {
+export function Robot({ mood = "calm", level, who, className = "" }: { mood?: Mood; level?: () => number; who?: string; className?: string }) {
   const mouth = useRef<SVGPathElement>(null);
   const eyes = useRef<SVGGElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -83,7 +86,7 @@ export function Robot({ mood = "calm", level, className = "" }: { mood?: Mood; l
     );
 
   return (
-    <div ref={box} className={`relative ${className}`} aria-hidden="true">
+    <div ref={box} className={`relative ${className}`} style={HUE[who ?? ""] ? { filter: `hue-rotate(${HUE[who ?? ""]}deg)` } : undefined} aria-hidden="true">
       <img src={robot} alt="" className="block w-full select-none" draggable={false} />
       <svg viewBox="0 0 460 455" className="absolute inset-0 h-full w-full">
         <defs>
