@@ -9,3 +9,7 @@ Decisions D1 to D10, made before this folder existed, are in [ROADMAP.md](../ROA
 | [0002](0002-database-migrations.md) | Alembic migrations that run at start-up |
 | [0003](0003-private-login-secret.md) | A private login secret, generated on first start |
 | [0004](0004-recover-unfinished-reports.md) | Unfinished reports are written after a restart |
+| [0005](0005-kokoro-voice.md) | Kokoro for the voice, Piper as fallback |
+| [0006](0006-one-live-connection.md) | One live connection, with the server deciding turns |
+| [0007](0007-notes-at-the-end.md) | Changing notes go at the end of the prompt |
+| [0008](0008-reactions-and-filters.md) | Instant reactions, and rules enforced in code |
