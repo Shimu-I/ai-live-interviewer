@@ -18,10 +18,11 @@ MAX_ANSWER_SECONDS = 180
 MAX_SAVED = 500
 
 
-def _out(q: PracticeQuestion) -> s.PracticeQuestionOut:
+def _out(db: Session, q: PracticeQuestion, strategies: dict | None = None) -> s.PracticeQuestionOut:
+    known = practice.strategies(db, [q]) if strategies is None else strategies
     return s.PracticeQuestionOut(
         id=q.id, question=q.question, job_role=q.job_role, status=q.status.value, bookmarked=q.bookmark is not None,
-        score=q.score, feedback=q.feedback, previous_answer=q.previous_answer, interview_id=q.interview_id,
+        score=q.score, feedback=q.feedback, previous_answer=q.previous_answer, strategy=known[q.id], interview_id=q.interview_id,
         attempts=[s.Attempt.model_validate(a, from_attributes=True) for a in q.attempts], created_at=q.created_at,
     )
 
@@ -35,8 +36,9 @@ def _owned(question_id: str, user: User = Depends(get_current_user), db: Session
 
 @router.get("")
 def questions(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> list[s.PracticeQuestionOut]:
-    rows = db.query(PracticeQuestion).filter(PracticeQuestion.user_id == user.id).order_by(PracticeQuestion.created_at.desc())
-    return [_out(q) for q in rows]
+    rows = db.query(PracticeQuestion).filter(PracticeQuestion.user_id == user.id).order_by(PracticeQuestion.created_at.desc()).all()
+    strategies = practice.strategies(db, rows)
+    return [_out(db, q, strategies) for q in rows]
 
 
 @router.post("", status_code=201)
@@ -53,13 +55,13 @@ def save_question(body: s.PracticeIn, user: User = Depends(get_current_user), db
         db.add(q)
         db.flush()
     practice.set_bookmark(db, q, True)
-    return _out(q)
+    return _out(db, q)
 
 
 @router.post("/{question_id}/bookmark")
 def bookmark(body: s.BookmarkIn, q: PracticeQuestion = Depends(_owned), db: Session = Depends(get_db)) -> s.PracticeQuestionOut:
     practice.set_bookmark(db, q, body.on)
-    return _out(q)
+    return _out(db, q)
 
 
 @router.delete("/{question_id}")
