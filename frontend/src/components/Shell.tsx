@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Dumbbell, LayoutDashboard, LogOut, Mic, Moon, Sun } from "lucide-react";
+import { BookOpen, Dumbbell, LayoutDashboard, LogOut, Mic, Moon, Sun } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { api } from "../api/client";
@@ -8,14 +8,14 @@ import { toggleTheme, useTheme } from "../lib/theme";
 import { Robot } from "./Robot";
 import { ButtonLink, Loading, Notice } from "./ui";
 
-export function Logo() {
+export function Logo({ small }: { small?: boolean }) {
   return (
-    <Link to="/" className="flex items-center gap-2.5 font-extrabold tracking-tight">
+    <Link to="/" aria-label="AI Live Interviewer" className="flex shrink-0 items-center gap-2.5 font-extrabold tracking-tight">
       <svg viewBox="0 0 32 32" className="size-8" aria-hidden="true">
         <rect width="32" height="32" rx="9" className="fill-brand" />
         <path d="M8 14v4M12 10v12M16 6.5v19M20 10v12M24 14v4" className="stroke-on-brand" strokeWidth="2.6" strokeLinecap="round" />
       </svg>
-      <span>AI Live Interviewer</span>
+      <span className={small ? "max-xl:hidden" : ""}>AI Live Interviewer</span>
     </Link>
   );
 }
@@ -41,21 +41,62 @@ export const NAV: { to: string; label: string; icon: ReactNode }[] = [
   { to: "/dashboard", label: "Dashboard", icon: <LayoutDashboard /> },
   { to: "/setup", label: "New interview", icon: <Mic /> },
   { to: "/practice", label: "Practice", icon: <Dumbbell /> },
+  { to: "/prepare", label: "Prepare", icon: <BookOpen /> },
 ];
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition [&_svg]:size-4.5 max-lg:flex-1 max-lg:flex-col max-lg:gap-1 max-lg:py-2 max-lg:text-xs ${isActive ? "bg-brand text-on-brand" : "text-muted hover:bg-tint hover:text-ink"}`;
+  `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition [&_svg]:size-4.5 max-lg:flex-1 max-lg:flex-col max-lg:gap-1 max-lg:px-1 max-lg:py-2 max-lg:whitespace-nowrap max-lg:text-xs ${isActive ? "bg-brand text-on-brand" : "text-muted hover:bg-tint hover:text-ink"}`;
 
-export function AppShell() {
-  const me = useMe().data;
+function useLogOut() {
   const client = useQueryClient();
   const go = useNavigate();
-  const { pathname } = useLocation();
-  const logOut = async () => {
+  return async () => {
     await api.logout();
     client.clear();
     void go("/");
   };
+}
+
+const LogOutButton = () => {
+  const logOut = useLogOut();
+  return <button type="button" onClick={logOut} aria-label="Log out" title="Log out" className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-muted transition hover:text-ink"><LogOut className="size-4.5" /></button>;
+};
+
+/** The menu along the top, for pages without the one at the side. */
+export function SiteHeader({ className = "" }: { className?: string }) {
+  const me = useMe().data;
+  return (
+    <header className={`no-print mx-auto flex max-w-6xl items-center gap-2 px-4 py-4 sm:gap-3 ${className}`}>
+      <Logo small={Boolean(me)} />
+      <nav aria-label="Main" className="ml-auto flex items-center gap-0.5 sm:gap-1">
+        {(me ? NAV : NAV.filter((n) => n.to === "/prepare")).map((n) => (
+          <NavLink key={n.to} to={n.to} title={n.label} className={({ isActive }) => `flex h-10 items-center gap-2 rounded-full px-2.5 text-sm font-semibold transition md:px-3.5 [&_svg]:size-4.5 ${isActive ? "bg-tint text-brand-strong" : "text-muted hover:bg-tint hover:text-ink"}`}>
+            {n.icon}<span className={me ? "max-md:sr-only" : "max-sm:sr-only"}>{n.label}</span>
+          </NavLink>
+        ))}
+      </nav>
+      <ThemeButton />
+      {me ? <LogOutButton /> : <ButtonLink to="/login" look="quiet" size="sm">Log in</ButtonLink>}
+    </header>
+  );
+}
+
+/** For pages anyone may read: inside the app for those who are logged in, on its own otherwise. */
+export function OpenShell() {
+  const me = useMe();
+  if (me.isPending) return <Loading />;
+  if (me.data) return <AppShell />;
+  return (
+    <>
+      <SiteHeader />
+      <main id="main" className="px-4 pt-4 pb-20"><Outlet /></main>
+    </>
+  );
+}
+
+export function AppShell() {
+  const me = useMe().data;
+  const { pathname } = useLocation();
   return (
     <div className="mx-auto flex max-w-[90rem] lg:gap-8 lg:px-6">
       <a href="#main" className="sr-only z-50 rounded-full bg-brand px-4 py-2 text-on-brand focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
@@ -72,7 +113,7 @@ export function AppShell() {
               <div className="truncate text-xs text-muted">{me?.email}</div>
             </div>
             <ThemeButton />
-            <button type="button" onClick={logOut} aria-label="Log out" title="Log out" className="grid size-10 place-items-center rounded-full border border-line bg-surface text-muted hover:text-ink"><LogOut className="size-4.5" /></button>
+            <LogOutButton />
           </div>
         </div>
       </aside>
@@ -81,7 +122,7 @@ export function AppShell() {
           <Logo />
           <div className="flex gap-2">
             <ThemeButton />
-            <button type="button" onClick={logOut} aria-label="Log out" className="grid size-10 place-items-center rounded-full border border-line bg-surface text-muted"><LogOut className="size-4.5" /></button>
+            <LogOutButton />
           </div>
         </header>
         <main id="main" key={pathname.startsWith("/practice") ? "practice" : pathname} className="px-4 lg:px-0 lg:pt-8"><Outlet /></main>

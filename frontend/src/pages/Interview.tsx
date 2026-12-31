@@ -1,13 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, FileUser, Keyboard, Mic, MicOff, Pause, Play, RotateCcw, Send, Settings2, Square } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Navigate, useParams } from "react-router";
+import { Navigate, useNavigate, useParams } from "react-router";
 import { api } from "../api/client";
 import type { InterviewOut } from "../api/types";
 import { ReportView } from "../components/ReportView";
 import { Meter } from "../components/Meter";
 import { Robot, type Mood } from "../components/Robot";
-import { Logo, ThemeButton } from "../components/Shell";
+import { NAV, SiteHeader } from "../components/Shell";
 import { AnimatePresence, Button, ButtonLink, Confirm, Loading, motion, Notice } from "../components/ui";
 import { useTitle } from "../lib/hooks";
 import { LiveInterview, type LiveState, type Phase } from "../voice/live";
@@ -46,6 +46,8 @@ function Conversation({ live, interview }: { live: LiveInterview; interview: Int
   const s = useSyncExternalStore(live.subscribe, live.snapshot);
   const client = useQueryClient();
   const [asking, setAsking] = useState(false);
+  const [leaving, setLeaving] = useState<{ to: string; paused: boolean } | null>(null);
+  const go = useNavigate();
   const [joined, setJoined] = useState(false);
   const name = interview.interviewer.name;
   const ended = s.ended !== null;
@@ -60,11 +62,21 @@ function Conversation({ live, interview }: { live: LiveInterview; interview: Int
     return () => removeEventListener("beforeunload", warn);
   }, [joined, ended]);
 
+  const leave = (to: string) => {
+    const running = ["listening", "speaking", "thinking"].includes(s.phase);
+    if (running) live.pause();
+    setLeaving({ to, paused: running });
+  };
+  const stay = () => {
+    if (leaving?.paused) live.resume();
+    setLeaving(null);
+  };
+
   if (s.ended) {
     const words = { COMPLETED: "That's a wrap", QUIT: "Interview ended early", TIME_EXPIRED: "That's all the time we had" }[s.ended.status];
     return (
       <div className="mx-auto max-w-5xl px-4 pb-16">
-        <TopBar />
+        <SiteHeader className="px-0!" />
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-6 flex flex-wrap items-end justify-between gap-4 pt-4">
           <div><h1 className="text-3xl font-extrabold">{words}</h1><p className="mt-1 text-muted">You talked with {name} for {clock(s.ended.seconds)}.</p></div>
           <div className="flex gap-2"><ButtonLink to="/dashboard" look="quiet">Dashboard</ButtonLink><ButtonLink to={`/setup?role=${encodeURIComponent(interview.job_role)}`}>Another one</ButtonLink></div>
@@ -77,14 +89,19 @@ function Conversation({ live, interview }: { live: LiveInterview; interview: Int
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-[88rem] flex-col gap-4 p-3 sm:p-5 lg:h-dvh">
-      <header className="flex items-center gap-4 rounded-card border border-line bg-surface px-4 py-3 shadow-card">
+      <header className="flex items-center gap-3 rounded-card border border-line bg-surface px-3 py-3 shadow-card sm:gap-4 sm:px-4">
+        <nav aria-label="Main" className="flex gap-1 border-line sm:border-r sm:pr-3">
+          {NAV.map((n, i) => (
+            <button key={n.to} type="button" aria-label={n.label} title={n.label} onClick={() => leave(n.to)} className={`flex h-10 items-center gap-2 rounded-full px-2.5 text-sm font-semibold text-muted transition hover:bg-tint hover:text-ink [&_svg]:size-4.5 ${i ? "max-md:hidden" : ""}`}>{n.icon}{i === 0 && <span className="max-xl:hidden">{n.label}</span>}</button>
+          ))}
+        </nav>
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-bold">{interview.job_role}</h1>
           <p className="truncate text-sm text-muted">{s.topic ? `Talking about ${s.topic.replace(/\btheir\b/g, "your")}` : `With ${name}`}</p>
         </div>
         {s.progress.total > 0 && (
           <div className="hidden items-center gap-1.5 md:flex" role="img" aria-label={`Topic ${s.progress.done + 1} of ${s.progress.total}`}>
-            {Array.from({ length: s.progress.total }, (_, i) => <span key={i} className={`h-2 rounded-full transition-all ${i < s.progress.done ? "w-5 bg-brand" : i === s.progress.done ? "w-9 bg-mint" : "w-5 bg-sunken"}`} />)}
+            {s.progress.total > 9 ? <span className="h-2 w-40 overflow-hidden rounded-full bg-sunken"><span className="block h-full rounded-full bg-brand transition-all" style={{ width: `${(s.progress.done / s.progress.total) * 100}%` }} /></span> : Array.from({ length: s.progress.total }, (_, i) => <span key={i} className={`h-2 rounded-full transition-all ${i < s.progress.done ? "w-5 bg-brand" : i === s.progress.done ? "w-9 bg-mint" : "w-5 bg-sunken"}`} />)}
           </div>
         )}
         <Timer live={live} />
@@ -96,11 +113,10 @@ function Conversation({ live, interview }: { live: LiveInterview; interview: Int
         <TranscriptPanel s={s} name={name} />
       </div>
       <Confirm open={asking} title="End the interview?" yes="End it" danger onYes={() => { setAsking(false); live.end(); }} onNo={() => setAsking(false)}>Your report will be written from what you've said so far.</Confirm>
+      <Confirm open={leaving !== null} title="Leave the interview?" yes="Leave" onYes={() => void go(leaving?.to ?? "/dashboard")} onNo={stay}>It's paused and will be kept. Continue it from your dashboard whenever you like.</Confirm>
     </div>
   );
 }
-
-const TopBar = () => <header className="flex items-center justify-between py-4"><Logo /><ThemeButton /></header>;
 
 function Timer({ live }: { live: LiveInterview }) {
   const [left, setLeft] = useState(() => live.left());
@@ -141,7 +157,7 @@ function Lobby({ live, s, interview, onJoin }: { live: LiveInterview; s: LiveSta
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-4xl flex-col px-4">
-      <TopBar />
+      <SiteHeader className="w-full px-0!" />
       <main className="grid flex-1 content-center gap-8 pb-16 md:grid-cols-2 md:items-center">
         <div className="text-center">
           <Robot mood={MOOD[s.phase]} className="mx-auto w-64 sm:w-72" />
