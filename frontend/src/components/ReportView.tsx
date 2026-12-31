@@ -10,12 +10,13 @@ import { Confetti } from "./Confetti";
 import { anchor, AnswerChart, FoundIn, LengthChart, SmallRing } from "./reportCharts";
 import { Robot } from "./Robot";
 import { Stage } from "./Stage";
+import { StrategyFlow } from "./StrategyFlow";
 import { Button, ButtonLink, Card, Loading, Notice, scoreWord } from "./ui";
 
 /** Loads a report and, while it is still being written, waits for it. */
 export function useReport(id: string) {
   const client = useQueryClient();
-  const report = useQuery({ queryKey: ["report", id], queryFn: () => api.report(id) });
+  const report = useQuery({ queryKey: ["report", id], queryFn: () => api.report(id), refetchInterval: (q) => (q.state.data?.adding_cues ? 5000 : false) });
   const waiting = report.data?.status === "PENDING" || report.data?.status === "NONE";
   const status = useQuery({ queryKey: ["report-status", id], queryFn: () => api.reportStatus(id), enabled: waiting, refetchInterval: 3000, staleTime: 0 });
   const done = waiting && status.data && !["PENDING", "NONE"].includes(status.data.status);
@@ -50,7 +51,7 @@ export function ReportView({ id }: { id: string }) {
       {r.status === "FAILED" && <Notice action={<Button size="sm" look="quiet" busy={again.isPending} onClick={() => again.mutate()}>Try again</Button>}>{r.error}</Notice>}
       {r.status === "SKIPPED" && <Notice tone="warn">No spoken answers were recorded, so there was nothing to judge.</Notice>}
       {r.status === "COMPLETED" && <Verdict r={r} />}
-      {r.status === "COMPLETED" && (
+      {r.status === "COMPLETED" && !r.adding_cues && (
         <p className="no-print flex flex-wrap items-center justify-center gap-x-2 text-sm text-muted">
           Does something look wrong?
           <button type="button" disabled={again.isPending} onClick={() => again.mutate()} className="inline-flex items-center gap-1.5 rounded font-semibold text-brand-strong underline underline-offset-4"><RefreshCw className="size-3.5" aria-hidden="true" />Write this report again</button>
@@ -146,6 +147,7 @@ function Verdict({ r }: { r: Report }) {
                     {q.answer_summary && <p className="flex gap-3 text-muted"><Pencil className="mt-1 size-4 shrink-0" aria-hidden="true" />{q.answer_summary}</p>}
                     <p className="flex gap-3"><Lightbulb className="mt-1 size-4 shrink-0 text-brand" aria-hidden="true" />{q.feedback}</p>
                   </div>
+                  <StrategyFlow strategy={q.strategy} found={q.found} busy={r.adding_cues} />
                 </div>
               </li>
             ))}
