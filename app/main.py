@@ -7,7 +7,7 @@ from fastapi.responses import RedirectResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.migrate import upgrade_database
-from app.routers import auth, dashboard, interviews, pages, voice_local
+from app.routers import auth, dashboard, interviews, live, pages, voice_local
 
 def warm_up_models():
     """Preload the LLM, speech-to-text model and voice in the background so the first
@@ -15,7 +15,8 @@ def warm_up_models():
     def work():
         try:
             from app.services.llm import warm_up
-            warm_up()
+            from app.services.prompt_builder import SHARED
+            warm_up(SHARED)
         except Exception as e:
             print(f"[warm-up] LLM not preloaded: {e}")
         try:
@@ -24,8 +25,8 @@ def warm_up_models():
         except Exception as e:
             print(f"[warm-up] Speech-to-text not preloaded: {e}")
         try:
-            from app.services.tts import warm_up_voice
-            warm_up_voice()
+            from app.services.speech import speak
+            speak("Ready when you are.")
         except Exception as e:
             print(f"[warm-up] Voice not preloaded: {e}")
 
@@ -55,7 +56,8 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 app.include_router(pages.router)
 app.include_router(auth.router)
 app.include_router(interviews.router)
-app.include_router(voice_local.router)  # default: free local voice pipeline
+app.include_router(live.router)  # the live spoken conversation
+app.include_router(voice_local.router)  # push-to-talk, used by the old interview page
 app.include_router(dashboard.router)  # per-user dashboard, reports, transcript downloads
 
 
