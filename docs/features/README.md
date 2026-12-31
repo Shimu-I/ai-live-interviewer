@@ -6,7 +6,7 @@ How to use the app, step by step: [user guide](../USER_GUIDE.md).
 - [The start page](start-page.md)
 - [Preparing for an interview](prepare.md)
 - [The spoken interview](interview.md)
-- [Interviewers and voices](voices.md)
+- [The voice: how it speaks and hears, and the libraries](voices.md)
 - [What it asks next](interviewer-brain.md)
 - [Setting up an interview](setup.md)
 - [The report](report.md)

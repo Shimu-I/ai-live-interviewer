@@ -64,6 +64,7 @@ send your voice and resume to someone else's server.
 - Light and dark, phone and desktop, keyboard and screen reader
 
 Each one is described in [docs/features](docs/features/README.md).
+How the voice was built, and with which libraries: [the voice](docs/features/voices.md).
 
 ## Run it
 
