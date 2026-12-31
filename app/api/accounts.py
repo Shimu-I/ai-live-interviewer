@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from app import limits
 from app.api import schemas as s
 from app.config import settings
 from app.database import get_db
@@ -33,6 +34,7 @@ def _by_email(db: Session, email: str) -> User | None:
 
 @router.post("/signup", status_code=201)
 def signup(body: s.Signup, request: Request, response: Response, db: Session = Depends(get_db)) -> s.Me:
+    limits.SIGNUPS.hit(limits.address(request))
     if _by_email(db, body.email):
         raise HTTPException(409, "An account with that email already exists. Log in instead?")
     user = User(email=body.email.lower(), hashed_password=hash_password(body.password), full_name=body.full_name or None)
@@ -43,9 +45,17 @@ def signup(body: s.Signup, request: Request, response: Response, db: Session = D
 
 @router.post("/login")
 def login(body: s.Login, request: Request, response: Response, db: Session = Depends(get_db)) -> s.Me:
+    # Per account and address, so nobody can lock someone else out from elsewhere.
+    here = limits.address(request)
+    key = f"{here} {body.email.lower()}"
+    limits.FAILED_LOGINS.check(key)
+    limits.FAILED_LOGINS_HERE.check(here)
     user = _by_email(db, body.email)
     if not verify_password(body.password, user.hashed_password if user else _NOBODY) or not user:
+        limits.FAILED_LOGINS.count(key)
+        limits.FAILED_LOGINS_HERE.count(here)
         raise HTTPException(400, "That email and password don't match.")
+    limits.FAILED_LOGINS.forget(key)
     return _log_in(request, response, user)
 
 

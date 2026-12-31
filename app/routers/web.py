@@ -26,7 +26,6 @@ class BuiltFiles(StaticFiles):
         return response
 
 
-@router.get("/icon.svg")
 @router.get("/favicon.ico")
 def icon():
     return FileResponse(DIST / "icon.svg") if (DIST / "icon.svg").is_file() else HTMLResponse("", 404)

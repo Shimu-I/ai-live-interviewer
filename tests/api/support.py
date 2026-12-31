@@ -13,6 +13,7 @@ os.environ["JWT_SECRET"] = "test-secret-that-is-long-enough-for-hs256"
 
 from fastapi.testclient import TestClient  # noqa: E402  (imported after the environment is set)
 
+from app import limits  # noqa: E402
 from app.main import app  # noqa: E402
 
 V1 = "/api/v1"
@@ -30,6 +31,8 @@ REPORT = json.dumps({
 
 
 def new_client():
+    for limit in limits.ALL:        # every test client has the same address
+        limit.clear()
     return TestClient(app, follow_redirects=False)
 
 
