@@ -9,8 +9,8 @@ What is finished and what is left. Updated with every step.
 | 3 | Smarter interviewer and a typed JSON API | Done |
 | 4 | New React design on every page | Done |
 | 5 | Practice center, bookmarks, PDF export | Done |
-| 6 | Quality checks, limits, real-browser tests | Next |
-| 7 | Release: Docker, licence, README, docs | To do |
+| 6 | Quality checks, limits, real-browser tests, more interaction | Done |
+| 7 | Release: Docker, licence, README, docs | Next |
 
 Each step has a GitHub issue and a pull request. The reasons behind choices are in
 [decisions/](decisions/README.md). The older 22-step plan, with more background, is
@@ -74,3 +74,15 @@ real time (`tests/live/talk.py`, a handful of turns, so read these as rough figu
 - Bookmark any question from a report, or add your own.
 - "Save as PDF" gives a clean report with the whole transcript.
 - Feedback on one spoken answer took 18 seconds on the same computer (one try).
+
+## Step 6: Quality, safety and more interaction (done)
+
+- Browser tests hold a whole spoken interview, pause, lose the connection, practise and print,
+  on every pull request. Every page is checked for accessibility, light and dark.
+- The AI has a scorecard of its own: [EVALUATION.md](EVALUATION.md).
+- Scores now come from simple facts about each answer instead of a number the AI made up.
+- Limits on password guessing and on work for the AI, and strict security headers.
+- How long each reply took is saved with the interview.
+- The robot's eyes follow your pointer, and it speaks when you preview a voice, also on the
+  start page. Chart points open their report. "Say again" and keyboard shortcuts in the
+  interview. Scores count up, with a small celebration for a new best.

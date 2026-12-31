@@ -1,0 +1,142 @@
+{
+ "interviewer": {
+  "replies": 11,
+  "rules": {
+   "asks exactly one question": 11,
+   "is short enough to say (45 words)": 11,
+   "gives no empty praise": 11,
+   "doesn't mention its instructions": 11,
+   "doesn't repeat a question": 11,
+   "is about the answer, the topic or the resume": 11
+  },
+  "median_seconds": 4.5,
+  "examples": [
+   {
+    "answer": "I studied statistics, and for the last two years I've been a data analyst at a telecom company, mostly working on customer churn.",
+    "reply": "Mm, I see. So, you've been working on customer churn at a telecom company - can you walk me through a specific project you worked on, and what insights you gained from it?"
+   },
+   {
+    "answer": "I built a churn model with gradient boosting. Recall went from sixty to eighty percent, because we added the call center data, which nobody had used before.",
+    "reply": "So, adding call center data improved recall from 60 to 80 percent - how did you incorporate that data into your model, specifically with gradient boosting?"
+   },
+   {
+    "answer": "I'm not sure, honestly. I don't remember.",
+    "reply": "That's fine. How would you design an experiment to test the effectiveness of a new machine learning algorithm on a real-world dataset, without a control group to compare against?"
+   },
+   {
+    "answer": "It was fine.",
+    "reply": "Okay. Can you give me a specific example of a time when you used your skills to help your team make a decision or solve a problem in your current role?"
+   },
+   {
+    "answer": "We compared it with a simple logistic regression first. The simple one was easier to explain, but it missed a lot of customers with short contracts.",
+    "reply": "Okay, got it. You mentioned the simple logistic regression missed a lot of customers with short contracts - what specific feature or aspect of the data do you think contributed to that?"
+   },
+   {
+    "answer": "Um, I would probably watch the input data every week and compare it with the training data, and keep a small group that we don't call.",
+    "reply": "Right. I'd like to dig into that a little. When explaining a complex result to a non-technical person, how do you simplify technical concepts, like the accuracy of your churn model, in a way that's easy to understand?"
+   },
+   {
+    "answer": "I started in customer support and moved into product two years ago, at a food delivery app.",
+    "reply": "Okay, that helps. Group orders, that sounds like a big change from customer support. How did you find that transition, and what made you think that was the right next step for you?"
+   },
+   {
+    "answer": "We launched group orders. It took four months, and about nine percent of orders used it after the first quarter.",
+    "reply": "Got it, thanks. Nine percent is a relatively low adoption rate. What did you think was the main reason it wasn't used more, and how did you think you could improve it?"
+   },
+   {
+    "answer": "Engineering wanted to rebuild the payment part first, and sales wanted the launch before summer. I cut the scope so that both could happen.",
+    "reply": "Okay, got it. When prioritizing a roadmap, how do you handle conflicting demands from different stakeholders, like engineering, sales, and other teams, when launching a new feature?"
+   },
+   {
+    "answer": "Can you explain what you mean by that?",
+    "reply": "Sure. I mean, how do you decide which demands to prioritize when they're all important, but can't be done at the same time. Can you give me an example of a time when you had to make a tough decision like that?"
+   },
+   {
+    "answer": "I looked at support tickets every Monday, because that is where people tell you what hurts.",
+    "reply": "Mm, I see. So you looked at support tickets on Mondays. What was one specific issue that you commonly saw, and how did that inform your decision to cut the scope of group orders?"
+   }
+  ]
+ },
+ "reports": {
+  "reports": {
+   "strong": {
+    "score": 76,
+    "seconds": 99,
+    "summary": "You explained your experience and thought process clearly, and provided some strong examples from your work. However, some of your answers lacked context or explanation, and could benefit from more detail and clarity.",
+    "questions": [
+     [
+      "Tell me about a model you built.",
+      71
+     ],
+     [
+      "How did you know it was good enough?",
+      85
+     ],
+     [
+      "What went wrong along the way?",
+      63
+     ],
+     [
+      "How would you notice it getting worse after launch?",
+      85
+     ]
+    ]
+   },
+   "mixed": {
+    "score": 57,
+    "seconds": 72,
+    "summary": "You provided clear and concise answers to each question, but could benefit from providing more specific details and results to support your claims. Consider taking the time to explain the context and relevance of your answers and providing more detail in your responses.",
+    "questions": [
+     [
+      "Tell me about a model you built.",
+      58
+     ],
+     [
+      "How did you know it was good enough?",
+      58
+     ],
+     [
+      "What went wrong along the way?",
+      53
+     ],
+     [
+      "How would you notice it getting worse after launch?",
+      58
+     ]
+    ]
+   },
+   "weak": {
+    "score": 23,
+    "seconds": 73,
+    "summary": "You provided some general information about your university experience, but struggled to provide specific details and concrete examples to support your answers. You would benefit from practicing this skill to strengthen your responses.",
+    "questions": [
+     [
+      "Tell me about a model you built.",
+      30
+     ],
+     [
+      "How did you know it was good enough?",
+      43
+     ],
+     [
+      "What went wrong along the way?",
+      10
+     ],
+     [
+      "How would you notice it getting worse after launch?",
+      10
+     ]
+    ]
+   }
+  },
+  "rules": {
+   "every report could be read": true,
+   "strong > mixed > weak": true,
+   "strong and weak are at least 25 apart": true,
+   "the weak interview scores under 50": true,
+   "speaks to the person as \"you\"": true,
+   "doesn't guess at confidence or feelings": true,
+   "doesn't say a finished interview was cut short": true
+  }
+ }
+}
