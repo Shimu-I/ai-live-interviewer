@@ -10,8 +10,8 @@
 | The interview | Your report |
 |---|---|
 | ![A live interview with a transcript](docs/images/interview.png) | ![A report with scores for five skills](docs/images/report.png) |
-| **Your progress** | **Practice** |
-| ![The dashboard](docs/images/dashboard.png) | ![Questions to practise](docs/images/practice.png) |
+| **Prepare** | **Your progress** |
+| ![Questions to prepare for a job](docs/images/prepare.png) | ![The dashboard](docs/images/dashboard.png) |
 
 <sub>The people and scores in these pictures are made up.</sub>
 
@@ -50,10 +50,11 @@ send your voice and resume to someone else's server.
 
 ## Features
 
-- Five interviewers with natural voices, and 14 roles, or type your own
+- Real questions to prepare with for 14 jobs, with links to their sources, no account needed
+- Five interviewers with natural voices, any role, and any length up to two hours
 - Live captions and a transcript, pause and continue later, type instead of talking
 - Questions based on your resume and the job description
-- A report with five skills, feedback on every answer and tips; save it as a PDF
+- A visual report: a chart of your answers, five skills, and feedback on each one; save it as a PDF
 - A dashboard with your progress and what keeps coming up
 - Practice for weak and bookmarked questions, spoken or typed
 - Light and dark, phone and desktop, keyboard and screen reader
