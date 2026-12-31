@@ -65,6 +65,9 @@ Each one is described in [docs/features](docs/features/README.md).
 You need Linux, Python 3.12 or newer, Node.js 24, [Ollama](https://ollama.com), and about 3 GB of
 free space. It was built and measured on a Ryzen 5 laptop without a graphics card.
 
+**New here?** The [user guide](docs/USER_GUIDE.md) explains every step, from opening the app to reading
+your report.
+
 ```bash
 git clone https://github.com/Shimu-I/ai-live-interviewer.git && cd ai-live-interviewer
 ./scripts/setup.sh            # Python and Node packages
