@@ -15,10 +15,11 @@ if "DATABASE_URL" not in os.environ:
 from app.clock import utcnow  # noqa: E402
 from app.database import SessionLocal  # noqa: E402
 from app.migrate import upgrade_database  # noqa: E402
-from app.models import Interview, InterviewEvaluation, InterviewMessage, User  # noqa: E402
+from app.models import Interview, InterviewEvaluation, InterviewMessage, PracticeQuestion, User  # noqa: E402
 from app.models.interview import InterviewStatus  # noqa: E402
 from app.models.interview_message import Speaker  # noqa: E402
 from app.security import hash_password  # noqa: E402
+from app.services.practice import add_attempt, save_weak_answers  # noqa: E402
 
 EMAIL, PASSWORD = "demo@example.com", "demo-password"
 TALK = [
@@ -40,6 +41,11 @@ QUESTIONS = [
 WEAK = ["Gave few specific numbers to back up the result", "Didn't explain the steps taken when the model got worse", "Some answers jumped between ideas without a clear order"]
 STRONG = ["Connects technical choices to what they cost the business", "Clear and calm way of explaining", "Honest about trade-offs"]
 TIPS = ["End each story with one number that shows the result.", "When you're asked how you'd handle something, name the signal, the limit and the action.", "Say how many points you're going to make before you make them."]
+WEAK_QUESTIONS = {
+    0: [QUESTIONS[2]],
+    8: [{"question": "Tell me about something you built that made a team's week easier.", "answer_summary": "Mentioned data checks, without a result.", "feedback": "The idea is good but there was no outcome.", "score": 38}],
+    19: [{"question": "How do you decide between a simple model and a complex one?", "answer_summary": "Said it depends on the data.", "feedback": "Name what it depends on, and give one case where the simple model won.", "score": 47}],
+}
 # days ago, role, length in seconds, how it ended, score, five skill scores
 PAST = [
     (31, "Data Scientist", 290, "TIME_EXPIRED", 48, (55, 50, 47, 45, 38)), (26, "Data Scientist", 580, "COMPLETED", 55, (62, 54, 53, 52, 45)),
@@ -75,6 +81,14 @@ def main():
                 strengths=STRONG[days % 3:], weaknesses=WEAK[days % 2:], improvement_tips=TIPS, question_feedback=QUESTIONS,
                 speaking_metrics=compute_speaking_metrics([t for w, t in TALK if w == "USER"]), created_at=start,
             ))
+            db.flush()
+            if days in (0, 8, 19):        # what the report writer would have saved
+                save_weak_answers(db, interview, WEAK_QUESTIONS[days])
+        db.flush()
+        tried = db.query(PracticeQuestion).filter(PracticeQuestion.user_id == user.id, PracticeQuestion.score == 38).one()
+        for score, good, missing in ((58, "You named a real project.", "The result is missing."), (79, "You gave the size of the change and how you measured it.", "Say what you would do next.")):
+            add_attempt(db, tried, "I moved the training data checks to the start of the pipeline, and the weekly failures went from four to one.",
+                        {"score": score, "good": good, "missing": missing, "stronger": "I moved the data checks to the start of the pipeline, so bad files stopped before training. Weekly failures went from four to one. Next I would alert the team that sends the files."})
         db.commit()
     print(f"Made {EMAIL} (password: {PASSWORD})")
 
