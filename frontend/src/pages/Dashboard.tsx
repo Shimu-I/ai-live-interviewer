@@ -5,8 +5,8 @@ import { Link } from "react-router";
 import { api } from "../api/client";
 import type { Dashboard as Data, HistoryRow } from "../api/types";
 import { ActivityChart, ScoreChart, SkillRadar } from "../components/charts";
-import { Robot } from "../components/Robot";
-import { ButtonLink, Card, Loading, Notice, Score } from "../components/ui";
+import { Banner, EmptyStage } from "../components/Stage";
+import { ButtonLink, Card, Loading, Notice, Tabs, Score } from "../components/ui";
 import { useMe, useTitle } from "../lib/hooks";
 
 const FILTERS = [["all", "All"], ["completed", "Completed"], ["quit", "Ended early"], ["expired", "Time ran out"]] as const;
@@ -23,10 +23,7 @@ export default function Dashboard() {
   if (!d.has_data) return <Empty name={name} />;
   return (
     <div className="grid grid-cols-1 gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-extrabold">{name ? `Welcome back, ${name}` : "Welcome back"}</h1>
-        <ButtonLink to="/setup">New interview <ArrowRight className="size-4.5" /></ButtonLink>
-      </div>
+      <Banner title={name ? `Welcome back, ${name}` : "Welcome back"} text={d.focus[0] ? <>Next, work on <strong className="text-mint">{d.focus[0].label.toLowerCase()}</strong>.</> : "Ready for another one?"} action={<ButtonLink to="/setup" size="lg">New interview <ArrowRight className="size-4.5" /></ButtonLink>} />
       <Stats d={d} />
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <Card title="Minutes practised" icon={<CalendarDays />} aside="Last 14 days"><ActivityChart days={d.days} /></Card>
@@ -36,11 +33,7 @@ export default function Dashboard() {
       </div>
       {d.themes.length > 0 && <Themes d={d} />}
       <Card title="Your interviews" icon={<History />}>
-        <div role="group" aria-label="Filter" className="mb-4 flex flex-wrap gap-2">
-          {FILTERS.map(([key, label]) => (
-            <button key={key} type="button" aria-pressed={status === key} onClick={() => setStatus(key)} className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${status === key ? "border-brand bg-brand text-on-brand" : "border-line hover:border-brand"}`}>{label}</button>
-          ))}
-        </div>
+        <Tabs label="Filter" className="mb-4" value={status} onChange={setStatus} options={FILTERS.map(([value, label]) => ({ value, label }))} />
         <ul className={`divide-y divide-line transition-opacity ${query.isPlaceholderData ? "opacity-50" : ""}`}>
           {d.history.map((h) => <Row key={h.id} h={h} />)}
           {!d.history.length && <li className="py-6 text-center text-muted">No interviews like that yet.</li>}
@@ -53,8 +46,8 @@ export default function Dashboard() {
 function Stat({ icon, value, label, note }: { icon: ReactNode; value: ReactNode; label: string; note?: string }) {
   return (
     <div className="rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
-      <div className="flex items-center gap-2 text-sm font-medium text-muted [&_svg]:size-4.5 [&_svg]:text-brand">{icon}{label}</div>
-      <div className="mt-2 text-3xl font-extrabold tabular-nums">{value}</div>
+      <div className="flex items-center gap-2.5 text-sm font-semibold text-muted"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-tint text-brand-strong [&_svg]:size-5">{icon}</span>{label}</div>
+      <div className="mt-3 text-4xl font-extrabold tabular-nums">{value}</div>
       {note && <div className="mt-0.5 text-sm text-muted">{note}</div>}
     </div>
   );
@@ -140,11 +133,8 @@ function Row({ h }: { h: HistoryRow }) {
 
 function Empty({ name }: { name?: string }) {
   return (
-    <div className="mx-auto grid max-w-lg justify-items-center py-10 text-center">
-      <Robot mood="happy" className="w-56" />
-      <h1 className="mt-6 text-3xl font-extrabold">{name ? `Hello, ${name}` : "Hello"}</h1>
-      <p className="mt-2 text-muted">After your first interview, your scores and what to work on will be here.</p>
-      <ButtonLink to="/setup" size="lg" className="mt-6">Set up your first interview <ArrowRight className="size-4.5" /></ButtonLink>
-    </div>
+    <EmptyStage title={name ? `Hello, ${name}` : "Hello"} text="After your first interview, your scores and what to work on will be here.">
+      <ButtonLink to="/setup" size="lg">Set up your first interview <ArrowRight className="size-4.5" /></ButtonLink>
+    </EmptyStage>
   );
 }

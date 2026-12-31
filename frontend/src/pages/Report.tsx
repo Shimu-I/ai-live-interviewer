@@ -27,7 +27,7 @@ export default function ReportPage() {
   };
   const when = report && new Date(`${report.interview.started_at ?? report.interview.created_at}Z`);
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <div className="mb-6 flex flex-wrap items-end gap-4">
         <div className="min-w-0 flex-1 max-sm:basis-full">
           <h1 className="text-3xl font-extrabold">{report?.interview.job_role ?? "Your report"}</h1>
