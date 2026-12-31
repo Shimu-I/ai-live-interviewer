@@ -32,7 +32,8 @@ folder:
 
 ## 2. Make an account
 
-Choose **Start an interview**, then fill in your name, email and a password. The account exists only
+On the start page, pick your job. You can press the topics around the robot to see real questions, and
+the names to hear the voices. Choose **Start an interview**, then fill in your name, email and a password. The account exists only
 on this computer. **Write the password down:** there is no "forgot password" yet.
 
 ## 3. Prepare
@@ -45,12 +46,13 @@ to tick it off. Under each question is a link to where it was published.
 
 Choose **New interview**, then:
 
-1. **Role:** pick one, or type your own.
+1. **Which job:** pick one, or type your own.
 2. **Kind, level, difficulty and length:** the choices explain themselves. Start with 10 minutes, or choose
    **Custom** and set your own length, up to two hours.
-3. **Who interviews you:** press the play button next to a name to hear the voice.
+3. **Who interviews you:** press **Listen** under a name to hear the voice.
 4. **Make it yours** (optional): paste your resume and the job description. The questions will be
    about them.
+   The green panel at the side shows what you have chosen so far.
 5. Press **Continue**, then **Test my microphone**. Allow the microphone when the browser asks, and
    say something: the bars should move.
 6. Press **Begin the interview**.
@@ -69,7 +71,7 @@ Just talk. You don't press anything to answer. Pausing to think is fine, and you
 | Options | | "Let me interrupt", and the list of keys |
 | End | | Ends the interview and starts the report |
 
-The menu is at the top. If you choose something there, the interview pauses and you're asked first.
+The menu is at the top, or at the bottom on a phone. If you choose something there, the interview pauses and you're asked first.
 
 If you leave or close the page by accident, open the interview again from the dashboard and press
 **Continue**.

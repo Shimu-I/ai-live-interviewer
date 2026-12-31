@@ -105,6 +105,14 @@ real time (`tests/live/talk.py`, a handful of turns, so read these as rough figu
 - The report shows its results as charts and signs next to the text, and can be written again.
 - Two unfair marks fixed, found in a real interview.
 
+## Step 9: One look for every page (done)
+
+- One menu bar on every page, in the same place, also after scrolling. On a phone it's along the
+  bottom, and everything grows with a large screen ([0023](decisions/0023-one-frame-that-grows.md)).
+- A lively [start page](features/start-page.md) that is one screen to try, plus three examples.
+- The [New interview page](features/setup.md) uses pictures and shows a preview.
+- Every page uses the same shared parts ([0024](decisions/0024-shared-parts.md)).
+
 ## What is left
 
 These are ideas for later, not unfinished work:

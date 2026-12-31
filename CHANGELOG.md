@@ -2,6 +2,20 @@
 
 All notable changes to this project are logged here, most recent first.
 
+## [2.2.0] — 31 December 2026
+- **One menu:** the same bar in the same place on every page. It stays there when you scroll. The
+  menu at the side is gone, so the pages have more room.
+- **Larger on large screens:** text, buttons and pictures grow with the window, a quarter larger at
+  1920 pixels wide.
+- **A new start page:** one lively screen. Pick a job and its topics stand around the robot; press one
+  and it asks that question. The light follows the pointer and the waves follow the voices. Below it,
+  three examples to click through. The long sections are gone.
+- **New interview page:** jobs, type, difficulty, level and length are picture tiles, and a preview shows
+  the interview as you put it together.
+- **Interviewers:** each has a colour of their own, on every page.
+- **One look:** every page starts with the same green stage and uses the same cards, tiles and tabs.
+- **Interview:** the robot fits the space that is left, so it can't cover the question.
+
 ## [2.1.0] — 31 December 2026
 - **Prepare:** real interview questions for 14 jobs with links to their sources, without logging in.
 - **Custom length:** 2 to 120 minutes.

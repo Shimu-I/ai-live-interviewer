@@ -27,3 +27,5 @@ Decisions D1 to D10, made before this folder existed, are in [ROADMAP.md](../ROA
 | [0020](0020-scores-from-facts.md) | Scores are worked out from facts about each answer |
 | [0021](0021-docker-and-licence.md) | Docker without the models, and the MIT licence |
 | [0022](0022-questions-from-published-lists.md) | Preparation questions come from published lists |
+| [0023](0023-one-frame-that-grows.md) | One menu around every page, and a size that grows with the screen |
+| [0024](0024-shared-parts.md) | Every page is built from the same parts |
