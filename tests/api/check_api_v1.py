@@ -85,6 +85,21 @@ class ApiV1(unittest.TestCase):
         self.assertEqual(r.json()["interviewer"]["name"], "George")
         self.assertEqual(len(r.json()["topics"]), 5)
 
+    def test_questions_to_prepare_are_open_to_everyone(self):
+        from app.services.roles import ROLES
+        client = new_client()
+        for role in ROLES:
+            guide = client.get(f"{V1}/roles/{role.id}").json()
+            self.assertEqual([len(guide[k]) for k in ("questions", "behavioral", "hr")], [8, 8, 8])
+            self.assertTrue(all(q["source"]["url"].startswith("https://") for q in guide["questions"]))
+        self.assertEqual(client.get(f"{V1}/roles/astronaut").status_code, 404)
+
+    def test_any_length_up_to_two_hours(self):
+        client, _ = account()
+        made = client.post(f"{V1}/interviews", json={"job_role": "Data Scientist", "minutes": 37})
+        self.assertEqual(made.json()["seconds"], 37 * 60)
+        self.assertEqual(client.post(f"{V1}/interviews", json={"job_role": "Data Scientist", "minutes": 0}).status_code, 422)
+
     def test_report_dashboard_and_transcript(self):
         client, _ = account()
         iid = finished(client)

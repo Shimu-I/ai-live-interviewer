@@ -64,6 +64,23 @@ export interface Focus {
   action: string;
 }
 
+export interface Found {
+  answered: "no" | "partly" | "yes";
+  detail: "none" | "some" | "specific";
+  reason: boolean;
+  result: "none" | "vague" | "measured";
+}
+
+export interface Guide {
+  id: string;
+  title: string;
+  group: string;
+  blurb: string;
+  questions: PrepQuestion[];
+  behavioral: PrepQuestion[];
+  hr: PrepQuestion[];
+}
+
 export interface Health {
   ready: boolean;
   model: Check;
@@ -170,11 +187,19 @@ export interface PracticeQuestionOut {
   created_at: string;
 }
 
+export interface PrepQuestion {
+  short: string;
+  question: string;
+  points: string[];
+  source: Source;
+}
+
 export interface QuestionFeedback {
   question: string;
   answer_summary: string;
   feedback: string;
   score: number | null;
+  found: Found | null;
 }
 
 export interface Report {
@@ -197,6 +222,7 @@ export interface ReportStatus {
 }
 
 export interface RoleOut {
+  id: string;
   title: string;
   group: string;
   blurb: string;
@@ -227,6 +253,11 @@ export interface Skill {
   label: string;
   score: number;
   latest: number | null;
+}
+
+export interface Source {
+  name: string;
+  url: string;
 }
 
 export interface Speaking {
