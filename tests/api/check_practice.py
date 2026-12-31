@@ -12,6 +12,7 @@ from app.models.interview import InterviewStatus
 from app.models.interview_message import Speaker
 from app.services.evaluation import run_evaluation
 from app.services.lifecycle import add_message, finish_interview
+from app.services.practice import _same, read_feedback
 
 FEEDBACK = [
     {"question": "How did you test it?", "answer_summary": "By hand.", "feedback": "Too vague.", "score": 45},
@@ -28,6 +29,20 @@ def coach(score):
 
 def model(reply):
     return mock.patch("app.services.evaluation._call_ollama", return_value=reply)
+
+
+class Feedback(unittest.TestCase):
+    def test_reads_a_good_reply(self):
+        raw = json.dumps({"good": "Clear  start.", "missing": "No result.", "stronger": "I cut it by [your number].", "score": "72"})
+        self.assertEqual(read_feedback(raw), {"score": 72, "good": "Clear start.", "missing": "No result.", "stronger": "I cut it by [your number]."})
+
+    def test_refuses_an_unusable_reply(self):
+        for raw in ("sorry", "{}", json.dumps({"score": 50}), json.dumps({"good": "x", "missing": "y"})):
+            with self.assertRaises(ValueError, msg=raw):
+                read_feedback(raw)
+
+    def test_same_question_despite_punctuation(self):
+        self.assertEqual(_same("How did you test it?"), _same("how did you  test it"))
 
 
 class Practice(unittest.TestCase):
