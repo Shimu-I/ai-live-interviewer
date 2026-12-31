@@ -3,6 +3,8 @@
 **What you see.** The robot asks, you talk. There is no button to hold. "I'm done" is there if you
 don't want to wait, and you can mute, pause, ask to hear the question again, or type.
 Keys: D done, R say again, M mute, P pause.
+The menu stays within reach. Choosing something in it pauses the interview and asks first; you can
+continue later from the dashboard.
 
 **How it works**
 

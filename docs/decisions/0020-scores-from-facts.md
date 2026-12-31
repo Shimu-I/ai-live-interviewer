@@ -29,3 +29,7 @@ the words and the numbers fit.
 - If the model's notes can't be read, the report keeps the model's own scores.
 
 **Cost:** one more short call for every five answers, about 10 to 20 seconds each on a laptop.
+
+**Later (31 December 2026):** a real interview showed two unfair marks. What someone says after "we're almost
+out of time" now counts towards the question before it, and a longer answer that shares words with the
+question can't be marked "not answered". The facts are kept with the report, which shows them as icons.

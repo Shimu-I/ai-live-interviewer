@@ -2,6 +2,14 @@
 
 All notable changes to this project are logged here, most recent first.
 
+## [2.1.0] — 31 December 2026
+- **Prepare:** real interview questions for 14 jobs with links to their sources, without logging in.
+- **Custom length:** 2 to 120 minutes.
+- **Menu:** on every page after logging in, also during an interview.
+- **Report:** charts and signs next to the written feedback, and "Write this report again".
+- **Fixed:** words said after the time warning were marked as a failed question, and a longer answer
+  could be marked as not answered.
+
 ## [2.0.0] — 31 December 2026
 Everything in [docs/PROGRESS.md](docs/PROGRESS.md), in short:
 - A natural voice (Kokoro) and hands-free conversation with interruptions, instead of push-to-talk.
