@@ -1,9 +1,11 @@
-import { ArrowRight, BarChart3, Ear, FileText, Lock, MessagesSquare, Mic, Target } from "lucide-react";
+import { ArrowRight, BarChart3, Ear, FileText, Lock, MessagesSquare, Mic, Play, Square, Target } from "lucide-react";
 import { Link } from "react-router";
 import wave from "../assets/robot-wave.webp";
+import { Robot } from "../components/Robot";
 import { Logo, ThemeButton } from "../components/Shell";
 import { Appear, ButtonLink, motion } from "../components/ui";
 import { useMe, useOptions, useTitle } from "../lib/hooks";
+import { sampleOf, useListen } from "../lib/listen";
 
 const WHY = [
   { icon: <Ear />, title: "It listens", text: "You just talk. It waits when you stop to think, and you can interrupt it." },
@@ -62,15 +64,15 @@ export function Landing() {
             <p className="mb-4 text-sm font-semibold text-muted">An example of how a conversation goes</p>
             <ol className="grid gap-3">
               {EXAMPLE.map((line, i) => (
-                <Appear key={i} delay={i * 0.35}>
-                  <li className={`max-w-[85%] rounded-2xl px-4 py-3 ${line.who === "You" ? "ml-auto w-fit rounded-br-md bg-brand text-on-brand" : "w-fit rounded-bl-md bg-sunken"}`}>
-                    <span className="block text-xs font-bold opacity-75">{line.who}</span>{line.text}
-                  </li>
+                <Appear item key={i} delay={i * 0.35} className={`max-w-[85%] rounded-2xl px-4 py-3 ${line.who === "You" ? "ml-auto w-fit rounded-br-md bg-brand text-on-brand" : "w-fit rounded-bl-md bg-sunken"}`}>
+                  <span className="block text-xs font-bold opacity-75">{line.who}</span>{line.text}
                 </Appear>
               ))}
             </ol>
           </div>
         </section>
+
+        <TryVoices />
 
         <section className="border-y border-line bg-surface">
           <div className="mx-auto grid max-w-6xl gap-x-10 gap-y-9 px-4 py-16 sm:grid-cols-2 lg:grid-cols-4">
@@ -104,12 +106,10 @@ export function Landing() {
           <h2 className="text-3xl font-extrabold">How it works</h2>
           <ol className="mt-7 grid gap-4 lg:grid-cols-3">
             {STEPS.map((s, i) => (
-              <Appear key={s.title} delay={i * 0.08}>
-                <li className="h-full rounded-card border border-line bg-surface p-6">
+              <Appear item key={s.title} delay={i * 0.08} className="h-full rounded-card border border-line bg-surface p-6">
                   <div className="flex items-center gap-3 text-brand-strong [&_svg]:size-5.5">{s.icon}<span className="text-sm font-bold">Step {i + 1}</span></div>
                   <h3 className="mt-3 text-xl font-bold">{s.title}</h3>
                   <p className="mt-1.5 text-muted">{s.text}</p>
-                </li>
               </Appear>
             ))}
           </ol>
@@ -131,5 +131,36 @@ export function Landing() {
         </div>
       </footer>
     </div>
+  );
+}
+
+/** Hearing one is more convincing than reading about it. */
+function TryVoices() {
+  const people = useOptions().data?.interviewers;
+  const { now, loading, play, level } = useListen();
+  if (!people) return null;
+  return (
+    <section className="mx-auto max-w-5xl px-4 pb-20">
+      <div className="grid items-center gap-8 rounded-[2rem] bg-linear-to-br/oklch from-[var(--stage-from)] to-[#0a4f38] p-7 text-white sm:grid-cols-[14rem_1fr] sm:p-10">
+        <Robot mood={now ? "speaking" : "happy"} level={level} className="mx-auto w-52" />
+        <div className="max-sm:text-center">
+          <h2 className="text-3xl font-extrabold">Say hello to your interviewer</h2>
+          <p className="mt-2 text-white/85">Five people to practise with. Pick one and listen.</p>
+          <ul className="mt-5 flex flex-wrap gap-2.5 max-sm:justify-center">
+            {people.map((p) => {
+              const url = sampleOf(p.id);
+              return (
+                <li key={p.id}>
+                  <button type="button" onClick={() => void play(url)} aria-label={now === url ? `Stop ${p.name}` : `Hear ${p.name}, ${p.style}`} className={`inline-flex h-11 items-center gap-2 rounded-full px-4 font-semibold transition active:scale-95 ${now === url ? "bg-mint text-[#04190f]" : "bg-white/15 hover:bg-white/25"}`}>
+                    {loading === url ? <span className="size-3.5 animate-spin rounded-full border-2 border-current border-r-transparent" /> : now === url ? <Square className="size-3.5 fill-current" /> : <Play className="size-3.5 fill-current" />}
+                    {p.name}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+    </section>
   );
 }

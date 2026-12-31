@@ -14,6 +14,8 @@ const EYE_Y = 217;
  */
 export function Robot({ mood = "calm", level, className = "" }: { mood?: Mood; level?: () => number; className?: string }) {
   const mouth = useRef<SVGPathElement>(null);
+  const eyes = useRef<SVGGElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const [blink, setBlink] = useState(false);
 
   useEffect(() => {
@@ -29,6 +31,25 @@ export function Robot({ mood = "calm", level, className = "" }: { mood?: Mood; l
     next();
     return () => clearTimeout(timer);
   }, []);
+
+  const watches = mood !== "thinking" && mood !== "asleep";
+  useEffect(() => {
+    const group = eyes.current;
+    if (!group || !watches || !matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
+    const follow = (e: PointerEvent) => {
+      const r = box.current?.getBoundingClientRect();
+      if (!r) return;
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      const far = Math.min(1, Math.hypot(dx, dy) / 420) / (Math.hypot(dx, dy) || 1);
+      group.style.transform = `translate(${dx * far * 13}px, ${dy * far * 9}px)`;
+    };
+    addEventListener("pointermove", follow, { passive: true });
+    return () => {
+      removeEventListener("pointermove", follow);
+      group.style.transform = "";
+    };
+  }, [watches]);
 
   useEffect(() => {
     const path = mouth.current;
@@ -62,7 +83,7 @@ export function Robot({ mood = "calm", level, className = "" }: { mood?: Mood; l
     );
 
   return (
-    <div className={`relative ${className}`} aria-hidden="true">
+    <div ref={box} className={`relative ${className}`} aria-hidden="true">
       <img src={robot} alt="" className="block w-full select-none" draggable={false} />
       <svg viewBox="0 0 460 455" className="absolute inset-0 h-full w-full">
         <defs>
@@ -79,7 +100,9 @@ export function Robot({ mood = "calm", level, className = "" }: { mood?: Mood; l
         <rect x="118" y="166" width="234" height="122" rx="44" fill="url(#screen)" />
         <rect x="136" y="180" width="198" height="94" rx="34" fill="#02090f" />
         <g fill="none" stroke="#5ff5c0" strokeWidth="9" strokeLinecap="round" filter="url(#glow)">
-          <g style={{ transform: look, transition: "transform .5s ease" }}>{eye(EYE_LEFT)}{eye(EYE_RIGHT)}</g>
+          <g style={{ transform: look, transition: "transform .5s ease" }}>
+            <g ref={eyes} style={{ transition: "transform .18s ease-out" }}>{eye(EYE_LEFT)}{eye(EYE_RIGHT)}</g>
+          </g>
           <path ref={mouth} strokeWidth="7" strokeLinejoin="round" fill="#5ff5c0" />
         </g>
       </svg>

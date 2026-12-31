@@ -1,11 +1,13 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowRight, Check, Play, Search, Square } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { api } from "../api/client";
-import type { InterviewIn } from "../api/types";
+import type { InterviewerOut, InterviewIn } from "../api/types";
+import { Robot } from "../components/Robot";
 import { Button, Card, Choice, Loading, Notice } from "../components/ui";
 import { useOptions, useTitle } from "../lib/hooks";
+import { sampleOf, useListen } from "../lib/listen";
 
 type Kind = NonNullable<InterviewIn["interview_type"]>;
 type Level = NonNullable<InterviewIn["difficulty"]>;
@@ -95,11 +97,7 @@ export default function Setup() {
       </Card>
 
       <Card title="Who interviews you?">
-        <div className="grid gap-3 sm:grid-cols-2">
-          {options.data.interviewers.map((i) => (
-            <Voice key={i.id} id={i.id} name={i.name} style={i.style} on={who === i.id} pick={() => setWho(i.id)} />
-          ))}
-        </div>
+        <Voices who={who} pick={setWho} list={options.data.interviewers} />
       </Card>
 
       <Card title="Make it yours" aside="Optional">
@@ -130,34 +128,28 @@ function Paste({ label, value, max, set }: { label: string; value: string; max: 
   );
 }
 
-let playing: HTMLAudioElement | null = null;
-
-function Voice({ id, name, style, on, pick }: { id: string; name: string; style: string; on: boolean; pick: () => void }) {
-  const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
-  const audio = useRef<HTMLAudioElement | null>(null);
-  useEffect(() => () => audio.current?.pause(), []);
-  const listen = () => {
-    if (state !== "idle") {
-      audio.current?.pause();
-      return;
-    }
-    playing?.pause();
-    const a = new Audio(`/api/v1/interviewers/${id}/sample`);
-    playing = audio.current = a;
-    setState("loading");
-    a.onplaying = () => setState("playing");
-    a.onpause = a.onended = a.onerror = () => setState("idle");
-    void a.play().catch(() => setState("idle"));
-  };
+function Voices({ who, pick, list }: { who: string; pick: (id: string) => void; list: InterviewerOut[] }) {
+  const { now, loading, play, level } = useListen();
   return (
-    <div className={`flex items-center gap-3 rounded-2xl border p-3 transition ${on ? "border-brand bg-tint" : "border-line hover:border-brand"}`}>
-      <label className="flex min-w-0 flex-1 items-center gap-3 rounded-xl has-focus-visible:outline-2 has-focus-visible:outline-brand">
-        <input type="radio" name="interviewer" aria-label={`${name}, ${style}`} checked={on} onChange={pick} className="size-4.5 accent-brand" />
-        <span className="min-w-0"><span className="block font-bold">{name}</span><span className="block truncate text-sm text-muted">{style}</span></span>
-      </label>
-      <button type="button" onClick={listen} aria-label={state === "idle" ? `Hear ${name}` : `Stop ${name}`} className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-brand-strong hover:border-brand">
-        {state === "loading" ? <span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent" /> : state === "playing" ? <Square className="size-3.5 fill-current" /> : <Play className="size-4 fill-current" />}
-      </button>
+    <div className="grid items-center gap-5 sm:grid-cols-[9rem_1fr]">
+      <Robot mood={now ? "speaking" : "happy"} level={level} className="mx-auto w-36" />
+      <div className="grid gap-2.5">
+        {list.map(({ id, name, style }) => {
+          const url = sampleOf(id);
+          const on = who === id;
+          return (
+            <div key={id} className={`flex items-center gap-3 rounded-2xl border p-2.5 pl-4 transition ${on ? "border-brand bg-tint" : "border-line hover:border-brand"}`}>
+              <label className="flex min-w-0 flex-1 items-center gap-3 rounded-xl has-focus-visible:outline-2 has-focus-visible:outline-brand">
+                <input type="radio" name="interviewer" aria-label={`${name}, ${style}`} checked={on} onChange={() => pick(id)} className="size-4.5 accent-brand" />
+                <span className="min-w-0"><span className="block font-bold">{name}</span><span className="block truncate text-sm text-muted">{style}</span></span>
+              </label>
+              <button type="button" onClick={() => void play(url)} aria-label={now === url ? `Stop ${name}` : `Hear ${name}`} className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-brand-strong hover:border-brand">
+                {loading === url ? <span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent" /> : now === url ? <Square className="size-3.5 fill-current" /> : <Play className="size-4 fill-current" />}
+              </button>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
