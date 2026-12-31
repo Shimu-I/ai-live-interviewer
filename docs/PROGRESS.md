@@ -10,7 +10,7 @@ What is finished and what is left. Updated with every step.
 | 4 | New React design on every page | Done |
 | 5 | Practice center, bookmarks, PDF export | Done |
 | 6 | Quality checks, limits, real-browser tests, more interaction | Done |
-| 7 | Release: Docker, licence, README, docs | Next |
+| 7 | Release: Docker, licence, README, docs | Done |
 
 Each step has a GitHub issue and a pull request. The reasons behind choices are in
 [decisions/](decisions/README.md). The older 22-step plan, with more background, is
@@ -86,3 +86,19 @@ real time (`tests/live/talk.py`, a handful of turns, so read these as rough figu
 - The robot's eyes follow your pointer, and it speaks when you preview a voice, also on the
   start page. Chart points open their report. "Say again" and keyboard shortcuts in the
   interview. Scores count up, with a small celebration for a new best.
+
+## Step 7: Release (done)
+
+- A Docker image and a compose file with everything in it, built and started on every pull request.
+- MIT licence, and a list of the licences of everything the app uses.
+- A new README with pictures of the real app, one page for each [feature](features/README.md), and
+  [how it fits together](ARCHITECTURE.md).
+- Speech recognition no longer asks the internet for a newer version at every start.
+
+## What is left
+
+These are ideas for later, not unfinished work:
+
+- Hosting it online. That needs a choice of AI provider, because free servers can't run the model.
+- A page that shows the saved reply times.
+- A demo video.

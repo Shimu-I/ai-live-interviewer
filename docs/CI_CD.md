@@ -22,6 +22,7 @@ every pull request, and on demand. GitHub-hosted runners are free for public rep
 | **API and conversation (real FastAPI + SQLite)** | Starts the real app with a temporary database: accounts, reports, practice, limits, a whole live conversation over the WebSocket, and that nobody can see someone else's interview |
 | **Pages (React, TypeScript)** | Checks that the front end's types match the API, type check, lint, unit tests, build |
 | **Browser tests (Chromium, stand-in AI)** | Holds a spoken interview in a real browser, and checks every page for accessibility and phone width |
+| **Docker image** | Builds the image and checks that it starts and serves the pages |
 
 None of these jobs needs Ollama, Whisper, a voice model or a microphone. What CI **cannot**
 check is how the voice sounds, how fast your computer answers, and how good the questions and

@@ -1,5 +1,9 @@
 # Patch Log — everything delivered, applied and discussed
 
+> **Closed on 31 December 2026.** Since then changes are made directly in the project and go through
+> pull requests on GitHub, one for each step in [PROGRESS.md](PROGRESS.md). Patches 015 to 017 were
+> found in the project when that work began. What follows is history.
+
 *Last updated: 5 December 2026, with patch 017.*
 
 This file is the record of every package Claude has given Shimu, whether it was applied,

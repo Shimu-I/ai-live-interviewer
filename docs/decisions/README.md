@@ -25,3 +25,4 @@ Decisions D1 to D10, made before this folder existed, are in [ROADMAP.md](../ROA
 | [0018](0018-limits-and-headers.md) | Limits and security headers |
 | [0019](0019-browser-tests.md) | Browser tests with a stand-in AI |
 | [0020](0020-scores-from-facts.md) | Scores are worked out from facts about each answer |
+| [0021](0021-docker-and-licence.md) | Docker without the models, and the MIT licence |
