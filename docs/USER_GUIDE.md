@@ -20,6 +20,31 @@ How to open the app and use every part of it. No technical knowledge needed.
 
 Leave the terminal open while you use the app. To stop the app, press **Ctrl+C** in it.
 
+**Check before you start**
+
+1. Is Ollama on? It runs the AI, and usually starts by itself with the computer. Type:
+
+   ```bash
+   ollama list
+   ```
+
+   You should see `llama3.2` in the list. If it says it can't connect, switch Ollama on and try again:
+
+   ```bash
+   sudo systemctl start ollama
+   ```
+
+   If `llama3.2` is missing, download it with `ollama pull llama3.2`.
+2. Is another program using port 8000? Then start the app on 8001:
+
+   ```bash
+   PORT=8001 ./scripts/run.sh
+   ```
+
+   Open `http://localhost:8001` instead, even though the first line in the terminal still says 8000.
+3. Is everything ready? With the app running, choose **New interview**. If the AI or the hearing isn't
+   ready, a message at the top says so and what to do. No message means you can start.
+
 **Only the first time on a new computer**
 
 Install Python 3.12 or newer, Node.js 24 and [Ollama](https://ollama.com). Then, in the project
@@ -113,7 +138,7 @@ point in the score chart to open that report. The moon button switches between l
 |---|---|
 | The page doesn't open | Is the terminal still open and running? Is the address `http://localhost:8000`? |
 | "address already in use" in the terminal | The app is already running in another terminal. Use that one, or stop it with Ctrl+C. If another program uses the address, start with `PORT=8001 ./scripts/run.sh` and open `http://localhost:8001` |
-| "The interviewer isn't ready yet" | Follow the line shown under it. Usually Ollama isn't running: type `ollama serve` in a second terminal |
+| "The interviewer isn't ready yet" | Follow the line shown under it. Usually Ollama isn't running: type `sudo systemctl start ollama`, or `ollama serve` in a second terminal |
 | The microphone is blocked | Click the icon left of the address, allow the microphone, reload the page |
 | It keeps interrupting itself | Use headphones, or turn off **Let me interrupt** in Options |
 | Replies are slow | Close other heavy programs. The AI runs on your own processor |
