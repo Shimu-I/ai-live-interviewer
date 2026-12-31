@@ -8,8 +8,8 @@ What is finished and what is left. Updated with every step.
 | 2 | Natural voice and hands-free turns | Done |
 | 3 | Smarter interviewer and a typed JSON API | Done |
 | 4 | New React design on every page | Done |
-| 5 | Practice center, bookmarks, PDF export | Next |
-| 6 | Quality checks, limits, real-browser tests | To do |
+| 5 | Practice center, bookmarks, PDF export | Done |
+| 6 | Quality checks, limits, real-browser tests | Next |
 | 7 | Release: Docker, licence, README, docs | To do |
 
 Each step has a GitHub issue and a pull request. The reasons behind choices are in
@@ -65,3 +65,12 @@ real time (`tests/live/talk.py`, a handful of turns, so read these as rough figu
 - One server and one address: FastAPI serves the built pages. The old templates are gone.
 - Checked with a real browser holding a spoken interview: the reply started 1.8 seconds after
   the candidate stopped, in both of the two turns.
+
+## Step 5: Practice center (done)
+
+- Answers that scored under 70 are saved for practice when a report is written.
+- Try one again out loud or by typing. You see what worked, what to add, a stronger version
+  built from your own words, and whether you improved. From 75 it counts as done.
+- Bookmark any question from a report, or add your own.
+- "Save as PDF" gives a clean report with the whole transcript.
+- Feedback on one spoken answer took 18 seconds on the same computer (one try).

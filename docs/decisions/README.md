@@ -19,3 +19,5 @@ Decisions D1 to D10, made before this folder existed, are in [ROADMAP.md](../ROA
 | [0012](0012-react-served-by-fastapi.md) | React, built to files that FastAPI serves |
 | [0013](0013-sound-in-the-browser.md) | How the browser handles sound |
 | [0014](0014-design-rules.md) | The design rules every page follows |
+| [0015](0015-practice-questions.md) | Which questions are saved, and how a new answer is judged |
+| [0016](0016-pdf-through-the-browser.md) | The PDF is made by the browser |
