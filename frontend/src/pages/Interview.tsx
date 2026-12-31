@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, FileUser, Keyboard, Mic, MicOff, Pause, Play, Send, Settings2, Square } from "lucide-react";
+import { Check, FileUser, Keyboard, Mic, MicOff, Pause, Play, RotateCcw, Send, Settings2, Square } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Navigate, useParams } from "react-router";
 import { api } from "../api/client";
@@ -196,6 +196,29 @@ function Stage({ live, s, name }: { live: LiveInterview; s: LiveState; name: str
   const mine = s.phase === "listening";
   const level = s.phase === "speaking" ? live.player.level : live.mic.level;
   const [micError, setMicError] = useState("");
+  const canPause = ["listening", "speaking", "thinking"].includes(s.phase);
+  const canRepeat = mine && !s.caption && !s.hearing && s.lines.length > 0;
+  const sayAgain = () => live.say("Could you say that again?");
+  const canFinish = mine && !s.typing && Boolean(s.caption || s.hearing);
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const at = e.target as HTMLElement;
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || at.closest("input, textarea, select, dialog") || document.querySelector("dialog[open]")) return;
+      const act: Record<string, (() => void) | false> = {
+        m: !s.typing && (() => live.mute(!s.muted)),
+        p: s.phase === "paused" ? () => live.resume() : canPause && (() => live.pause()),
+        r: canRepeat && sayAgain,
+        d: canFinish && live.done,
+      };
+      const run = act[e.key.toLowerCase()];
+      if (!run) return;
+      e.preventDefault();
+      run();
+    };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  });
   const toggleTyping = async () => {
     setMicError("");
     if (s.typing && !live.mic.isOpen) {
@@ -231,20 +254,26 @@ function Stage({ live, s, name }: { live: LiveInterview; s: LiveState; name: str
         {s.timeUp && <Notice tone="warn">Time is up. Finish your answer and {name} will wrap up.</Notice>}
       </div>
       {s.typing && <Typed onSend={live.say} disabled={!mine && s.phase !== "speaking"} />}
-      <div className="mt-4 flex items-start justify-center gap-3 sm:gap-5">
+      <div className="mt-4 flex items-start justify-center gap-0.5 sm:gap-4">
         {!s.typing && <Control label={s.muted ? "Unmute" : "Mute"} on={s.muted} onClick={() => live.mute(!s.muted)}>{s.muted ? <MicOff /> : <Mic />}</Control>}
         {!s.typing && (
-          <Control label="I'm done" big disabled={!mine || (!s.caption && !s.hearing)} onClick={live.done}><Check /></Control>
+          <Control label="I'm done" big disabled={!canFinish} onClick={live.done}><Check /></Control>
         )}
-        {s.phase === "paused" ? <Control label="Resume" big onClick={() => live.resume()}><Play /></Control> : <Control label="Pause" disabled={!["listening", "speaking", "thinking"].includes(s.phase)} onClick={() => live.pause()}><Pause /></Control>}
+        {s.phase === "paused" ? <Control label="Resume" big onClick={() => live.resume()}><Play /></Control> : <Control label="Pause" disabled={!canPause} onClick={() => live.pause()}><Pause /></Control>}
+        <Control label="Say again" disabled={!canRepeat} onClick={sayAgain}><RotateCcw /></Control>
         <Control label={s.typing ? "Talk" : "Type"} onClick={() => void toggleTyping()}>{s.typing ? <Mic /> : <Keyboard />}</Control>
         {!s.typing && <Control label="Options" on={settings} onClick={() => setSettings(!settings)}><Settings2 /></Control>}
       </div>
       {settings && !s.typing && (
-        <label className="mt-4 flex max-w-md items-start gap-3 rounded-xl bg-sunken p-4 text-sm">
+        <div className="mt-4 grid max-w-xl gap-3 rounded-xl bg-sunken p-4 text-sm">
+        <label className="flex items-start gap-3">
           <input type="checkbox" aria-label="Let me interrupt" checked={s.canInterrupt} onChange={(e) => live.setInterrupt(e.target.checked)} className="mt-0.5 size-4.5 accent-brand" />
           <span><strong className="block">Let me interrupt</strong><span className="text-muted">Turn this off if {name} keeps stopping because your speakers are loud.</span></span>
         </label>
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-muted max-sm:hidden">
+          {[["D", "I'm done"], ["R", "Say again"], ["M", "Mute"], ["P", "Pause"]].map(([k, what]) => <span key={k}><kbd className="mr-1.5 rounded border border-line bg-surface px-1.5 py-0.5 font-sans text-xs font-bold text-ink">{k}</kbd>{what}</span>)}
+        </p>
+        </div>
       )}
     </section>
   );
@@ -252,7 +281,7 @@ function Stage({ live, s, name }: { live: LiveInterview; s: LiveState; name: str
 
 function Control({ label, children, big, on, ...rest }: { label: string; children: ReactNode; big?: boolean; on?: boolean; disabled?: boolean; onClick: () => void }) {
   return (
-    <button type="button" {...rest} aria-pressed={on} className="group grid w-16 justify-items-center gap-1.5 text-xs font-semibold disabled:opacity-40">
+    <button type="button" {...rest} aria-pressed={on} className="group grid w-14 justify-items-center sm:w-16 gap-1.5 text-xs font-semibold disabled:opacity-40">
       <span className={`grid place-items-center rounded-full border transition group-active:scale-95 ${big ? "size-14 border-transparent bg-brand text-on-brand group-enabled:group-hover:bg-brand-strong [&_svg]:size-6" : `size-12 border-line [&_svg]:size-5 ${on ? "bg-warn-tint text-warn" : "bg-surface group-enabled:group-hover:border-brand"}`}`}>{children}</span>
       {label}
     </button>
