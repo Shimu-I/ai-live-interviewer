@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { LayoutDashboard, LogOut, Mic, Moon, Sun } from "lucide-react";
+import { Dumbbell, LayoutDashboard, LogOut, Mic, Moon, Sun } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { api } from "../api/client";
@@ -40,6 +40,7 @@ export function RequireLogin() {
 export const NAV: { to: string; label: string; icon: ReactNode }[] = [
   { to: "/dashboard", label: "Dashboard", icon: <LayoutDashboard /> },
   { to: "/setup", label: "New interview", icon: <Mic /> },
+  { to: "/practice", label: "Practice", icon: <Dumbbell /> },
 ];
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
@@ -83,7 +84,7 @@ export function AppShell() {
             <button type="button" onClick={logOut} aria-label="Log out" className="grid size-10 place-items-center rounded-full border border-line bg-surface text-muted"><LogOut className="size-4.5" /></button>
           </div>
         </header>
-        <main id="main" key={pathname} className="px-4 lg:px-0 lg:pt-8"><Outlet /></main>
+        <main id="main" key={pathname.startsWith("/practice") ? "practice" : pathname} className="px-4 lg:px-0 lg:pt-8"><Outlet /></main>
       </div>
       <nav aria-label="Main" className="no-print fixed inset-x-3 bottom-3 z-30 flex gap-1 rounded-2xl border border-line bg-surface/95 p-1.5 shadow-card backdrop-blur lg:hidden">
         {NAV.map((n) => <NavLink key={n.to} to={n.to} className={navClass}>{n.icon}{n.label}</NavLink>)}
