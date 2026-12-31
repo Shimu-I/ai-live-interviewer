@@ -8,6 +8,7 @@ import json
 import re
 
 from app.services.metrics import is_real_answer
+from app.services.text_utils import INTERRUPT_TEXTS
 from app.voice.turns import wants_repeat, words
 
 BATCH = 5                    # answers per call; more and the model starts mixing them up
@@ -27,16 +28,20 @@ REASON = 14
 _NUMBER = re.compile(
     r"\d|\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|"
     r"hundred|thousand|million|half|twice|double[ds]?|percent)\b", re.I)
+_CLOCK = {text for texts in INTERRUPT_TEXTS.values() for text in texts}      # said because of the time; not questions
+_COMMON = set("a about and are at be can could did do does for from had has have how i in into is it me my of on one or our so some tell "
+              "that the their them there they this to was we were what when where which who why will with would you your".split())
 _WHY = re.compile(r"\b(because|so that|that'?s why|which is why|in order to|the reason)\b", re.I)
 
 
 def question_answers(pairs) -> list[tuple[str, str]]:
-    """[("AI"|"USER", text), ...] -> [(question, answer)]. Leaves out asking to repeat."""
+    """[("AI"|"USER", text), ...] -> [(question, answer)]. Leaves out asking to repeat.
+    What is said after "we're almost out of time" still belongs to the question before it."""
     out, question = [], ""
     for who, text in pairs:
         text = (text or "").strip()
         if who == "AI":
-            question = text
+            question = question if text in _CLOCK else text
         elif text and not wants_repeat(text):
             if out and out[-1][0] == question:
                 out[-1] = (question, f"{out[-1][1]} {text}")
@@ -66,17 +71,19 @@ def read_notes(raw: str, batch) -> list[dict]:
         notes = json.loads(raw)["answers"]
         if len(notes) != len(batch):
             raise ValueError("A note is missing.")
-        return [_check(n, a) for n, (_, a) in zip(notes, batch)]
+        return [_check(n, q, a) for n, (q, a) in zip(notes, batch)]
     except (KeyError, TypeError, AttributeError, json.JSONDecodeError) as e:
         raise ValueError(f"The notes couldn't be read: {e!r}")
 
 
-def _check(note: dict, answer: str) -> dict:
+def _check(note: dict, question: str, answer: str) -> dict:
     n = {"answered": note["answered"], "detail": note["detail"], "reason": bool(note["reason"]), "result": note["result"]}
     if n["answered"] not in ANSWERED or n["detail"] not in DETAIL or n["result"] not in RESULT:
         raise ValueError("Unknown note.")
     if not is_real_answer(answer):
         n["answered"] = "no"
+    elif n["answered"] == "no" and len(words(answer)) >= 25 and _content(question) & _content(answer):
+        n["answered"] = "partly"            # a long answer about the same thing is not "no answer"
     if n["result"] == "measured" and not _NUMBER.search(answer):
         n["result"] = "vague"
     n["reason"] = n["reason"] or bool(_WHY.search(answer))
@@ -84,6 +91,10 @@ def _check(note: dict, answer: str) -> dict:
         n["detail"] = "none" if n["detail"] == "none" else "some"
         n["answered"] = "partly" if n["answered"] == "yes" else n["answered"]
     return n
+
+
+def _content(text: str) -> set:
+    return set(words(text.lower())) - _COMMON
 
 
 def score(note: dict) -> int:
@@ -120,8 +131,10 @@ def apply(result: dict, answers, notes) -> dict:
     skills["examples_evidence"] = _bound((overall + proof) / 2)
     feedback = []
     for item in result["question_feedback"]:
+        if _closest(item["question"], list(_CLOCK)) is not None:
+            continue
         i = _closest(item["question"], [q for q, _ in answers])
-        feedback.append(item if i is None else {**item, "score": marks[i]})
+        feedback.append(item if i is None else {**item, "score": marks[i], "found": notes[i]})
     return {**result, "overall_score": overall, "category_scores": skills, "question_feedback": feedback}
 
 
