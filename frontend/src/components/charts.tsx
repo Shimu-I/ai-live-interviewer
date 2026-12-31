@@ -1,5 +1,8 @@
 import { useId, useState } from "react";
+import { Link } from "react-router";
 import type { Day, ScorePoint, Skill } from "../api/types";
+import { CountUp } from "./CountUp";
+import { motion } from "./ui";
 
 /** The same numbers as text, for screen readers and anyone who prefers a table. */
 function AsTable({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
@@ -76,9 +79,9 @@ export function ScoreChart({ points }: { points: ScorePoint[] }) {
         </svg>
         {point && over !== null && <span className="absolute inset-y-0 w-px bg-muted/50" style={{ left: `${x(over)}%` }} aria-hidden="true" />}
         {points.map((p, i) => (
-          <button key={p.id} type="button" aria-label={`${p.date}, ${p.role}: ${p.score}`} onFocus={() => setOver(i)} onBlur={() => setOver(null)} className="absolute grid size-6 -translate-1/2 cursor-default! place-items-center rounded-full" style={{ left: `${x(i)}%`, top: `${y(p.score)}%` }}>
-            <span className={`rounded-full bg-chart-1 ring-2 ring-surface ${over === i ? "size-3.5" : "size-2.5"}`} />
-          </button>
+          <Link key={p.id} to={`/interviews/${p.id}/report`} aria-label={`${p.date}, ${p.role}: ${p.score}. Open the report`} onFocus={() => setOver(i)} onBlur={() => setOver(null)} className="absolute grid size-6 -translate-1/2 place-items-center rounded-full" style={{ left: `${x(i)}%`, top: `${y(p.score)}%` }}>
+            <span className={`rounded-full bg-chart-1 ring-2 ring-surface transition-all ${over === i ? "size-3.5" : "size-2.5"}`} />
+          </Link>
         ))}
         {over === null && points[last] && <span className="absolute -translate-x-full -translate-y-8 text-sm font-bold" style={{ left: `calc(${x(last)}% + 10px)`, top: `${y(points[last].score)}%` }}>{points[last].score}</span>}
         {point && over !== null && <Tip x={x(over)} y={y(point.score)} value={String(point.score)} label={`${point.role} · ${point.date}`} />}
@@ -99,6 +102,7 @@ export function SkillRadar({ skills }: { skills: Skill[] }) {
     return [160 + 92 * f * Math.cos(a), 122 + 92 * f * Math.sin(a)] as const;
   };
   const shape = (f: (s: Skill) => number) => skills.map((s, i) => at(i, f(s) / 100).map((v) => v.toFixed(1)).join(",")).join(" ");
+  const [over, setOver] = useState<string | null>(null);
   const both = skills.every((s) => s.latest !== null);
   return (
     <div className="grid items-center gap-5 sm:grid-cols-[1.1fr_1fr]">
@@ -109,10 +113,10 @@ export function SkillRadar({ skills }: { skills: Skill[] }) {
           {skills.map((s, i) => { const [x, y] = at(i, 1); return <line key={s.key} x1="160" y1="122" x2={x} y2={y} className="stroke-line" />; })}
           <polygon points={shape((s) => s.score)} className="fill-chart-1/15 stroke-chart-1" strokeWidth="2" strokeLinejoin="round" />
           {both && <polygon points={shape((s) => s.latest ?? 0)} className="fill-none stroke-chart-2" strokeWidth="2" strokeDasharray="5 4" strokeLinejoin="round" />}
-          {skills.map((s, i) => { const [x, y] = at(i, s.score / 100); return <circle key={s.key} cx={x} cy={y} r="4.5" className="fill-chart-1 stroke-surface" strokeWidth="2" />; })}
+          {skills.map((s, i) => { const [x, y] = at(i, s.score / 100); return <circle key={s.key} cx={x} cy={y} r={over === s.key ? 7.5 : 4.5} className="fill-chart-1 stroke-surface transition-all" strokeWidth="2" onPointerEnter={() => setOver(s.key)} onPointerLeave={() => setOver(null)} />; })}
           {skills.map((s, i) => {
             const [x, y] = at(i, 1.13);
-            return <text key={s.key} x={x} y={y + 4} textAnchor={Math.abs(x - 160) < 12 ? "middle" : x > 160 ? "start" : "end"} className="fill-muted text-[11px] font-semibold">{SHORT[s.key] ?? s.label}</text>;
+            return <text key={s.key} x={x} y={y + 4} textAnchor={Math.abs(x - 160) < 12 ? "middle" : x > 160 ? "start" : "end"} className={`text-[11px] font-semibold ${over === s.key ? "fill-ink" : "fill-muted"}`}>{SHORT[s.key] ?? s.label}</text>;
           })}
         </svg>
         {both && (
@@ -122,21 +126,21 @@ export function SkillRadar({ skills }: { skills: Skill[] }) {
           </div>
         )}
       </div>
-      <SkillBars skills={skills} />
+      <SkillBars skills={skills} over={over} setOver={setOver} />
     </div>
   );
 }
 
-export function SkillBars({ skills }: { skills: Skill[] }) {
+export function SkillBars({ skills, over, setOver }: { skills: Skill[]; over?: string | null; setOver?: (key: string | null) => void }) {
   return (
-    <dl className="grid gap-3.5">
+    <ul className="grid gap-3.5">
       {skills.map((s) => (
-        <div key={s.key}>
-          <div className="flex justify-between text-sm"><dt className="font-medium">{s.label}</dt><dd className="font-bold tabular-nums">{s.score}</dd></div>
-          <div className="mt-1.5 h-2 rounded-full bg-sunken"><div className="h-full rounded-full bg-chart-1" style={{ width: `${s.score}%` }} /></div>
-        </div>
+        <li key={s.key} onPointerEnter={() => setOver?.(s.key)} onPointerLeave={() => setOver?.(null)} className={`transition-opacity ${over && over !== s.key ? "opacity-50" : ""}`}>
+          <div className="flex justify-between text-sm"><span className="font-medium">{s.label}</span><span className="font-bold tabular-nums">{s.score}</span></div>
+          <div className="mt-1.5 h-2 rounded-full bg-sunken"><motion.div className="h-full rounded-full bg-chart-1" initial={{ width: 0 }} whileInView={{ width: `${s.score}%` }} viewport={{ once: true }} transition={{ duration: 0.8, ease: "easeOut" }} /></div>
+        </li>
       ))}
-    </dl>
+    </ul>
   );
 }
 
@@ -146,9 +150,9 @@ export function Ring({ score }: { score: number }) {
     <div className="relative size-36 shrink-0">
       <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden="true">
         <circle cx="60" cy="60" r="52" fill="none" stroke="rgb(255 255 255 / .22)" strokeWidth="10" />
-        <circle cx="60" cy="60" r="52" fill="none" stroke="#8df0c6" strokeWidth="10" strokeLinecap="round" strokeDasharray={`${(score / 100) * length} ${length}`} />
+        <motion.circle cx="60" cy="60" r="52" fill="none" stroke="#8df0c6" strokeWidth="10" strokeLinecap="round" strokeDasharray={length} initial={{ strokeDashoffset: length }} animate={{ strokeDashoffset: length * (1 - score / 100) }} transition={{ duration: 1.1, ease: "easeOut" }} />
       </svg>
-      <div className="absolute inset-0 grid place-content-center text-center"><span className="text-4xl font-extrabold tabular-nums">{score}</span><span className="text-xs text-white/75">out of 100</span></div>
+      <div className="absolute inset-0 grid place-content-center text-center"><span className="text-4xl font-extrabold tabular-nums"><CountUp to={score} /></span><span className="text-xs text-white/75">out of 100</span></div>
     </div>
   );
 }

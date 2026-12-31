@@ -15,7 +15,7 @@ CATEGORY_LABELS = {
 }
 
 END_DESCRIPTIONS = {
-    "COMPLETED": "the candidate ended it near or after the planned time",
+    "COMPLETED": "it finished normally, nothing was cut short",
     "QUIT": "the candidate ended it early, before the planned time",
     "TIME_EXPIRED": "time ran out and the interviewer had to cut it off",
 }
@@ -25,21 +25,22 @@ SYSTEM_PROMPT = """You are a senior hiring manager who has just finished a live 
 Rules:
 - Judge ONLY what the candidate actually said in the transcript. Never invent answers.
 - Be honest, specific and calibrated. A vague, very short, off-topic or "I don't know" answer must score low. Only correct, specific answers with concrete examples and clear structure score high. Do not inflate scores to be kind.
-- Judge the content and the clarity of communication. Do not comment on accent, voice or personality, and never guess the candidate's confidence or emotions.
-- If the interview was cut short, judge only what was covered and say so in the summary.
+- Judge the content and the clarity of communication. Do not comment on accent, voice or personality, and never guess the candidate's confidence or emotions: do not use words like "confident" or "nervous".
+- Only if the details say it ended early or ran out of time, judge only what was covered and say so in the summary.
 - Scoring guide: 0-39 weak, 40-59 below expectations, 60-74 acceptable, 75-89 strong, 90-100 exceptional.
-- Speak to the candidate directly ("you").
+- Write to the candidate directly, as "you" and "your". Never write "the candidate" or "they".
 
 Return ONLY one JSON object with exactly these keys:
 {{
-  "overall_score": 62,
-  "category_scores": {{"communication": 60, "role_knowledge": 55, "problem_solving": 58, "structure_clarity": 65, "examples_evidence": 50}},
-  "summary": "A 3-4 sentence verdict written as the interviewer.",
+  "question_feedback": [{{"question": "the question that was asked", "answer_summary": "one sentence on what you said", "feedback": "what was good, what was missing, and what a stronger answer would include", "score": 55}}],
   "strengths": ["a specific strength"],
   "weaknesses": ["a specific gap or weakness"],
   "improvement_tips": ["a concrete, actionable step to improve"],
-  "question_feedback": [{{"question": "the question that was asked", "answer_summary": "one sentence on what the candidate said", "feedback": "what was good, what was missing, and what a stronger answer would include", "score": 60}}]
+  "category_scores": {{"communication": 60, "role_knowledge": 55, "problem_solving": 48, "structure_clarity": 65, "examples_evidence": 40}},
+  "summary": "You explained X clearly, and Y was a strong choice. Your answers about Z stayed general. (3-4 sentences like this, about what you really heard.)",
+  "overall_score": 54
 }}
+Judge each answer first, then the skills, and the total last, so that it follows from the rest.
 Give 2-4 strengths, 2-4 weaknesses, 3-5 improvement tips, and one question_feedback entry per main question (at most 6). The numbers above are only format examples - score the real interview."""
 
 
@@ -56,13 +57,15 @@ def format_transcript(pairs, max_chars: int = 10000) -> str:
     return transcript
 
 
-def build_eval_messages(role, level, interview_type, planned_minutes, end_status, metrics, transcript):
+def build_eval_messages(role, level, interview_type, planned_minutes, end_status, metrics, transcript, marks=""):
     system = SYSTEM_PROMPT.format(role=role, level=f" ({level})" if level else "")
     user = (
         f"Interview details: role = {role}; type = {interview_type}; planned length = {planned_minutes} minutes; "
         f"how it ended = {END_DESCRIPTIONS.get(end_status, 'it ended')}.\n"
         f"Speaking statistics computed from the transcript: {json.dumps(metrics)}\n\n"
-        f"TRANSCRIPT:\n{transcript}"
+        f"TRANSCRIPT:\n{transcript}\n\n"
+        + (f"MARKS ALREADY GIVEN for each answer. Your text must fit them:\n{marks}\n\n" if marks else "") +
+        "Now write the JSON. Address the reader as \"you\" in every text."
     )
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 

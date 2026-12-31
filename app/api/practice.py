@@ -8,6 +8,7 @@ from app.api import schemas as s
 from app.api.common import owned_interview
 from app.database import get_db
 from app.deps import get_current_user
+from app.limits import ai_call
 from app.models import PracticeQuestion, User
 from app.services import practice, speech, stt
 
@@ -68,7 +69,7 @@ def remove(q: PracticeQuestion = Depends(_owned), db: Session = Depends(get_db))
     return s.Ok()
 
 
-@router.post("/{question_id}/attempts", status_code=201)
+@router.post("/{question_id}/attempts", status_code=201, dependencies=[Depends(ai_call)])
 def attempt(body: s.AnswerIn, q: PracticeQuestion = Depends(_owned), db: Session = Depends(get_db)) -> s.Attempt:
     try:
         result = practice.judge(q, body.answer)
@@ -78,12 +79,12 @@ def attempt(body: s.AnswerIn, q: PracticeQuestion = Depends(_owned), db: Session
     return s.Attempt.model_validate(practice.add_attempt(db, q, body.answer, result), from_attributes=True)
 
 
-@router.get("/{question_id}/audio", response_class=Response, responses={200: {"content": {"audio/wav": {}}}})
+@router.get("/{question_id}/audio", dependencies=[Depends(ai_call)], response_class=Response, responses={200: {"content": {"audio/wav": {}}}})
 def read_aloud(q: PracticeQuestion = Depends(_owned)) -> Response:
     return Response(speech.speak(q.question).wav, media_type="audio/wav", headers={"Cache-Control": "private, max-age=86400"})
 
 
-@router.post("/transcribe")
+@router.post("/transcribe", dependencies=[Depends(ai_call)])
 def transcribe(audio: bytes = Body(media_type="application/octet-stream"), user: User = Depends(get_current_user)) -> s.Heard:
     """A spoken answer as text. Takes 16 kHz, 16-bit mono sound, which isn't kept."""
     if len(audio) > MAX_ANSWER_SECONDS * 32000 or len(audio) % 2:

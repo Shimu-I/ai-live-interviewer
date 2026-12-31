@@ -381,7 +381,7 @@ class LiveInterview:
             self._save_ai(" ".join([turn.before, *(l.text for l in turn.lines)]).strip())
         self.turn = None
         await self.send("said", turn=turn.id, metrics=self.timings)
-        self.timings = {}
+        self._save_timings()
         # A question deserves an answer, even near the end.
         asked = turn.lines[-1].text.rstrip().endswith("?")
         if turn.final and (turn.kind != "reply" or not asked or self.remaining() <= 0):
@@ -390,6 +390,15 @@ class LiveInterview:
             await self._conclude("time_up")
         else:
             await self._listen(keep_nudges=turn.kind == "nudge")
+
+    def _save_timings(self) -> None:
+        timings, self.timings = self.timings, {}
+        if "first_sound" not in timings:
+            return                              # nobody was waiting for this one
+        with SessionLocal() as db:
+            interview = db.get(Interview, self.id)
+            interview.turn_metrics = [*(interview.turn_metrics or []), timings]
+            db.commit()
 
     def _save_ai(self, text: str) -> None:
         if not text:

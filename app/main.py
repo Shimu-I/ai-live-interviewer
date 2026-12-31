@@ -59,6 +59,29 @@ app.mount("/static", web.BuiltFiles(directory=web.STATIC), name="static")
 app.include_router(web.router)  # the React app: last, because it answers every other address
 
 
+# The pages load nothing from other sites, so nothing else needs to be allowed. Styles may
+# be inline because the charts and animations set sizes that way.
+SECURITY_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; "
+        "connect-src 'self' ws: wss:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; "
+        "form-action 'self'; frame-ancestors 'none'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "same-origin",
+    "Permissions-Policy": "microphone=(self), camera=(), geolocation=()",
+}
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    if not request.url.path.startswith(("/docs", "/redoc")):       # the API's own docs page loads from a CDN
+        for name, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(name, value)
+    return response
+
+
 @app.middleware("http")
 async def redirect_wildcard_host(request: Request, call_next):
     """Browsers block the microphone on http://0.0.0.0. If someone arrives that

@@ -116,6 +116,9 @@ class Conversation(unittest.TestCase):
         self.assertIn("How did you test it?", rows[2][1])
         self.assertNotIn("great answer", rows[2][1])
         self.assertIn("left", self.notes[1])
+        with SessionLocal() as db:
+            timings = db.get(Interview, self.iid).turn_metrics
+        self.assertTrue(timings and {"transcribe", "first_sound"} <= set(timings[0]), timings)
 
     def test_cutting_in_keeps_only_what_was_heard(self):
         self.replies = [["Hello there.", "A long question that never gets finished?"], ["Sure, go ahead."]]

@@ -53,7 +53,7 @@ def M(who, text): return types.SimpleNamespace(speaker=Sp(who), content=text)
 
 # 1. no spoken answers -> SKIPPED, no model call
 msgs[:] = [M("AI", "Hi, tell me about yourself.")]
-ev._call_ollama = lambda m: (_ for _ in ()).throw(AssertionError("must not call the model"))
+ev._call_ollama = lambda m, *_: (_ for _ in ()).throw(AssertionError("must not call the model"))
 ev.run_evaluation("iv1")
 assert ev_row.status == "SKIPPED" and ev_row.overall_score is None and "nothing to evaluate" in ev_row.summary
 print("1 skipped when nothing was answered OK")
@@ -61,7 +61,7 @@ print("1 skipped when nothing was answered OK")
 # 2. good report -> COMPLETED, mirrored onto the interview row, metrics computed
 msgs[:] = [M("AI", "Tell me about yourself."), M("USER", "I am a junior data scientist, basically a student."), M("AI", "Why us?"), M("USER", "(no speech detected)")]
 ev_row.status = "PENDING"; prompts = []
-ev._call_ollama = lambda m: (prompts.append(m), GOOD)[1]
+ev._call_ollama = lambda m, form="json", *_: "" if form != "json" else (prompts.append(m), GOOD)[1]
 ev.run_evaluation("iv1")
 assert ev_row.status == "COMPLETED" and ev_row.overall_score == 64 and ev_row.category_scores["role_knowledge"] == 55
 assert itv.overall_score == 64 and itv.improvement_areas == ["Thin examples"] and itv.conversation_summary == "Decent."
@@ -71,23 +71,23 @@ print("2 completed report stored and mirrored OK")
 
 # 3. first reply is junk, second is valid -> retried once and succeeds
 ev_row.status = "PENDING"; replies = iter(["Great interview!!", GOOD]); calls = []
-ev._call_ollama = lambda m: (calls.append(len(m)), next(replies))[1]
+ev._call_ollama = lambda m, form="json", *_: "" if form != "json" else (calls.append(len(m)), next(replies))[1]
 ev.run_evaluation("iv1")
 assert ev_row.status == "COMPLETED" and calls == [2, 4]
 print("3 retry after unusable output OK")
 
 # 4. always junk -> FAILED with a readable error; the job can be run again afterwards
-ev_row.status = "PENDING"; ev._call_ollama = lambda m: "no json here"
+ev_row.status = "PENDING"; ev._call_ollama = lambda m, *_: "no json here"
 ev.run_evaluation("iv1")
 assert ev_row.status == "FAILED" and "couldn't be read" in ev_row.error and FakeDB.rolled >= 1
-ev_row.status = "PENDING"; ev._call_ollama = lambda m: GOOD
+ev_row.status = "PENDING"; ev._call_ollama = lambda m, *_: GOOD
 ev.run_evaluation("iv1")
 assert ev_row.status == "COMPLETED" and not ev._running
 print("4 failure recorded, retry works, no stuck lock OK")
 
 # 5. Ollama down -> FAILED
 ev_row.status = "PENDING"
-def boom(m): raise RuntimeError("Couldn't reach Ollama at http://x. Is it running?")
+def boom(*_): raise RuntimeError("Couldn't reach Ollama at http://x. Is it running?")
 ev._call_ollama = boom
 ev.run_evaluation("iv1")
 assert ev_row.status == "FAILED" and "Ollama" in ev_row.error

@@ -11,6 +11,7 @@ from app.clock import utcnow
 from app.config import settings
 from app.database import get_db
 from app.deps import get_current_user
+from app.limits import ai_call
 from app.models import Interview, InterviewEvaluation, User
 from app.models.interview import Difficulty, InterviewType
 from app.services import practice, speech
@@ -55,12 +56,13 @@ def health() -> s.Health:
 
 
 @router.get("/interviewers/{interviewer_id}/sample", response_class=Response, responses={200: {"content": {"audio/wav": {}}}})
-def voice_sample(interviewer_id: str, user: User = Depends(get_current_user)) -> Response:
+def voice_sample(interviewer_id: str) -> Response:
+    """For everyone, so the start page can play it. Each one is made once and then kept."""
     who = speech.interviewer(interviewer_id)
     if who.id != interviewer_id:
         raise HTTPException(404, "No such interviewer")
     said = speech.speak_cached(f"Hi, I'm {who.name}. I'm looking forward to talking with you.", who.id)
-    return Response(said.wav, media_type="audio/wav", headers={"Cache-Control": "private, max-age=86400"})
+    return Response(said.wav, media_type="audio/wav", headers={"Cache-Control": "public, max-age=86400"})
 
 
 def check_daily_limit(db: Session, user: User) -> None:
@@ -131,7 +133,7 @@ def report_status(interview_id: str, user: User = Depends(get_current_user), db:
     return s.ReportStatus(status=ev.status if ev else "NONE", score=ev.overall_score if ev else None)
 
 
-@router.post("/interviews/{interview_id}/report", status_code=202)
+@router.post("/interviews/{interview_id}/report", status_code=202, dependencies=[Depends(ai_call)])
 def rewrite_report(
     interview_id: str, background: BackgroundTasks, user: User = Depends(get_current_user), db: Session = Depends(get_db),
 ) -> s.ReportStatus:

@@ -7,14 +7,7 @@
     <meta name="theme-color" content="#f2faf6" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <title>AI Live Interviewer</title>
-    <script>
-      // Before anything is drawn, so a dark-mode page never flashes white.
-      try {
-        const saved = localStorage.getItem("theme");
-        const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.dataset.theme = dark ? "dark" : "light";
-      } catch {}
-    </script>
+    <script src="/theme.js"></script>
   </head>
   <body>
     <div id="root"></div>

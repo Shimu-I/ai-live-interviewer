@@ -126,11 +126,12 @@ export function Confirm({ open, title, children, yes, danger, onYes, onNo, busy 
   );
 }
 
-export function Appear({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
+export function Appear({ children, delay = 0, className, item }: { children: ReactNode; delay?: number; className?: string; item?: boolean }) {
+  const Tag = item ? motion.li : motion.div;
   return (
-    <motion.div className={className} initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.45, delay, ease: "easeOut" }}>
+    <Tag className={className} initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.45, delay, ease: "easeOut" }}>
       {children}
-    </motion.div>
+    </Tag>
   );
 }
 

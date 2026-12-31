@@ -17,7 +17,7 @@ from app.models.interview import Interview
 from app.models.interview_message import InterviewMessage, Speaker
 from app.models.interview_evaluation import InterviewEvaluation
 from app.services.eval_parse import build_eval_messages, format_transcript, parse_evaluation
-from app.services import practice
+from app.services import marking, practice
 from app.services.metrics import compute_speaking_metrics, is_real_answer
 
 log = logging.getLogger("uvicorn.error")
@@ -43,7 +43,7 @@ def reset_for_retry(db, interview) -> None:
     db.commit()
 
 
-def _call_ollama(messages: list, form: str | dict = "json", max_words: int = 1100) -> str:
+def _call_ollama(messages: list, form: str | dict = "json", max_words: int = 1100, temperature: float = 0.3) -> str:
     """`form` is "json", or a JSON schema the reply has to follow."""
     model = settings.ollama_eval_model or settings.ollama_model
     payload = {
@@ -52,7 +52,7 @@ def _call_ollama(messages: list, form: str | dict = "json", max_words: int = 110
         "stream": False,
         "format": form,
         "keep_alive": "30m",
-        "options": {"temperature": 0.3, "num_ctx": settings.llm_context, "num_predict": max_words},
+        "options": {"temperature": temperature, "num_ctx": settings.llm_context, "num_predict": max_words},
     }
     try:
         with httpx.Client(timeout=httpx.Timeout(900.0, connect=10.0)) as client:
@@ -62,6 +62,43 @@ def _call_ollama(messages: list, form: str | dict = "json", max_words: int = 110
     if response.status_code >= 400:
         raise RuntimeError(f"Ollama error ({response.status_code}): {response.text[:300]}")
     return (response.json().get("message") or {}).get("content", "")
+
+
+def _mark(role: str, pairs) -> tuple[list, list]:
+    """Notes about every answer. Empty if the model's notes are unusable: then the report
+    keeps the model's own scores, which is better than no report."""
+    answers = marking.question_answers(pairs)
+    notes = []
+    try:
+        for i in range(0, len(answers), marking.BATCH):
+            batch = answers[i:i + marking.BATCH]
+            raw = _call_ollama(marking.build_messages(role, batch), marking.reply_schema(len(batch)), 500, 0.0)
+            notes += marking.read_notes(raw, batch)
+    except ValueError as e:
+        log.warning(f"Marking was unusable, keeping the model's own scores: {e}")
+        return answers, []
+    return answers, notes
+
+
+def write_report(role, level, interview_type, minutes, status, metrics, pairs) -> dict:
+    """The whole report for a transcript. Used by the app and by evals/run.py."""
+    answers, notes = _mark(role, pairs)
+    prompt = build_eval_messages(role, level, interview_type, minutes, status, metrics, format_transcript(pairs),
+                                 marking.for_the_writer(answers, notes))
+    last_error = None
+    for attempt in range(2):
+        raw = _call_ollama(prompt)
+        try:
+            result = parse_evaluation(raw)
+            return marking.apply(result, answers, notes) if notes else result
+        except ValueError as e:
+            last_error = e
+            log.warning(f"Evaluation attempt {attempt + 1} was unusable: {e}")
+            prompt = prompt + [
+                {"role": "assistant", "content": raw[:2000]},
+                {"role": "user", "content": "That was not valid. Reply with ONLY the JSON object described above."},
+            ]
+    raise RuntimeError(f"The model's report couldn't be read ({last_error}).")
 
 
 def _evaluate(db, interview_id: str) -> None:
@@ -88,27 +125,10 @@ def _evaluate(db, interview_id: str) -> None:
         db.commit()
         return
 
-    transcript = format_transcript(pairs)
-    prompt = build_eval_messages(
+    result = write_report(
         interview.job_role, interview.experience_level, interview.interview_type.value.title(),
-        interview.duration // 60, interview.status.value, metrics, transcript,
+        interview.duration // 60, interview.status.value, metrics, pairs,
     )
-
-    result, last_error = None, None
-    for attempt in range(2):
-        raw = _call_ollama(prompt)
-        try:
-            result = parse_evaluation(raw)
-            break
-        except ValueError as e:
-            last_error = e
-            log.warning(f"Evaluation attempt {attempt + 1} was unusable: {e}")
-            prompt = prompt + [
-                {"role": "assistant", "content": raw[:2000]},
-                {"role": "user", "content": "That was not valid. Reply with ONLY the JSON object described above."},
-            ]
-    if result is None:
-        raise RuntimeError(f"The model's report couldn't be read ({last_error}).")
 
     ev.status = "COMPLETED"
     ev.error = None
