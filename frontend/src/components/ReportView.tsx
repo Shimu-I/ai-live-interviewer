@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, Download, FileText, Lightbulb, ListChecks, MessageSquareQuote, Mic, Printer, ThumbsUp, TriangleAlert } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { Bookmark, BookmarkCheck, ChevronDown, Download, FileText, Lightbulb, ListChecks, MessageSquareQuote, Mic, Printer, ThumbsUp, TriangleAlert } from "lucide-react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { Link } from "react-router";
 import { api } from "../api/client";
 import type { Message, Report } from "../api/types";
 import { clock } from "../voice/words";
@@ -95,11 +96,11 @@ function Verdict({ r }: { r: Report }) {
         <Card title="What was missing" icon={<TriangleAlert />}><Points items={r.weaknesses} mark="bg-warn" /></Card>
       </div>
       {r.questions.length > 0 && (
-        <Card title="Question by question" icon={<MessageSquareQuote />}>
+        <Card title="Question by question" icon={<MessageSquareQuote />} aside={<Link to="/practice" className="no-print font-semibold text-brand-strong underline underline-offset-4">Practise the weak ones</Link>}>
           <ul className="divide-y divide-line">
             {r.questions.map((q, i) => (
               <li key={i} className="py-4 first:pt-0 last:pb-0">
-                <div className="flex items-start gap-3"><h3 className="flex-1 font-bold">{q.question}</h3><Score value={q.score} /></div>
+                <div className="flex items-start gap-3"><h3 className="flex-1 font-bold">{q.question}</h3><SaveQuestion question={q.question} id={r.interview.id} /><Score value={q.score} /></div>
                 {q.answer_summary && <p className="mt-1.5 text-muted">{q.answer_summary}</p>}
                 <p className="mt-1.5">{q.feedback}</p>
               </li>
@@ -119,14 +120,47 @@ function Verdict({ r }: { r: Report }) {
   );
 }
 
+function SaveQuestion({ question, id }: { question: string; id: string }) {
+  const client = useQueryClient();
+  const saved = useQuery({ queryKey: ["practice"], queryFn: api.practice }).data?.find((q) => q.question === question);
+  const toggle = useMutation({
+    mutationFn: () => (saved ? api.bookmark(saved.id, !saved.bookmarked) : api.saveQuestion({ question, interview_id: id })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["practice"] }),
+  });
+  if (question.length < 8) return null;
+  const on = saved?.bookmarked ?? false;
+  return (
+    <button type="button" aria-pressed={on} disabled={toggle.isPending} onClick={() => toggle.mutate()} aria-label={`Bookmark: ${question}`} title={on ? "Bookmarked for practice" : "Bookmark for practice"} className={`no-print grid size-8 place-items-center rounded-full transition hover:bg-tint ${on ? "text-brand" : "text-muted"}`}>
+      {on ? <BookmarkCheck className="size-5" /> : <Bookmark className="size-5" />}
+    </button>
+  );
+}
+
 function Points({ items, mark }: { items: string[]; mark: string }) {
   if (!items.length) return <p className="text-muted">Nothing stood out here.</p>;
   return <ul className="grid gap-3">{items.map((t, i) => <li key={i} className="flex gap-3"><i className={`mt-2 size-2 shrink-0 rounded-full ${mark}`} />{t}</li>)}</ul>;
 }
 
 function Transcript({ id, lines, name, open }: { id: string; lines: Message[]; name: string; open: boolean }) {
+  const box = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    // A closed transcript would be missing from the PDF.
+    let was = false;
+    const before = () => {
+      if (box.current) [was, box.current.open] = [box.current.open, true];
+    };
+    const after = () => {
+      if (box.current) box.current.open = was;
+    };
+    addEventListener("beforeprint", before);
+    addEventListener("afterprint", after);
+    return () => {
+      removeEventListener("beforeprint", before);
+      removeEventListener("afterprint", after);
+    };
+  }, []);
   return (
-    <details open={open} className="group rounded-card border border-line bg-surface shadow-card">
+    <details ref={box} open={open} className="group rounded-card border border-line bg-surface shadow-card">
       <summary className="flex cursor-pointer list-none items-center gap-3 rounded-card p-5 sm:px-6 [&::-webkit-details-marker]:hidden">
         <span className="grid size-8 place-items-center rounded-xl bg-tint text-brand-strong"><FileText className="size-4.5" /></span>
         <h2 className="flex-1 text-lg font-bold">Transcript</h2>

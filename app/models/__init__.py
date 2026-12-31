@@ -7,7 +7,7 @@ database never drifts from the design docs.
 from app.models.user import User
 from app.models.interview import Interview
 from app.models.interview_message import InterviewMessage
-from app.models.practice_question import PracticeQuestion
+from app.models.practice_question import PracticeAttempt, PracticeQuestion
 from app.models.question_bookmark import QuestionBookmark
 from app.models.analytics_snapshot import AnalyticsSnapshot
 from app.models.interview_evaluation import InterviewEvaluation
@@ -16,6 +16,7 @@ __all__ = [
     "User",
     "Interview",
     "InterviewMessage",
+    "PracticeAttempt",
     "PracticeQuestion",
     "QuestionBookmark",
     "AnalyticsSnapshot",

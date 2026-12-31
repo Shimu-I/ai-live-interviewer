@@ -12,6 +12,8 @@ def mod(name, **attrs):
 mod("httpx", Client=object, Timeout=lambda *a, **k: None, ConnectError=type("ConnectError", (Exception,), {}))
 mod("app.config", settings=types.SimpleNamespace(ollama_host="http://x", ollama_model="llama3.2", ollama_eval_model=""))
 
+mod("app.services.practice", save_weak_answers=lambda *a: 0)      # has its own tests
+
 class Sp(str, enum.Enum):
     AI = "AI"; USER = "USER"
 class Model:

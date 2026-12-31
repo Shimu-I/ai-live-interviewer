@@ -110,7 +110,7 @@ class ApiV1(unittest.TestCase):
     def test_every_route_is_typed(self):
         spec = app.openapi()
         for path, methods in spec["paths"].items():
-            if path.startswith(V1) and "transcript" not in path and "sample" not in path:
+            if path.startswith(V1) and not path.endswith(("/transcript", "/sample", "/audio")):
                 for method, op in methods.items():
                     ok = next(v for k, v in op["responses"].items() if k.startswith("2"))
                     self.assertTrue(ok["content"]["application/json"]["schema"], (method, path))

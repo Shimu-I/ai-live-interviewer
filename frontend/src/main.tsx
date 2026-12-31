@@ -13,6 +13,7 @@ const Auth = lazy(() => import("./pages/Auth"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Setup = lazy(() => import("./pages/Setup"));
 const Interview = lazy(() => import("./pages/Interview"));
+const Practice = lazy(() => import("./pages/Practice"));
 const ReportPage = lazy(() => import("./pages/Report"));
 
 const queries = new QueryClient({
@@ -38,6 +39,8 @@ createRoot(document.getElementById("root")!).render(
                 <Route element={<AppShell />}>
                   <Route path="/dashboard" element={<Dashboard />} />
                   <Route path="/setup" element={<Setup />} />
+                  <Route path="/practice" element={<Practice />} />
+                  <Route path="/practice/:id" element={<Practice />} />
                   <Route path="/interviews/:id/report" element={<ReportPage />} />
                 </Route>
                 <Route path="/interviews/:id" element={<Interview />} />

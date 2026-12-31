@@ -13,7 +13,7 @@ from app.database import get_db
 from app.deps import get_current_user
 from app.models import Interview, InterviewEvaluation, User
 from app.models.interview import Difficulty, InterviewType
-from app.services import speech
+from app.services import practice, speech
 from app.services.analytics import STATUS_LABELS
 from app.services.evaluation import reset_for_retry, run_evaluation
 from app.services.lifecycle import ENDED
@@ -99,6 +99,7 @@ def get_interview(interview_id: str, user: User = Depends(get_current_user), db:
 def delete_interview(interview_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> s.Ok:
     interview = owned_interview(db, user, interview_id)
     db.query(InterviewEvaluation).filter(InterviewEvaluation.interview_id == interview.id).delete()
+    practice.forget_interview(db, interview.id)
     db.delete(interview)            # its messages go with it
     db.commit()
     return s.Ok()

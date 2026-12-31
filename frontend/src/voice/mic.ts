@@ -41,6 +41,10 @@ export class Mic {
     await this.ctx.resume();
   }
 
+  listen(onPiece: (samples: ArrayBuffer) => void): void {
+    this.onPiece = onPiece;
+  }
+
   level = (): number => this.smooth;
 
   get isOpen(): boolean {

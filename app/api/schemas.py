@@ -227,3 +227,47 @@ class Dashboard(BaseModel):
     themes: list[Theme]
     roles: list[RoleRow]
     history: list[HistoryRow]
+
+
+# ── practice ─────────────────────────────────────────────────────────────
+class PracticeIn(BaseModel):
+    """A question from one of your reports, or one you typed yourself."""
+    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=8, max_length=400)]
+    interview_id: str | None = None
+    job_role: Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)] = ""
+
+
+class AnswerIn(BaseModel):
+    answer: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=6000)]
+
+
+class BookmarkIn(BaseModel):
+    on: bool
+
+
+class Attempt(BaseModel):
+    id: str
+    answer: str
+    score: int
+    good: str
+    missing: str
+    stronger: str
+    created_at: datetime
+
+
+class PracticeQuestionOut(BaseModel):
+    id: str
+    question: str
+    job_role: str | None
+    status: Literal["NEW", "PRACTICING", "COMPLETED", "ARCHIVED"]
+    bookmarked: bool
+    score: int | None
+    feedback: str | None
+    previous_answer: str | None
+    interview_id: str | None
+    attempts: list[Attempt]
+    created_at: datetime
+
+
+class Heard(BaseModel):
+    text: str
