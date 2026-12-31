@@ -66,6 +66,8 @@ class Interview(Base):
     topics_completed = Column(JSON, default=list)
     topics_remaining = Column(JSON, default=list)
 
+    turn_metrics = Column(JSON, default=list)  # how long each reply took, see app/voice/session.py
+
     overall_score = Column(Integer, nullable=True)
     category_scores = Column(JSON, default=dict)  # {"communication": 80, ...}
     strengths = Column(JSON, default=list)
