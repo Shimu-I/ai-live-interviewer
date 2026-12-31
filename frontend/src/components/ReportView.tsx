@@ -1,14 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bookmark, BookmarkCheck, ChevronDown, Download, FileText, Lightbulb, ListChecks, MessageSquareQuote, Mic, Printer, ThumbsUp, TriangleAlert } from "lucide-react";
+import { BarChart3, Bookmark, BookmarkCheck, ChevronDown, Clock, Download, FileText, Footprints, Lightbulb, ListChecks, MessageSquareQuote, MessagesSquare, Mic, Pencil, Printer, RefreshCw, Text, ThumbsUp, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router";
 import { api } from "../api/client";
 import type { Message, Report } from "../api/types";
 import { clock } from "../voice/words";
-import { Ring, SkillBars } from "./charts";
+import { Ring, SkillRadar } from "./charts";
 import { Confetti } from "./Confetti";
+import { anchor, AnswerChart, FoundIn, LengthChart, SmallRing } from "./reportCharts";
 import { Robot } from "./Robot";
-import { Button, ButtonLink, Card, Loading, Notice, Score, scoreWord } from "./ui";
+import { Button, ButtonLink, Card, Loading, Notice, scoreWord } from "./ui";
 
 /** Loads a report and, while it is still being written, waits for it. */
 export function useReport(id: string) {
@@ -48,6 +49,13 @@ export function ReportView({ id }: { id: string }) {
       {r.status === "FAILED" && <Notice action={<Button size="sm" look="quiet" busy={again.isPending} onClick={() => again.mutate()}>Try again</Button>}>{r.error}</Notice>}
       {r.status === "SKIPPED" && <Notice tone="warn">No spoken answers were recorded, so there was nothing to judge.</Notice>}
       {r.status === "COMPLETED" && <Verdict r={r} />}
+      {r.status === "COMPLETED" && (
+        <p className="no-print flex flex-wrap items-center justify-center gap-x-2 text-sm text-muted">
+          Does something look wrong?
+          <button type="button" disabled={again.isPending} onClick={() => again.mutate()} className="inline-flex items-center gap-1.5 rounded font-semibold text-brand-strong underline underline-offset-4"><RefreshCw className="size-3.5" aria-hidden="true" />Write this report again</button>
+        </p>
+      )}
+      {again.isError && <Notice>{again.error.message}</Notice>}
       <Transcript id={id} lines={r.interview.messages} name={r.interview.interviewer.name} open={r.status !== "COMPLETED"} />
     </div>
   );
@@ -68,8 +76,13 @@ function Writing() {
   );
 }
 
-function Fact({ value, label }: { value: ReactNode; label: string }) {
-  return <div><dd className="text-2xl font-extrabold tabular-nums">{value}</dd><dt className="text-sm text-white/75">{label}</dt></div>;
+function Fact({ value, label, icon }: { value: ReactNode; label: string; icon: ReactNode }) {
+  return (
+    <div className="relative flex flex-col-reverse rounded-2xl bg-white/10 py-2.5 pr-4 pl-12 text-left">
+      <dt className="text-xs text-white/80"><span className="absolute top-1/2 left-4 -translate-y-1/2 text-mint [&_svg]:size-5" aria-hidden="true">{icon}</span>{label}</dt>
+      <dd className="text-xl leading-tight font-extrabold tabular-nums">{value}</dd>
+    </div>
+  );
 }
 
 function Verdict({ r }: { r: Report }) {
@@ -85,41 +98,81 @@ function Verdict({ r }: { r: Report }) {
         <div className="min-w-0 flex-1 max-sm:text-center">
           {r.score !== null && <h2 className="text-2xl font-extrabold">{scoreWord(r.score)}{best && <span className="ml-3 inline-block rounded-full bg-mint px-3 py-1 align-middle text-sm font-bold text-[#04190f]">Your best so far</span>}</h2>}
           <p className="mt-2 text-white/90">{r.summary}</p>
-          <dl className="mt-5 flex flex-wrap gap-x-9 gap-y-3 max-sm:justify-center">
-            <Fact value={clock(r.interview.actual_seconds ?? 0)} label="minutes" />
-            <Fact value={s.answers_given} label={s.answers_given === 1 ? "answer" : "answers"} />
-            <Fact value={Math.round(s.avg_words_per_answer)} label="words per answer" />
+          <dl className="mt-5 flex flex-wrap gap-2.5 max-sm:justify-center">
+            <Fact icon={<Clock />} value={clock(r.interview.actual_seconds ?? 0)} label="minutes" />
+            <Fact icon={<MessagesSquare />} value={s.answers_given} label={s.answers_given === 1 ? "answer" : "answers"} />
+            <Fact icon={<Text />} value={Math.round(s.avg_words_per_answer)} label="words per answer" />
           </dl>
         </div>
+        <Robot mood={(r.score ?? 0) >= 60 ? "happy" : "listening"} className="no-print hidden w-40 shrink-0 self-end lg:block" />
       </section>
+      {r.questions.length > 1 && (
+        <Card title="How each answer went" icon={<BarChart3 />} aside="Pick a column to read about it"><AnswerChart questions={r.questions} /></Card>
+      )}
+      <Card title="Your skills" icon={<ListChecks />}><SkillRadar skills={r.skills} /></Card>
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <Card title="Your skills" icon={<ListChecks />}><SkillBars skills={r.skills} /></Card>
-        <Card title="How to do better" icon={<Lightbulb />}>
-          <ol className="grid gap-3">{r.tips.map((t, i) => <li key={i} className="flex gap-3"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-tint text-xs font-bold text-brand-strong">{i + 1}</span>{t}</li>)}</ol>
-        </Card>
-        <Card title="What went well" icon={<ThumbsUp />}><Points items={r.strengths} mark="bg-brand" /></Card>
-        <Card title="What was missing" icon={<TriangleAlert />}><Points items={r.weaknesses} mark="bg-warn" /></Card>
+        <Points title="What went well" items={r.strengths} icon={<ThumbsUp />} look="bg-tint text-brand-strong" />
+        <Points title="What was missing" items={r.weaknesses} icon={<TriangleAlert />} look="bg-warn-tint text-warn" />
       </div>
-      {r.questions.length > 0 && (
-        <Card title="Question by question" icon={<MessageSquareQuote />} aside={<Link to="/practice" className="no-print font-semibold text-brand-strong underline underline-offset-4">Practise the weak ones</Link>}>
-          <ul className="divide-y divide-line">
-            {r.questions.map((q, i) => (
-              <li key={i} className="py-4 first:pt-0 last:pb-0">
-                <div className="flex items-start gap-3"><h3 className="flex-1 font-bold">{q.question}</h3><SaveQuestion question={q.question} id={r.interview.id} /><Score value={q.score} /></div>
-                {q.answer_summary && <p className="mt-1.5 text-muted">{q.answer_summary}</p>}
-                <p className="mt-1.5">{q.feedback}</p>
+      {r.tips.length > 0 && (
+        <Card title="How to do better" icon={<Footprints />}>
+          <ol className="grid gap-x-5 sm:grid-cols-2 lg:grid-cols-3">
+            {r.tips.map((t, i) => (
+              <li key={i} className="relative flex gap-4 pb-5 sm:flex-col sm:gap-3">
+                <span className="flex items-center self-stretch max-sm:flex-col">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-lg font-extrabold text-on-brand">{i + 1}</span>
+                  {i < r.tips.length - 1 && <i className="flex-1 border-line max-sm:mt-2 max-sm:border-l-2 sm:ml-3 sm:border-t-2 sm:border-dashed" />}
+                </span>
+                <p className="pt-2 sm:pt-0">{t}</p>
               </li>
             ))}
-          </ul>
+          </ol>
+        </Card>
+      )}
+      {r.questions.length > 0 && (
+        <Card title="Question by question" icon={<MessageSquareQuote />} aside={<Link to="/practice" className="no-print font-semibold text-brand-strong underline underline-offset-4">Practise the weak ones</Link>}>
+          <ol className="divide-y divide-line">
+            {r.questions.map((q, i) => (
+              <li key={i} id={anchor(i)} className="print-whole scroll-mt-6 rounded-xl py-6 transition-colors duration-700 first:pt-0 last:pb-0 target:bg-tint/50">
+                <div className="flex items-start gap-4">
+                  <SmallRing score={q.score} />
+                  <div className="min-w-0 flex-1"><p className="text-xs font-semibold text-muted">Answer {i + 1}</p><h3 className="font-bold">{q.question}</h3></div>
+                  <SaveQuestion question={q.question} id={r.interview.id} />
+                </div>
+                <div className="sm:pl-18">
+                  {q.found && <FoundIn found={q.found} />}
+                  <div className="mt-3 grid gap-2">
+                    {q.answer_summary && <p className="flex gap-3 text-muted"><Pencil className="mt-1 size-4 shrink-0" aria-hidden="true" />{q.answer_summary}</p>}
+                    <p className="flex gap-3"><Lightbulb className="mt-1 size-4 shrink-0 text-brand" aria-hidden="true" />{q.feedback}</p>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
         </Card>
       )}
       <Card title="How you spoke" icon={<Mic />}>
-        <p>
-          You said {s.total_words} words in {s.answers_given} {s.answers_given === 1 ? "answer" : "answers"}
-          {s.very_short_answers > 0 && <>, {s.very_short_answers} of them under ten words</>}.{" "}
-          {s.fillers.length ? <>Filler words came up {s.fillers_per_100_words} times in every 100 words.</> : "No filler words were noticed."}
-        </p>
-        {s.fillers.length > 0 && <ul className="mt-3 flex flex-wrap gap-2">{s.fillers.map((f) => <li key={f.word} className="rounded-full bg-sunken px-3 py-1 text-sm">{f.word} <strong>×{f.count}</strong></li>)}</ul>}
+        <div className="grid gap-8 md:grid-cols-2">
+          <LengthChart lines={r.interview.messages} />
+          <div>
+            <h3 className="mb-3 text-sm font-semibold">Filler words</h3>
+            {s.fillers.length > 0 && (
+              <ul className="mb-3 grid gap-2">
+                {s.fillers.slice(0, 5).map((f) => (
+                  <li key={f.word} className="grid grid-cols-[5.5rem_1fr_2rem] items-center gap-3 text-sm">
+                    <span className="truncate font-medium">{f.word}</span>
+                    <span className="h-2.5 rounded-full bg-sunken"><span className="block h-full rounded-full bg-chart-2" style={{ width: `${(f.count / Math.max(...s.fillers.map((x) => x.count))) * 100}%` }} /></span>
+                    <strong className="text-right tabular-nums">{f.count}</strong>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="text-muted">
+              {s.fillers.length ? <>They came up {s.fillers_per_100_words} times in every 100 words.</> : "None were noticed."}{" "}
+              {s.very_short_answers > 0 && <>{s.very_short_answers} of your answers {s.very_short_answers === 1 ? "was" : "were"} under ten words.</>}
+            </p>
+          </div>
+        </div>
       </Card>
     </>
   );
@@ -141,9 +194,15 @@ function SaveQuestion({ question, id }: { question: string; id: string }) {
   );
 }
 
-function Points({ items, mark }: { items: string[]; mark: string }) {
-  if (!items.length) return <p className="text-muted">Nothing stood out here.</p>;
-  return <ul className="grid gap-3">{items.map((t, i) => <li key={i} className="flex gap-3"><i className={`mt-2 size-2 shrink-0 rounded-full ${mark}`} />{t}</li>)}</ul>;
+function Points({ title, items, icon, look }: { title: string; items: string[]; icon: ReactNode; look: string }) {
+  return (
+    <Card title={title}>
+      {items.length === 0 && <p className="text-muted">Nothing stood out here.</p>}
+      <ul className="grid gap-4">
+        {items.map((t, i) => <li key={i} className="flex gap-3.5"><span className={`grid size-9 shrink-0 place-items-center rounded-xl [&_svg]:size-4.5 ${look}`} aria-hidden="true">{icon}</span><span className="pt-1.5">{t}</span></li>)}
+      </ul>
+    </Card>
+  );
 }
 
 function Transcript({ id, lines, name, open }: { id: string; lines: Message[]; name: string; open: boolean }) {
