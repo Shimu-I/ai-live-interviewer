@@ -143,8 +143,3 @@ def synthesize_speech(text: str) -> bytes:
             _inprocess_error = f"{type(e).__name__}: {e}"[:300]
             log.warning(f"In-process Piper unavailable ({_inprocess_error}); using the piper command instead.")
     return _synthesize_subprocess(model, text)
-
-
-def warm_up_voice() -> None:
-    """Load (and if needed download) the voice at startup so the first sentence isn't slow."""
-    synthesize_speech("Ready.")

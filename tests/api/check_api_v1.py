@@ -4,7 +4,7 @@ import unittest
 import uuid
 from unittest import mock
 
-from tests.api.check_app_smoke import REPORT, new_client  # sets the test database first
+from tests.api.support import REPORT, V1, new_client  # sets the test database first
 
 from app.database import SessionLocal
 from app.main import app
@@ -14,7 +14,6 @@ from app.models.interview_message import Speaker
 from app.services.evaluation import run_evaluation
 from app.services.lifecycle import add_message, finish_interview
 
-V1 = "/api/v1"
 
 
 def account(name="Sam"):

@@ -4,7 +4,6 @@ personal dashboard: totals, practice minutes, score trend, skill breakdown,
 weak areas, tips, per-role stats and daily activity. Pure functions — the
 database queries live in app/routers/dashboard.py.
 """
-import math
 from datetime import datetime, timedelta
 
 from app.clock import utcnow
@@ -62,12 +61,6 @@ CATEGORY_THEME = {
     "communication": "communication", "role_knowledge": "technical", "problem_solving": "problem",
     "structure_clarity": "structure", "examples_evidence": "examples",
 }
-RADAR_LABELS = {
-    "communication": "Communication", "role_knowledge": "Role knowledge", "problem_solving": "Problem solving",
-    "structure_clarity": "Structure", "examples_evidence": "Examples",
-}
-
-
 def classify(text: str) -> str:
     """The theme whose keywords match the text best ('other' if none match). Ties go to the earlier theme."""
     low = str(text).lower()
@@ -97,47 +90,10 @@ def next_goal(avg: float) -> int:
     return 60 if avg < 60 else 75 if avg < 75 else 90 if avg < 90 else 100
 
 
-def build_radar(averages: dict, latest=None):
-    """Geometry for a five-axis skill radar drawn as inline SVG (viewBox 300 x 270)."""
-    keys = [k for k in CATEGORY_KEYS if k in averages]
-    n = len(keys)
-    if n < 3:
-        return None
-    cx, cy, radius = 150.0, 132.0, 82.0
-
-    def point(i, fraction):
-        angle = -math.pi / 2 + 2 * math.pi * i / n
-        return cx + radius * fraction * math.cos(angle), cy + radius * fraction * math.sin(angle), angle
-
-    def fmt(p):
-        return f"{p[0]:.1f},{p[1]:.1f}"
-
-    labels, dots, legend = [], [], []
-    for i, key in enumerate(keys):
-        x, y, angle = point(i, 1 + 18 / radius)
-        cos, sin = math.cos(angle), math.sin(angle)
-        labels.append({"x": round(x, 1), "y": round(y + (-2 if sin < -0.8 else 10 if sin > 0.8 else 4), 1),
-                       "anchor": "middle" if abs(cos) < 0.25 else ("start" if cos > 0 else "end"),
-                       "text": RADAR_LABELS.get(key, key)})
-        px, py, _ = point(i, averages[key] / 100)
-        dots.append({"x": round(px, 1), "y": round(py, 1), "score": averages[key]})
-        legend.append({"key": key, "label": CATEGORY_LABELS.get(key, key), "score": averages[key]})
-
-    show_latest = bool(latest) and all(k in latest for k in keys)
-    return {
-        "cx": cx, "cy": cy,
-        "rings": [" ".join(fmt(point(i, f)) for i in range(n)) for f in (0.25, 0.5, 0.75, 1.0)],
-        "axes": [{"x": round(point(i, 1)[0], 1), "y": round(point(i, 1)[1], 1)} for i in range(n)],
-        "poly": " ".join(fmt(point(i, averages[k] / 100)) for i, k in enumerate(keys)),
-        "latest_poly": " ".join(fmt(point(i, latest[k] / 100)) for i, k in enumerate(keys)) if show_latest else None,
-        "dots": dots, "labels": labels, "legend": legend,
-    }
-
-
 def build_insights(evaluated, categories) -> dict:
     """
     evaluated: rows with a finished report, oldest first. categories: [{key, label, avg}] weakest first.
-    Returns the visual pieces for the dashboard: recurring-issue cards, a focus plan, strength chips, a radar.
+    Returns the visual pieces for the dashboard: recurring-issue cards, a focus plan, strength chips.
     """
     total = len(evaluated)
     newest_first = list(reversed(evaluated))
@@ -195,22 +151,13 @@ def build_insights(evaluated, categories) -> dict:
     chips.sort(key=lambda c: (-c["count"], c["label"]))
     chips += [{"label": short(t, 60), "count": 1, "title": t} for t in other_strengths[:2]]
 
-    averages = {c["key"]: c["avg"] for c in categories}
-    latest = newest_first[0].get("category_scores") if total >= 2 else None
     return {
         "evaluated": total,
         "themes": themes[:4],
         "other_issues": [short(t, 110) for t in other_issues[:3]] if not themes else [],
         "focus_plan": plan,
         "strength_chips": chips[:6],
-        "radar": build_radar(averages, latest),
     }
-
-
-def score_class(score) -> str:
-    if score is None:
-        return "score-none"
-    return "score-high" if score >= 75 else "score-mid" if score >= 55 else "score-low"
 
 
 def duration_label(seconds) -> str:

@@ -1,9 +1,8 @@
-import math
 import unittest
 from datetime import datetime, timedelta
 
 from app.services.analytics import (
-    build_insights, build_radar, classify, next_goal, short, summarize,
+    build_insights, classify, next_goal, short, summarize,
 )
 
 # Real feedback sentences, as the AI wrote them for one user's interviews.
@@ -102,47 +101,13 @@ class Insights(unittest.TestCase):
 
     def test_nothing_evaluated_gives_empty_insights(self):
         d = summarize([], now=NOW)["insights"]
-        self.assertEqual((d["themes"], d["focus_plan"], d["strength_chips"], d["radar"]), ([], [], [], None))
+        self.assertEqual((d["themes"], d["focus_plan"], d["strength_chips"]), ([], [], []))
 
     def test_unclassifiable_feedback_is_not_lost(self):
         only_other = [row(1, 1, 60, cats(60, 60, 60, 60, 60), weak=["Seemed distracted by lunch plans"])]
         d = summarize(only_other, now=NOW)["insights"]
         self.assertEqual(d["themes"], [])
         self.assertEqual(d["other_issues"], ["Seemed distracted by lunch plans"])
-
-
-class Radar(unittest.TestCase):
-    AVG = {"communication": 70, "role_knowledge": 55, "problem_solving": 40, "structure_clarity": 65, "examples_evidence": 100}
-
-    def test_geometry_is_inside_the_canvas_and_matches_the_scores(self):
-        r = build_radar(self.AVG)
-        self.assertEqual(len(r["rings"]), 4)
-        self.assertEqual(len(r["poly"].split()), 5)
-        self.assertEqual(len(r["dots"]), 5)
-        self.assertEqual(len(r["labels"]), 5)
-        for x, y in (p.split(",") for p in r["poly"].split()):
-            self.assertTrue(0 <= float(x) <= 300 and 0 <= float(y) <= 270)
-        for lab in r["labels"]:
-            self.assertTrue(0 <= lab["x"] <= 300 and 0 <= lab["y"] <= 270, lab)
-        # the 100-point skill sits on the outer ring, 82 units from the centre
-        dist = lambda d: math.hypot(d["x"] - r["cx"], d["y"] - r["cy"])
-        self.assertAlmostEqual(dist(r["dots"][4]), 82, delta=0.2)
-        self.assertAlmostEqual(dist(r["dots"][2]), 82 * 0.40, delta=0.2)
-        self.assertIsNone(r["latest_poly"])
-
-    def test_first_axis_points_straight_up(self):
-        r = build_radar(self.AVG)
-        self.assertAlmostEqual(r["axes"][0]["x"], r["cx"], delta=0.1)
-        self.assertLess(r["axes"][0]["y"], r["cy"])
-
-    def test_latest_polygon_appears_when_there_are_two_or_more_reports(self):
-        rows = [row(1, 5, 50, cats(60, 55, 40, 60, 45)), row(2, 1, 60, cats(70, 60, 50, 66, 55))]
-        r = summarize(rows, now=NOW)["insights"]["radar"]
-        self.assertIsNotNone(r["latest_poly"])
-        self.assertEqual(len(r["legend"]), 5)
-
-    def test_too_few_axes_gives_no_radar(self):
-        self.assertIsNone(build_radar({"communication": 50, "role_knowledge": 60}))
 
 
 if __name__ == "__main__":
