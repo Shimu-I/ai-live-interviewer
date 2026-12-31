@@ -17,6 +17,7 @@ from app.models.interview import Interview
 from app.models.interview_message import InterviewMessage, Speaker
 from app.models.interview_evaluation import InterviewEvaluation
 from app.services.eval_parse import build_eval_messages, format_transcript, parse_evaluation
+from app.services import practice
 from app.services.metrics import compute_speaking_metrics, is_real_answer
 
 log = logging.getLogger("uvicorn.error")
@@ -42,15 +43,16 @@ def reset_for_retry(db, interview) -> None:
     db.commit()
 
 
-def _call_ollama(messages: list) -> str:
+def _call_ollama(messages: list, form: str | dict = "json", max_words: int = 1100) -> str:
+    """`form` is "json", or a JSON schema the reply has to follow."""
     model = settings.ollama_eval_model or settings.ollama_model
     payload = {
         "model": model,
         "messages": messages,
         "stream": False,
-        "format": "json",
+        "format": form,
         "keep_alive": "30m",
-        "options": {"temperature": 0.3, "num_ctx": settings.llm_context, "num_predict": 1100},
+        "options": {"temperature": 0.3, "num_ctx": settings.llm_context, "num_predict": max_words},
     }
     try:
         with httpx.Client(timeout=httpx.Timeout(900.0, connect=10.0)) as client:
@@ -126,6 +128,7 @@ def _evaluate(db, interview_id: str) -> None:
     interview.strengths = result["strengths"]
     interview.improvement_areas = result["weaknesses"]
     interview.conversation_summary = result["summary"]
+    practice.save_weak_answers(db, interview, result["question_feedback"])
     db.commit()
 
 
