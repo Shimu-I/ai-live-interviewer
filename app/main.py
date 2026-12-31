@@ -2,13 +2,13 @@ import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import RedirectResponse
-from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.router import router as api_router
 from app.migrate import upgrade_database
-from app.routers import auth, dashboard, interviews, live, pages, voice_local
+from app.routers import live, web
+
 
 def warm_up_models():
     """Preload the LLM, speech-to-text model and voice in the background so the first
@@ -52,15 +52,11 @@ app = FastAPI(title="AI Live Interviewer", lifespan=lifespan)
 # Creates the database on first run and upgrades an existing one (see migrations/).
 upgrade_database()
 
-app.mount("/static", StaticFiles(directory="app/static"), name="static")
-
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.include_router(api_router)  # typed JSON API, /api/v1
-app.include_router(pages.router)
-app.include_router(auth.router)
-app.include_router(interviews.router)
 app.include_router(live.router)  # the live spoken conversation
-app.include_router(voice_local.router)  # push-to-talk, used by the old interview page
-app.include_router(dashboard.router)  # per-user dashboard, reports, transcript downloads
+app.mount("/static", web.BuiltFiles(directory=web.STATIC, check_dir=False), name="static")
+app.include_router(web.router)  # the React app: last, because it answers every other address
 
 
 @app.middleware("http")
@@ -72,13 +68,3 @@ async def redirect_wildcard_host(request: Request, call_next):
         target = request.url.replace(netloc=host.replace("0.0.0.0", "localhost", 1))
         return RedirectResponse(str(target), status_code=307)
     return await call_next(request)
-
-
-@app.exception_handler(StarletteHTTPException)
-async def auth_redirect_handler(request: Request, exc: StarletteHTTPException):
-    """If a page route requires login and the user isn't authenticated,
-    send them to /login instead of showing a raw 401 JSON error."""
-    if exc.status_code == 401 and "text/html" in request.headers.get("accept", ""):
-        return RedirectResponse(url="/login", status_code=303)
-    from fastapi.responses import JSONResponse
-    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
