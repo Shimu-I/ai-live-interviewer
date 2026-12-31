@@ -1,45 +1,17 @@
+import threading
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import RedirectResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.database import Base, engine
-from app import models  # noqa: F401 — ensures all models are registered before create_all
-from app.routers import auth, pages, interviews, realtime, voice_local, dashboard
+from app.migrate import upgrade_database
+from app.routers import auth, dashboard, interviews, pages, voice_local
 
-app = FastAPI(title="AI Live Interviewer")
-
-# Creates ai_live_interviewer.db and all tables on first run. Safe to call
-# repeatedly — it only creates tables that don't exist yet.
-Base.metadata.create_all(bind=engine)
-
-app.mount("/static", StaticFiles(directory="app/static"), name="static")
-
-app.include_router(pages.router)
-app.include_router(auth.router)
-app.include_router(interviews.router)
-app.include_router(realtime.router)  # optional paid path (OpenAI) — unused by default
-app.include_router(voice_local.router)  # default: free local voice pipeline
-app.include_router(dashboard.router)  # per-user dashboard, reports, transcript downloads
-
-
-@app.middleware("http")
-async def redirect_wildcard_host(request: Request, call_next):
-    """Browsers block the microphone on http://0.0.0.0. If someone arrives that
-    way (e.g. by clicking the link uvicorn prints), send them to localhost."""
-    host = request.headers.get("host", "")
-    if host.startswith("0.0.0.0"):
-        target = request.url.replace(netloc=host.replace("0.0.0.0", "localhost", 1))
-        return RedirectResponse(str(target), status_code=307)
-    return await call_next(request)
-
-
-@app.on_event("startup")
 def warm_up_models():
     """Preload the LLM, speech-to-text model and voice in the background so the first
     interview turn isn't slow. Failures are ignored (e.g. Ollama not running yet)."""
-    import threading
-
     def work():
         try:
             from app.services.llm import warm_up
@@ -57,7 +29,45 @@ def warm_up_models():
         except Exception as e:
             print(f"[warm-up] Voice not preloaded: {e}")
 
+        # Reports that were still being written when the server last stopped.
+        try:
+            from app.services.evaluation import resume_unfinished
+            resume_unfinished()
+        except Exception as e:
+            print(f"[start-up] Unfinished reports not resumed: {e}")
+
     threading.Thread(target=work, daemon=True).start()
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    warm_up_models()
+    yield
+
+
+app = FastAPI(title="AI Live Interviewer", lifespan=lifespan)
+
+# Creates the database on first run and upgrades an existing one (see migrations/).
+upgrade_database()
+
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
+
+app.include_router(pages.router)
+app.include_router(auth.router)
+app.include_router(interviews.router)
+app.include_router(voice_local.router)  # default: free local voice pipeline
+app.include_router(dashboard.router)  # per-user dashboard, reports, transcript downloads
+
+
+@app.middleware("http")
+async def redirect_wildcard_host(request: Request, call_next):
+    """Browsers block the microphone on http://0.0.0.0. If someone arrives that
+    way (e.g. by clicking the link uvicorn prints), send them to localhost."""
+    host = request.headers.get("host", "")
+    if host.startswith("0.0.0.0"):
+        target = request.url.replace(netloc=host.replace("0.0.0.0", "localhost", 1))
+        return RedirectResponse(str(target), status_code=307)
+    return await call_next(request)
 
 
 @app.exception_handler(StarletteHTTPException)
