@@ -6,6 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import RedirectResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.api.router import router as api_router
 from app.migrate import upgrade_database
 from app.routers import auth, dashboard, interviews, live, pages, voice_local
 
@@ -53,6 +54,7 @@ upgrade_database()
 
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
+app.include_router(api_router)  # typed JSON API, /api/v1
 app.include_router(pages.router)
 app.include_router(auth.router)
 app.include_router(interviews.router)

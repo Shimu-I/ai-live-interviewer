@@ -6,8 +6,8 @@ What is finished and what is left. Updated with every step.
 |------|------|--------|
 | 1 | Groundwork: latest packages, migrations, known fixes | Done |
 | 2 | Natural voice and hands-free turns | Done (the new screen for it arrives in step 4) |
-| 3 | Smarter interviewer and a typed JSON API | Next |
-| 4 | New React design on every page | To do |
+| 3 | Smarter interviewer and a typed JSON API | Done |
+| 4 | New React design on every page | Next |
 | 5 | Practice center, bookmarks, PDF export | To do |
 | 6 | Quality checks, limits, real-browser tests | To do |
 | 7 | Release: Docker, licence, README, docs | To do |
@@ -44,3 +44,12 @@ real time (`tests/live/talk.py`, a handful of turns, so read these as rough figu
 | Re-reading the conversation each turn | 2.0 s, growing to 3.4 s after three turns | about 1.1 s, steady |
 | First sound after you stop talking | not measured (you had to click first) | 1.5 to 1.9 s |
 | Interviewer stops when you cut in | not possible | about 0.5 s |
+
+## Step 3: Smarter interviewer and typed API (done)
+
+- 14 roles, seven of them in AI and machine learning, each with its own topics.
+- Every interview has a plan. Code decides when to dig deeper, when to change the subject and
+  when to go easier or harder; the model finds the words.
+- Questions link to the part of your resume or the job description that fits the topic.
+- "Could you repeat that?" gets the same question again, straight away.
+- `/api/v1`: a typed JSON API for accounts, setting up, reports and the dashboard.

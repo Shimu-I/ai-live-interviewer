@@ -5,6 +5,11 @@ from app.services.text_utils import clean_for_speech, pop_sentences, pick_interr
 
 
 class CleanForSpeech(unittest.TestCase):
+    def test_stray_quotes_are_removed(self):
+        self.assertEqual(clean_for_speech('"Hi, I am Maya.'), "Hi, I am Maya.")
+        self.assertEqual(clean_for_speech('What was it like?"'), "What was it like?")
+        self.assertEqual(clean_for_speech('You said "good enough" earlier.'), 'You said "good enough" earlier.')
+
     def test_strips_markdown_and_labels(self):
         self.assertEqual(clean_for_speech("Interviewer: **Welcome** to the `interview`."), "Welcome to the interview.")
 

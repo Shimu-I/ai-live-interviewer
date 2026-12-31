@@ -29,7 +29,7 @@ def build_messages(system_prompt: str, history: list, note: str | None = None) -
     if messages[-1]["role"] != "user":
         messages.append({"role": "user", "content": OPENING_NUDGE if not history else "(The candidate is waiting for you.)"})
     if note:
-        messages[-1]["content"] += f"\n\n[Note to you: {note}]"
+        messages[-1]["content"] += f"\n\n[Producer: {note}]"
     return messages
 
 

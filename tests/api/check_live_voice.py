@@ -170,6 +170,16 @@ class Conversation(unittest.TestCase):
             self.until(ws, "state", state="listening")
         self.assertEqual([who for who, _ in self.saved()], ["AI", "USER", "AI"])
 
+    def test_asking_to_repeat_gets_the_same_question(self):
+        self.replies = [["Hello, I'm Maya.", "What do you do at the bank?"]]
+        self.heard = ["Sorry, could you say that again?"]
+        with self.connect() as ws:
+            self.start(ws)
+            self.until(ws, "state", state="listening")
+            self.say(ws)
+            self.until(ws, "answer")
+            self.assertEqual(self.until(ws, "say")["text"], "Of course. What do you do at the bank?")
+
     def test_model_trouble_can_be_retried(self):
         self.replies = [["Hello, what do you do?"], [llm.LLMError("Ollama is down")], ["And before that?"]]
         self.heard = ["I am a data engineer at a hospital these days."]

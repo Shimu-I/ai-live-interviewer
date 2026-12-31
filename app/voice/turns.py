@@ -94,6 +94,30 @@ def is_empty_praise(sentence: str) -> bool:
     return "?" not in sentence and len(sentence.split()) <= 14 and bool(_PRAISE.search(sentence))
 
 
+_REPEAT = re.compile(
+    r"\b(repeat (?:that|the question|it|this)|say (?:that|it) (?:again|once more)|didn'?t (?:quite )?(?:catch|hear)|"
+    r"come again|what was the question|pardon)\b", re.I)
+
+
+def wants_repeat(answer: str) -> bool:
+    return len(words(answer)) <= 14 and bool(_REPEAT.search(answer or ""))
+
+
+def last_question(text: str) -> str:
+    """The question at the end of a turn, to be asked again word for word."""
+    parts = re.split(r"(?<=[.!?…])\s+", (text or "").strip())
+    questions = [p for p in parts if p.endswith("?")]
+    return questions[-1] if questions else (parts[-1] if parts else "")
+
+
+_OFF_SCRIPT = re.compile(r"\b(the candidate|producer|your note|as an ai|language model|these instructions)\b", re.I)
+
+
+def is_off_script(sentence: str) -> bool:
+    """The model talking about its instructions instead of to the person."""
+    return bool(_OFF_SCRIPT.search(sentence))
+
+
 def heard_text(sentences, index: int, fraction: float) -> str:
     """What was really said out loud before the candidate cut in."""
     full = list(sentences[:index])

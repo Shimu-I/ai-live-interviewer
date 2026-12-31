@@ -4,7 +4,8 @@ import unittest
 from app.services.text_utils import pop_first_clause
 from app.voice.say import pause_after, spoken
 from app.voice.turns import (
-    REACTIONS, drop_leading_reaction, heard_text, is_backchannel, is_empty_praise, pick_reaction, silence_needed,
+    REACTIONS, drop_leading_reaction, heard_text, is_backchannel, is_empty_praise, is_off_script, last_question,
+    pick_reaction, silence_needed, wants_repeat,
 )
 from app.voice.vad import FRAME_SECONDS, BargeIn, SpeechTracker
 
@@ -61,6 +62,16 @@ class TakingTurns(unittest.TestCase):
             if r:
                 self.assertNotIn(r, recent[-3:])
                 recent.append(r)
+
+    def test_repeating_a_question_needs_no_model(self):
+        self.assertTrue(wants_repeat("Sorry, could you say that again?"))
+        self.assertTrue(wants_repeat("I didn't quite catch that."))
+        self.assertFalse(wants_repeat("I had to repeat the experiment three times before the numbers settled down and we trusted them."))
+        self.assertEqual(last_question("Okay, got it. When it broke, what did you do first?"), "When it broke, what did you do first?")
+
+    def test_talking_about_its_instructions(self):
+        self.assertTrue(is_off_script("To answer your note, I think the candidate is saying it leaked."))
+        self.assertFalse(is_off_script("What did you do about the leak?"))
 
     def test_only_what_was_heard_is_kept(self):
         lines = ["Okay.", "Tell me how you tested the model on new data."]
