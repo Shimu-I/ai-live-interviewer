@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import timedelta
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Request, Form, HTTPException
 from fastapi.responses import RedirectResponse, JSONResponse
@@ -7,6 +7,8 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
+from app.clock import utcnow
+from app.config import settings
 from app.database import get_db
 from app.deps import get_current_user
 from app.models.user import User
@@ -16,6 +18,21 @@ from app.services.evaluation import ensure_pending_evaluation, run_evaluation
 
 router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
+
+
+def check_daily_limit(db: Session, user: User) -> None:
+    """At most N new interviews in any 24 hours, so one account can't tie up the AI."""
+    since = utcnow() - timedelta(hours=24)
+    recent = (
+        db.query(func.count(Interview.id))
+        .filter(Interview.user_id == user.id, Interview.created_at >= since)
+        .scalar()
+    )
+    if recent >= settings.max_daily_interviews_per_user:
+        raise HTTPException(
+            status_code=429,
+            detail=f"You've reached today's limit of {settings.max_daily_interviews_per_user} interviews. Try again tomorrow.",
+        )
 
 
 @router.post("/interviews")
@@ -35,7 +52,8 @@ def create_interview(
     # A typed-in custom length overrides the preset pills (clamped to 1-120 min).
     if custom_duration_minutes.strip().isdigit():
         duration_minutes = int(custom_duration_minutes)
-    duration_minutes = max(1, min(duration_minutes, 120))
+    duration_minutes = max(1, min(duration_minutes, settings.max_interview_duration_seconds // 60))
+    check_daily_limit(db, user)
 
     interview = Interview(
         user_id=user.id,
@@ -81,7 +99,7 @@ def interview_ready(
 ):
     interview = _get_owned_interview(interview_id, user, db)
     return templates.TemplateResponse(
-        "interview_ready.html", {"request": request, "user": user, "interview": interview}
+        request, "interview_ready.html", {"user": user, "interview": interview}
     )
 
 
@@ -143,7 +161,7 @@ def end_interview(
         return JSONResponse({"ok": True, "already_ended": True})
 
     interview.status = InterviewStatus(body.status)
-    interview.ended_at = datetime.utcnow()
+    interview.ended_at = utcnow()
     if body.actual_duration is not None:
         interview.actual_duration = max(0, min(body.actual_duration, interview.duration + 30))
     db.commit()
