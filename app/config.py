@@ -10,7 +10,7 @@ from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-SECRET_FILE = PROJECT_ROOT / ".jwt_secret"
+SECRET_FILE = Path(os.environ.get("JWT_SECRET_FILE") or PROJECT_ROOT / ".jwt_secret")
 # Values that have been published in this repository, so they protect nothing.
 PUBLIC_SECRETS = {"", "change-me", "change-me-in-production"}
 

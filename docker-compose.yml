@@ -1,0 +1,34 @@
+# docker compose up --build        then open http://localhost:8000
+# Get the voice first: see "With Docker" in README.md.
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]      # only this computer can open it
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
+      OLLAMA_EVAL_MODEL: ${OLLAMA_EVAL_MODEL:-}
+      WHISPER_MODEL: ${WHISPER_MODEL:-base.en}
+    volumes:
+      - data:/data
+      - ./voices:/app/voices:ro
+    depends_on:
+      model: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama
+    volumes: ["ollama:/root/.ollama"]
+    healthcheck: { test: ["CMD", "ollama", "list"], interval: 5s, retries: 20 }
+    restart: unless-stopped
+
+  model:                                 # downloads the language model once
+    image: ollama/ollama
+    environment: { OLLAMA_HOST: "http://ollama:11434" }
+    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-llama3.2}"]
+    depends_on:
+      ollama: { condition: service_healthy }
+
+volumes:
+  data:
+  ollama:

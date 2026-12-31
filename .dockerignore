@@ -1,0 +1,15 @@
+# Only what the image needs. Databases, .env, secrets and voices stay out.
+*
+!app
+!frontend
+!migrations
+!alembic.ini
+!requirements.txt
+!LICENSE
+!THIRD_PARTY_NOTICES.md
+**/node_modules
+**/__pycache__
+**/test-results
+**/playwright-report
+app/static/dist
+frontend/e2e
