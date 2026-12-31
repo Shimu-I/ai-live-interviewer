@@ -9,7 +9,7 @@ from unittest import mock
 import numpy as np
 from starlette.websockets import WebSocketDisconnect
 
-from tests.api.check_app_smoke import REPORT, new_client, sign_up  # sets the test database first
+from tests.api.support import REPORT, V1, new_client, sign_up  # sets the test database first
 
 from app.database import SessionLocal
 from app.models import Interview, InterviewMessage
@@ -62,9 +62,9 @@ class Conversation(unittest.TestCase):
         sign_up(self.client, f"v-{uuid.uuid4().hex[:8]}@test.io", "Voice")
         self.iid = self.new_interview()
 
-    def new_interview(self, minutes="5"):
-        r = self.client.post("/interviews", data={"job_role": "ML Engineer", "duration_minutes": minutes})
-        return r.headers["location"].split("/")[2]
+    def new_interview(self, minutes=5):
+        r = self.client.post(f"{V1}/interviews", json={"job_role": "ML Engineer", "minutes": minutes})
+        return r.json()["id"]
 
     def connect(self, iid=None, client=None, **kw):
         return (client or self.client).websocket_connect(f"/ws/interviews/{iid or self.iid}", **kw)

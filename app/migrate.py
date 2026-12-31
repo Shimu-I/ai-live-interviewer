@@ -7,7 +7,7 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import create_engine, inspect
+from sqlalchemy import create_engine, inspect, text
 
 from app.config import settings
 
@@ -28,8 +28,12 @@ def upgrade_database(url: str | None = None) -> None:
     engine = create_engine(url)
     try:
         tables = set(inspect(engine).get_table_names())
+        stamped = False
+        if "alembic_version" in tables:      # the table can be there and empty, which counts as no stamp
+            with engine.connect() as db:
+                stamped = db.execute(text("select count(*) from alembic_version")).scalar() > 0
     finally:
         engine.dispose()
-    if "users" in tables and "alembic_version" not in tables:
+    if "users" in tables and not stamped:
         command.stamp(config, BASELINE)
     command.upgrade(config, "head")

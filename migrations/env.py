@@ -1,3 +1,5 @@
+import os
+
 from alembic import context
 from sqlalchemy import create_engine, pool
 
@@ -5,6 +7,10 @@ from app import models  # noqa: F401  (registers every table)
 from app.database import Base
 
 config = context.config
+if not config.get_main_option("sqlalchemy.url"):      # started from the command line, not by the app
+    if not os.environ.get("DATABASE_URL"):
+        raise SystemExit("Set DATABASE_URL first (see alembic.ini).")
+    config.set_main_option("sqlalchemy.url", os.environ["DATABASE_URL"].replace("%", "%%"))
 url = config.get_main_option("sqlalchemy.url")
 engine = create_engine(url, poolclass=pool.NullPool)
 

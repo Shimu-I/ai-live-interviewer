@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timedelta
 
-from app.services.analytics import summarize, score_class, duration_label
+from app.services.analytics import summarize, duration_label
 from app.services.transcript_export import to_markdown, to_text
 
 NOW = datetime(2026, 11, 28, 12, 0, 0)
@@ -81,9 +81,6 @@ class Summary(unittest.TestCase):
         self.assertEqual(d["scores"]["avg"], None)
 
     def test_helpers(self):
-        self.assertEqual(score_class(80), "score-high")
-        self.assertEqual(score_class(60), "score-mid")
-        self.assertEqual(score_class(20), "score-low")
         self.assertEqual(duration_label(600), "10 min")
         self.assertEqual(duration_label(45), "45 s")
         self.assertEqual(duration_label(None), "—")

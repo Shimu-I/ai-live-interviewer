@@ -30,29 +30,30 @@ jobs:
         run: python -m unittest discover -s tests -t . -v
       - name: Integration checks (real route code, stand-ins for the AI tools)
         run: |
-          python tests/integration/check_stream_endpoints.py
           python tests/integration/check_evaluation_runner.py
           python tests/integration/check_tts_voice_lookup.py
 
-  browser-logic:
-    name: Browser logic (Node)
+  frontend:
+    name: Pages (React, TypeScript)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
-          node-version: "22"
-      - name: Syntax check
-        run: |
-          node --check app/static/js/voice.js
-          node --check app/static/js/voice-utils.js
-      - name: Helper tests
-        run: node tests/js/test_voice_utils.js
-      - name: Simulated interview (wrap-up warning and time-up cutoff)
-        run: node tests/js/sim_interview_flow.js
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
 
   api-smoke:
-    name: API smoke test (real FastAPI + SQLite)
+    name: API and conversation (real FastAPI + SQLite)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -66,5 +67,7 @@ jobs:
           python -m pip install --upgrade pip
           grep -v -E '^(faster-whisper|piper-tts|kokoro-onnx)' requirements.txt > requirements-ci.txt
           pip install -r requirements-ci.txt
-      - name: Run the smoke test
+      - name: TypeScript types match the API
+        run: python scripts/make_types.py --check
+      - name: Run the tests
         run: python -m unittest discover -s tests/api -t . -p "check_*.py" -v

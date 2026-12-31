@@ -1,0 +1,99 @@
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Every colour has a job, not a hue, so both themes come from one list. */
+:root {
+  color-scheme: light;
+  --page: #f2faf6;
+  --surface: #ffffff;
+  --sunken: #e8f5ee;
+  --line: #d3e8dd;
+  --ink: #0e241b;
+  --muted: #4c665a;
+  --brand: #0b7a54;
+  --brand-strong: #075c3f;
+  --on-brand: #ffffff;
+  --tint: #d8f3e5;
+  --mint: #6fe3b2;
+  --warn: #8f5a00;
+  --warn-tint: #fdf0d3;
+  --bad: #b3302b;
+  --bad-tint: #fde7e4;
+  --chart-1: #0b8a5f;
+  --chart-2: #7a5cd6;
+  --stage-from: #0c7a55;
+  --stage-to: #bfeed8;
+  --shadow: 0 1px 2px rgb(6 60 40 / 0.05), 0 10px 30px -14px rgb(6 60 40 / 0.18);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0a1712;
+  --surface: #11271f;
+  --sunken: #0d1f18;
+  --line: #21423580;
+  --ink: #e9f7f0;
+  --muted: #a1bfb1;
+  --brand: #35c792;
+  --brand-strong: #6fe3b2;
+  --on-brand: #04190f;
+  --tint: #173a2d;
+  --mint: #6fe3b2;
+  --warn: #f2bd5c;
+  --warn-tint: #3a2c0f;
+  --bad: #ff9c93;
+  --bad-tint: #43201d;
+  --chart-1: #1fa877;
+  --chart-2: #8f7be8;
+  --stage-from: #0c4a35;
+  --stage-to: #11271f;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 34px -16px rgb(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-on-brand: var(--on-brand);
+  --color-tint: var(--tint);
+  --color-mint: var(--mint);
+  --color-warn: var(--warn);
+  --color-warn-tint: var(--warn-tint);
+  --color-bad: var(--bad);
+  --color-bad-tint: var(--bad-tint);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --shadow-card: var(--shadow);
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-page font-sans text-ink antialiased; word-spacing: 0.06em; min-height: 100dvh; }
+  h1, h2, h3 { text-wrap: balance; }
+  h1 { letter-spacing: -0.025em; }
+  p { text-wrap: pretty; }
+  button, [role="button"], label:has(input) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2.5px solid var(--brand); outline-offset: 2px; }
+  ::selection { background: var(--mint); color: #04190f; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+@media print {
+  :root, [data-theme="dark"] { color-scheme: light; --page: #fff; --surface: #fff; --ink: #0e241b; --muted: #4c665a; --line: #cfe0d7; --brand: #0b7a54; --tint: #e6f5ed; --sunken: #f1f8f4; --shadow: none; --chart-1: #0b8a5f; --on-brand: #fff; --bad: #b3302b; --warn: #8f5a00; }
+  .no-print { display: none !important; }
+  .print-whole { break-inside: avoid; }
+  * { print-color-adjust: exact; }
+}
+@keyframes slide { 0% { translate: -110% 0; } 100% { translate: 330% 0; } }

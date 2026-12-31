@@ -14,4 +14,6 @@ if [ ! -f .env ]; then
   echo "Created .env from .env.example. The defaults work as they are."
 fi
 
+bash scripts/build-frontend.sh
+
 echo "Setup complete. Run the app with: ./scripts/run.sh"
