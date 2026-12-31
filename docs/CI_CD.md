@@ -16,20 +16,16 @@ to roadmap steps 12 and 13. Details are in section 5.
 The workflow is `.github/workflows/ci.yml`. It runs on every push to `master` or `main`, on
 every pull request, and on demand. GitHub-hosted runners are free for public repositories.
 
-| Job | What it does | Needs the real AI tools? |
-|-----|--------------|--------------------------|
-| **Backend checks (Python)** | Syntax check; 40 unit tests of the core logic (sentence splitting, timing, metrics, report parsing, dashboard analytics); integration checks that run the real route code with stand-ins for the database and the AI tools | No |
-| **Browser logic (Node)** | Syntax check of the interview page's JavaScript; helper tests; a simulated interview that is interrupted mid-answer by the wrap-up warning and then the time-up cutoff | No |
-| **API smoke test (real FastAPI + SQLite)** | Starts the real app in-process with a temporary database; signs up two users; creates an interview; writes the report (with a canned reply instead of Ollama); checks the dashboard, the downloads, login and logout, the login redirect, and that one user **cannot** see another user's interview | No |
+| Job | What it does |
+|-----|--------------|
+| **Backend checks (Python)** | Syntax check, unit tests of the pure logic (turn taking, spoken text, scores, plans), and integration checks with stand-ins |
+| **API and conversation (real FastAPI + SQLite)** | Starts the real app with a temporary database: accounts, reports, practice, limits, a whole live conversation over the WebSocket, and that nobody can see someone else's interview |
+| **Pages (React, TypeScript)** | Checks that the front end's types match the API, type check, lint, unit tests, build |
+| **Browser tests (Chromium, stand-in AI)** | Holds a spoken interview in a real browser, and checks every page for accessibility and phone width |
 
-None of these jobs needs Ollama, Whisper, Piper or a microphone. What CI **cannot** check:
-how the voice sounds, whether your microphone works, how fast your CPU answers, or how good
-the AI's questions and reports are. Those stay manual for now (step 20 adds an evaluation
-harness for the AI's quality).
-
-**First-run note.** The smoke test is the first time the real routes, templates and database
-run together outside your machine. If it fails on the first run, that is useful information,
-not a disaster: open the failed run, copy the red error text and send it to Claude.
+None of these jobs needs Ollama, Whisper, a voice model or a microphone. What CI **cannot**
+check is how the voice sounds, how fast your computer answers, and how good the questions and
+reports are. For the last one, run `python evals/run.py` (see [EVALUATION.md](EVALUATION.md)).
 
 ---
 
@@ -52,16 +48,15 @@ To run a check by hand: Actions tab, **CI**, **Run workflow**.
 cd /mnt/DA6E520E6E51E433/projects_s/ai-live-interviewer
 source .venv/bin/activate
 
-python -m compileall -q app tests
-python -m unittest discover -s tests -t . -v
-python tests/integration/check_stream_endpoints.py
+python -m unittest discover -s tests -t .
+python -m unittest discover -s tests/api -t . -p "check_*.py"
 python tests/integration/check_evaluation_runner.py
 python tests/integration/check_tts_voice_lookup.py
-node tests/js/test_voice_utils.js
-node tests/js/sim_interview_flow.js
 
-# the API smoke test (needs the packages from requirements.txt)
-python -m unittest discover -s tests/api -t . -p "check_*.py" -v
+cd frontend
+npm run lint && npx vitest run && npm run build
+npx playwright install chromium   # only the first time
+npx playwright test
 ```
 
 ---
@@ -104,8 +99,5 @@ full-quality one.
 
 ## 6. Later improvements
 
-- Add a front-end job (lint, type-check, build, tests) when the React app arrives (step 9).
-- Add end-to-end browser tests (Playwright) for the interview screen.
-- Run the AI evaluation harness (step 20) on a schedule and publish its scorecard.
 - Turn on Dependabot for automatic dependency update pull requests.
 - Require CI to pass before merging (branch protection).
