@@ -21,3 +21,8 @@ Decisions D1 to D10, made before this folder existed, are in [ROADMAP.md](../ROA
 | [0014](0014-design-rules.md) | The design rules every page follows |
 | [0015](0015-practice-questions.md) | Which questions are saved, and how a new answer is judged |
 | [0016](0016-pdf-through-the-browser.md) | The PDF is made by the browser |
+| [0017](0017-checking-the-ai.md) | How the AI itself is checked |
+| [0018](0018-limits-and-headers.md) | Limits and security headers |
+| [0019](0019-browser-tests.md) | Browser tests with a stand-in AI |
+| [0020](0020-scores-from-facts.md) | Scores are worked out from facts about each answer |
+| [0021](0021-docker-and-licence.md) | Docker without the models, and the MIT licence |

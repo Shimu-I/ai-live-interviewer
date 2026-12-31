@@ -1,0 +1,13 @@
+# Features
+
+One page for each: what you see, how it works, and where it is in the code.
+
+- [The spoken interview](interview.md)
+- [Interviewers and voices](voices.md)
+- [What it asks next](interviewer-brain.md)
+- [Setting up an interview](setup.md)
+- [The report](report.md)
+- [The dashboard](dashboard.md)
+- [Practice](practice.md)
+- [Accounts, privacy and safety](accounts-and-privacy.md)
+- [Design and accessibility](design.md)

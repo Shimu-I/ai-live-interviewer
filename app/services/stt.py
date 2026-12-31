@@ -17,7 +17,11 @@ _lock = threading.Lock()  # one transcription at a time on the shared model
 def _get_model():
     # Imported lazily so the rest of the site works even before this is installed.
     from faster_whisper import WhisperModel
-    return WhisperModel(settings.whisper_model, device="cpu", compute_type="int8", cpu_threads=6)
+    options = dict(device="cpu", compute_type="int8", cpu_threads=6)
+    try:        # without this it asks Hugging Face for a newer version at every start
+        return WhisperModel(settings.whisper_model, local_files_only=True, **options)
+    except Exception:       # not downloaded yet
+        return WhisperModel(settings.whisper_model, **options)
 
 
 def transcribe_samples(audio, fast: bool = False, vocabulary: str | None = None) -> str:

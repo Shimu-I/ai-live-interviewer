@@ -2,6 +2,16 @@
 
 All notable changes to this project are logged here, most recent first.
 
+## [2.0.0] — 31 December 2026
+Everything in [docs/PROGRESS.md](docs/PROGRESS.md), in short:
+- A natural voice (Kokoro) and hands-free conversation with interruptions, instead of push-to-talk.
+- An interviewer that follows a plan, digs deeper and uses your resume.
+- All pages rebuilt in React with one design, light and dark, for phone and desktop.
+- Practice for weak and bookmarked questions, and reports as PDF.
+- Scores worked out from facts about each answer.
+- Limits, security headers, database migrations and a private login secret. **Log in again once.**
+- Browser tests, a check of the AI itself, Docker, and an MIT licence.
+
 ## [Change] — Dashboard: visuals instead of walls of text
 - The "Where you're lacking" / "How to grow stronger" / strengths lists are replaced by:
   - **Skill radar** (SVG): your five skills as a shape, average plus a dashed line for your latest interview.

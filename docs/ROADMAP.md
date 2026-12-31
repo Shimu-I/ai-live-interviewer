@@ -1,7 +1,7 @@
 # AI Live Interviewer — Roadmap, Decisions and Progress
 
-*Last updated: 5 December 2026, after patch 014. Re-planned in patch 015 for a React / TypeScript app,
-CI/CD and an AI-engineering showcase.*
+*Last updated: 31 December 2026. The plan below was carried out in seven larger steps, which are
+described in [PROGRESS.md](PROGRESS.md). The background and older step details are kept as they were.*
 
 This is the "where are we and where are we going" file. Come back to it any time.
 It records **the goal**, **what exists today**, **every decision with the reason behind
@@ -44,24 +44,24 @@ Step numbers never change once given, so "step 7" always means the same thing.
 | 4 | Live interview: streaming replies, wrap-up warning and time-up cutoff | DONE |
 | 5 | AI performance report, per-user dashboard, transcript download | DONE |
 | 6 | Voice-file fix: voice lookup in `voices/`, auto-download, clear errors | DONE |
-| 7 | **Live captions that keep up** (you and the interviewer) | **NEXT** |
-| 8 | AI and ML role pack with role-specific focus topics | PLANNED |
-| 9 | New front end foundation (Next.js, Tailwind, shadcn/ui) with a redesigned home page | PLANNED |
-| 10 | Interview screen in the new front end, with the report in the same screen | PLANNED |
-| 11 | Dashboard and report pages in the new front end | PLANNED |
+| 7 | **Live captions that keep up** (you and the interviewer) | DONE |
+| 8 | AI and ML role pack with role-specific focus topics | DONE, 14 roles |
+| 9 | New front end foundation (Next.js, Tailwind, shadcn/ui) with a redesigned home page | DONE with Vite instead of Next.js ([0012](decisions/0012-react-served-by-fastapi.md)) |
+| 10 | Interview screen in the new front end, with the report in the same screen | DONE |
+| 11 | Dashboard and report pages in the new front end | DONE |
 | 12 | Provider switch: local, in-browser or free API for the AI parts | PLANNED |
-| 13 | Hosting: Docker, PostgreSQL, migrations, free online deployment | PLANNED |
-| 14 | Interview "brain": topic tracking, follow-up engine, adaptive difficulty | PLANNED |
-| 15 | Practice center, bookmarks, PDF export | PLANNED |
-| 16 | Security, usage limits and polish for public use | PLANNED |
-| 17 | GitHub Actions CI: checks on every push, status badge (`docs/CI_CD.md`) | DELIVERED (patch 015), confirm after the first green run |
-| 18 | API-first backend: typed JSON API under `/api/v1`, OpenAPI contract | **NEXT** |
-| 19 | RAG over your resume and the job description (embeddings and retrieval) | PLANNED |
-| 20 | Evaluation harness for the interviewer and the report writer (offline scorecards, run in CI) | PLANNED |
-| 21 | Observability: per-turn latency and quality metrics, logs, a metrics view | PLANNED |
-| 22 | Portfolio polish: architecture diagram, demo video, case-study README, screenshots | PLANNED |
+| 13 | Hosting: Docker, PostgreSQL, migrations, free online deployment | PARTLY: Docker, migrations. Online hosting is PLANNED |
+| 14 | Interview "brain": topic tracking, follow-up engine, adaptive difficulty | DONE |
+| 15 | Practice center, bookmarks, PDF export | DONE |
+| 16 | Security, usage limits and polish for public use | DONE |
+| 17 | GitHub Actions CI: checks on every push, status badge (`docs/CI_CD.md`) | DONE |
+| 18 | API-first backend: typed JSON API under `/api/v1`, OpenAPI contract | DONE |
+| 19 | RAG over your resume and the job description (embeddings and retrieval) | DONE with word matching instead of embeddings ([0010](decisions/0010-word-matching-for-the-resume.md)) |
+| 20 | Evaluation harness for the interviewer and the report writer (offline scorecards, run in CI) | DONE ([EVALUATION.md](EVALUATION.md)); run by hand, not in CI, because it needs the real model |
+| 21 | Observability: per-turn latency and quality metrics, logs, a metrics view | PARTLY: reply times are saved with each interview, no page shows them yet |
+| 22 | Portfolio polish: architecture diagram, demo video, case-study README, screenshots | DONE except the demo video |
 
-**Order of work (re-planned 5 December 2026):**
+**Order of work as planned on 5 December 2026 (history):**
 17 CI, then 18 API-first backend, then 9 React foundation and home page, then 10 interview screen
 (**step 7, the live captions, is built here, inside the new screen**), then 11 dashboard and report,
 then 8 roles, then the AI-engineering showcase (19, 20, 21), then 12 provider switch, 13 hosting
