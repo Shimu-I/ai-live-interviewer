@@ -40,6 +40,17 @@ class Groundwork(unittest.TestCase):
         self.assertEqual(db.execute("select count(*) from alembic_version").fetchone(), (1,))
         db.close()
 
+    def test_an_empty_version_table_counts_as_not_stamped(self):
+        path = Path(tempfile.mkdtemp()) / "half.db"
+        url = f"sqlite:///{path}"
+        upgrade_database(url)
+        with sqlite3.connect(path) as db:
+            db.execute("delete from alembic_version")
+        with mock.patch("app.migrate.BASELINE", "head"):
+            upgrade_database(url)
+        with sqlite3.connect(path) as db:
+            self.assertEqual(db.execute("select count(*) from alembic_version").fetchone(), (1,))
+
     def test_generated_secret_is_private_and_stable(self):
         path = Path(tempfile.mkdtemp()) / "secret"
         first = load_or_create_secret(path)
