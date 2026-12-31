@@ -11,12 +11,13 @@ GREETING = "Say hello, give your first name, and ask one easy question about the
 STYLE = "Speak only to them, under 30 words, no recap of what they said."
 
 SECONDS_PER_TOPIC = 150
+MOST_TOPICS = 20
 OPENING = "their background"
 
 
 def make_plan(role: str, kind: str, seconds: int) -> list:
     """The opening topic plus as many as the time allows."""
-    room = max(1, min(12, round((seconds - 60) / SECONDS_PER_TOPIC)))
+    room = max(1, min(MOST_TOPICS, round((seconds - 60) / SECONDS_PER_TOPIC)))
     return [OPENING] + topics_for(role, kind)[:room]
 
 
