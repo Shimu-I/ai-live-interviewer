@@ -1,4 +1,4 @@
-import type { Dashboard, Health, InterviewIn, InterviewOut, Login, Me, Ok, Options, Report, ReportStatus, Signup } from "./types";
+import type { Attempt, Dashboard, Health, Heard, InterviewIn, InterviewOut, Login, Me, Ok, Options, PracticeIn, PracticeQuestionOut, Report, ReportStatus, Signup } from "./types";
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
@@ -23,9 +23,9 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
       method,
       headers: {
         "X-TZ-Offset": String(new Date().getTimezoneOffset()),
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        ...(body === undefined ? {} : { "Content-Type": body instanceof Blob ? "application/octet-stream" : "application/json" }),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || body instanceof Blob ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiError("Can't reach the server. Is it running?", 0);
@@ -48,5 +48,11 @@ export const api = {
   report: (id: string) => call<Report>("GET", `/interviews/${id}/report`),
   reportStatus: (id: string) => call<ReportStatus>("GET", `/interviews/${id}/report/status`),
   rewriteReport: (id: string) => call<ReportStatus>("POST", `/interviews/${id}/report`),
+  practice: () => call<PracticeQuestionOut[]>("GET", "/practice"),
+  saveQuestion: (body: PracticeIn) => call<PracticeQuestionOut>("POST", "/practice", body),
+  bookmark: (id: string, on: boolean) => call<PracticeQuestionOut>("POST", `/practice/${id}/bookmark`, { on }),
+  removeQuestion: (id: string) => call<Ok>("DELETE", `/practice/${id}`),
+  attempt: (id: string, answer: string) => call<Attempt>("POST", `/practice/${id}/attempts`, { answer }),
+  transcribe: (sound: Blob) => call<Heard>("POST", "/practice/transcribe", sound),
   dashboard: (status: string) => call<Dashboard>("GET", `/dashboard?status=${status}`),
 };

@@ -1,5 +1,23 @@
 // Made by scripts/make_types.py from app/api/schemas.py. Do not edit by hand.
 
+export interface AnswerIn {
+  answer: string;
+}
+
+export interface Attempt {
+  id: string;
+  answer: string;
+  score: number;
+  good: string;
+  missing: string;
+  stronger: string;
+  created_at: string;
+}
+
+export interface BookmarkIn {
+  on: boolean;
+}
+
 export interface Check {
   ok: boolean;
   detail: string;
@@ -51,6 +69,10 @@ export interface Health {
   model: Check;
   hearing: Check;
   voice: Check;
+}
+
+export interface Heard {
+  text: string;
 }
 
 export interface HistoryRow {
@@ -126,6 +148,26 @@ export interface Options {
   durations: number[];
   max_minutes: number;
   interviewers: InterviewerOut[];
+}
+
+export interface PracticeIn {
+  question: string;
+  interview_id?: string | null;
+  job_role?: string;
+}
+
+export interface PracticeQuestionOut {
+  id: string;
+  question: string;
+  job_role: string | null;
+  status: "NEW" | "PRACTICING" | "COMPLETED" | "ARCHIVED";
+  bookmarked: boolean;
+  score: number | null;
+  feedback: string | null;
+  previous_answer: string | null;
+  interview_id: string | null;
+  attempts: Attempt[];
+  created_at: string;
 }
 
 export interface QuestionFeedback {
