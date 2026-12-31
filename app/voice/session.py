@@ -139,7 +139,7 @@ class LiveInterview:
                 plan = make_plan(interview.job_role, interview.interview_type.value, interview.duration)
             self.director = Director(
                 plan or [], interview.topics_completed or [], interview.difficulty.value,
-                interview.resume_text, interview.job_description,
+                interview.resume_text, interview.job_description, (interview.candidate_profile or {}).get("focus"),
             )
             rows = (
                 db.query(InterviewMessage)

@@ -14,6 +14,8 @@
 | ![Questions to prepare for a job](docs/images/prepare.png) | ![The dashboard](docs/images/dashboard.png) |
 | **Set it up your way** | **Practise the weak answers** |
 | ![Picture tiles for the job, type, level and length, with a preview](docs/images/setup.png) | ![Saved questions with their scores](docs/images/practice.png) |
+| **Questions from your resume and the job ad** | **How to approach each question** |
+| ![Topics found in a resume and a job description](docs/images/papers.png) | ![Four steps for one answer, with one still missing](docs/images/strategy.png) |
 
 <sub>The people and scores in these pictures are made up.</sub>
 
@@ -56,7 +58,8 @@ send your voice and resume to someone else's server.
 - A start page you can try at once: pick a job, press a topic, hear the voices
 - Five interviewers with natural voices and a colour of their own, any role, and any length up to two hours
 - Live captions and a transcript, pause and continue later, type instead of talking
-- Questions based on your resume and the job description
+- Questions about your own resume and job description: upload a PDF or Word file and see the topics first
+- A strategy for every question: four steps to build your answer with, and which ones you already had
 - A visual report: a chart of your answers, five skills, and feedback on each one; save it as a PDF
 - A dashboard with your progress and what keeps coming up
 - Practice for weak and bookmarked questions, spoken or typed

@@ -13,6 +13,7 @@ download it to your computer.
 | piper-tts | The fallback voice | **GPL-3.0-or-later** |
 | faster-whisper, CTranslate2, Whisper models | Speech to text | MIT |
 | Silero VAD (inside faster-whisper) | Hears when you talk | MIT |
+| pypdf | Reads uploaded PDF files | BSD-3-Clause |
 | ONNX Runtime | Runs the voice models | MIT |
 | Ollama | Runs the language model | MIT |
 | Llama 3.2 (model) | The interviewer and the report | Llama 3.2 Community License |

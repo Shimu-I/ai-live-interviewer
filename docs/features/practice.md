@@ -1,7 +1,7 @@
 # Practice
 
 **What you see.** Questions you answered weakly, and ones you bookmarked. Answer again, out loud or by
-typing, and see what was good, what was missing, a stronger version and whether you improved.
+typing, with [a flow to follow](strategy.md) in front of you, and see what was good, what was missing, a stronger version and whether you improved.
 
 ![Questions to practise](../images/practice.png)
 

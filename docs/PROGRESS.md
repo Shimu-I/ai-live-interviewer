@@ -12,6 +12,8 @@ What is finished and what is left. Updated with every step.
 | 6 | Quality checks, limits, real-browser tests, more interaction | Done |
 | 7 | Release: Docker, licence, README, docs | Done |
 | 8 | Prepare pages, custom length, menu everywhere, visual report | Done |
+| 9 | One look for every page | Done |
+| 10 | Answer strategies, and topics from your resume and job description | Done |
 
 Each step has a GitHub issue and a pull request. The reasons behind choices are in
 [decisions/](decisions/README.md). The older 22-step plan, with more background, is
@@ -112,6 +114,13 @@ real time (`tests/live/talk.py`, a handful of turns, so read these as rough figu
 - A lively [start page](features/start-page.md) that is one screen to try, plus three examples.
 - The [New interview page](features/setup.md) uses pictures and shows a preview.
 - Every page uses the same shared parts ([0024](decisions/0024-shared-parts.md)).
+
+## Step 10: Strategies and your own papers (done)
+
+- The report and the Practice page show [how to approach each question](features/strategy.md), with cues from the local
+  model ([0025](decisions/0025-a-strategy-not-an-answer.md)).
+- Upload a resume and a job description and see [what will be asked about them](features/setup.md)
+  ([0026](decisions/0026-topics-from-your-papers.md)).
 
 ## What is left
 

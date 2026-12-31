@@ -7,6 +7,7 @@ import type { Attempt, PracticeQuestionOut } from "../api/types";
 import { Meter } from "../components/Meter";
 import { Robot } from "../components/Robot";
 import { Banner, EmptyStage, Progress } from "../components/Stage";
+import { StrategyFlow } from "../components/StrategyFlow";
 import { Button, ButtonLink, Card, Confirm, Loading, motion, Notice, Tabs, Score } from "../components/ui";
 import { useTitle } from "../lib/hooks";
 import { Mic } from "../voice/mic";
@@ -130,6 +131,7 @@ function Question({ q }: { q: PracticeQuestionOut }) {
             {q.feedback && <p className="mt-2">{q.feedback}</p>}
           </div>
         )}
+        {!judge.isPending && <StrategyFlow strategy={q.strategy} />}
         {judge.isPending ? (
           <div role="status" className="mt-6 flex items-center gap-4"><Robot mood="thinking" className="w-24" /><div><strong>Listening back to your answer</strong><p className="text-sm text-muted">This usually takes under a minute.</p></div></div>
         ) : (

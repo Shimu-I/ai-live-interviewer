@@ -1,6 +1,8 @@
 """The questions worth another try: which ones are saved, and feedback on a new answer."""
+from app.models.interview_evaluation import InterviewEvaluation
 from app.models.practice_question import PracticeAttempt, PracticeCategory, PracticeQuestion, PracticeStatus
 from app.models.question_bookmark import QuestionBookmark
+from app.services import strategy
 from app.services.eval_parse import _extract_json, _to_score
 
 WEAK = 70          # an answer below this is saved for practice
@@ -50,6 +52,14 @@ def save_weak_answers(db, interview, feedback: list) -> int:
         ))
         saved += 1
     return saved
+
+
+def strategies(db, questions: list) -> dict:
+    """Question id -> how to approach it: the one in its report, with cues, or the plain flow."""
+    reports = {q.interview_id for q in questions if q.interview_id}
+    rows = db.query(InterviewEvaluation).filter(InterviewEvaluation.interview_id.in_(reports)) if reports else ()
+    known = {(ev.interview_id, _same(f["question"])): f["strategy"] for ev in rows for f in ev.question_feedback or [] if f.get("strategy")}
+    return {q.id: known.get((q.interview_id, _same(q.question))) or strategy.plain(q.question) for q in questions}
 
 
 def forget_interview(db, interview_id: str) -> None:

@@ -10,6 +10,7 @@ How to use the app, step by step: [user guide](../USER_GUIDE.md).
 - [What it asks next](interviewer-brain.md)
 - [Setting up an interview](setup.md)
 - [The report](report.md)
+- [How to approach a question](strategy.md)
 - [The dashboard](dashboard.md)
 - [Practice](practice.md)
 - [Accounts, privacy and safety](accounts-and-privacy.md)

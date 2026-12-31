@@ -17,7 +17,7 @@ from app.models.interview import Interview
 from app.models.interview_message import InterviewMessage, Speaker
 from app.models.interview_evaluation import InterviewEvaluation
 from app.services.eval_parse import build_eval_messages, format_transcript, parse_evaluation
-from app.services import marking, practice
+from app.services import marking, practice, strategy
 from app.services.metrics import compute_speaking_metrics, is_real_answer
 
 log = logging.getLogger("uvicorn.error")
@@ -62,6 +62,15 @@ def _call_ollama(messages: list, form: str | dict = "json", max_words: int = 110
     if response.status_code >= 400:
         raise RuntimeError(f"Ollama error ({response.status_code}): {response.text[:300]}")
     return (response.json().get("message") or {}).get("content", "")
+
+
+def ask_json(messages: list, form: dict, max_words: int, temperature: float) -> str:
+    return _call_ollama(messages, form, max_words, temperature)
+
+
+def is_running(interview_id: str) -> bool:
+    with _lock:
+        return interview_id in _running
 
 
 def _mark(role: str, pairs) -> tuple[list, list]:
@@ -152,6 +161,21 @@ def _evaluate(db, interview_id: str) -> None:
     db.commit()
 
 
+def _add_cues(db, interview_id: str) -> None:
+    """The report can already be read; this adds the model's cues to its strategies. Without
+    them the strategies are still complete, so a failure here is only logged."""
+    interview = db.get(Interview, interview_id)
+    ev = db.query(InterviewEvaluation).filter(InterviewEvaluation.interview_id == interview_id).first()
+    if interview is None or ev is None or ev.status != "COMPLETED" or not ev.question_feedback:
+        return
+    try:
+        ev.question_feedback = strategy.add(interview.job_role, ev.question_feedback, lambda *a: ask_json(*a, 0.2))
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        log.warning(f"No cues for this report: {type(e).__name__}: {e}")
+
+
 def run_evaluation(interview_id: str) -> None:
     """Background job: safe to call more than once (duplicates are ignored)."""
     with _lock:
@@ -161,6 +185,7 @@ def run_evaluation(interview_id: str) -> None:
     db = SessionLocal()
     try:
         _evaluate(db, interview_id)
+        _add_cues(db, interview_id)
     except Exception as e:
         log.exception("Evaluation failed")
         db.rollback()

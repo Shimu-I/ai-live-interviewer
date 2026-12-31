@@ -51,6 +51,10 @@ export interface Day {
   minutes: number;
 }
 
+export interface DocumentText {
+  text: string;
+}
+
 export interface Filler {
   word: string;
   count: number;
@@ -114,6 +118,7 @@ export interface InterviewIn {
   interviewer?: string | null;
   job_description?: string;
   resume_text?: string;
+  focus?: Topic[];
 }
 
 export interface InterviewOut {
@@ -182,6 +187,7 @@ export interface PracticeQuestionOut {
   score: number | null;
   feedback: string | null;
   previous_answer: string | null;
+  strategy: Strategy;
   interview_id: string | null;
   attempts: Attempt[];
   created_at: string;
@@ -200,6 +206,7 @@ export interface QuestionFeedback {
   feedback: string;
   score: number | null;
   found: Found | null;
+  strategy: Strategy;
 }
 
 export interface Report {
@@ -213,6 +220,7 @@ export interface Report {
   weaknesses: string[];
   tips: string[];
   questions: QuestionFeedback[];
+  adding_cues: boolean;
   speaking: Speaking;
 }
 
@@ -270,6 +278,21 @@ export interface Speaking {
   fillers: Filler[];
 }
 
+export interface Strategy {
+  kind: "story" | "approach" | "choice" | "concept" | "you";
+  name: string;
+  looks_for: string;
+  steps: StrategyStep[];
+  avoid: string;
+}
+
+export interface StrategyStep {
+  title: string;
+  hint: string;
+  shows: "answered" | "detail" | "reason" | "result";
+  cues: string[];
+}
+
 export interface Strength {
   label: string;
   count: number;
@@ -283,4 +306,16 @@ export interface Theme {
   headline: string;
   tip: string;
   issues: string[];
+}
+
+export interface Topic {
+  source: "job" | "resume";
+  topic: string;
+  quote: string;
+}
+
+export interface TopicsIn {
+  source: "job" | "resume";
+  text: string;
+  job_role?: string;
 }

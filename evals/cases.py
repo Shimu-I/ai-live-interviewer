@@ -24,6 +24,26 @@ INTERVIEWS = [
             "I looked at support tickets every Monday, because that is where people tell you what hurts.",
         ],
     },
+    {
+        "role": "Data Scientist",
+        "job": """About us: Nordlys is a fast growing energy company. We offer a pension and free lunch.
+- Forecast electricity demand for 400,000 households with time series models
+- Design and read A/B tests with the product team
+- Build pipelines in Airflow and dbt
+- Present findings to people without a technical background""",
+        "resume": """Data analyst, telecom company
+- Built a churn model with gradient boosting that the support team uses
+- Made a weekly sales dashboard in Power BI for managers
+Thesis: forecasting electricity demand with LSTM networks""",
+        "answers": [
+            "I'm a data analyst at a telecom company, and I'd like to do more modelling.",
+            "I don't know, to be honest.",
+            "I really don't know that either.",
+            "I'm not sure. I don't know.",
+            "Sorry, I don't know.",
+            "I don't know. Maybe I would ask a colleague.",
+        ],
+    },
 ]
 
 _ASK = [

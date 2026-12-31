@@ -50,8 +50,9 @@ Choose **New interview**, then:
 2. **Kind, level, difficulty and length:** the choices explain themselves. Start with 10 minutes, or choose
    **Custom** and set your own length, up to two hours.
 3. **Who interviews you:** press **Listen** under a name to hear the voice.
-4. **Make it yours** (optional): paste your resume and the job description. The questions will be
-   about them.
+4. **Make it yours** (optional): upload your resume and the job description as PDF, Word or text file, or
+   paste them. Wait a few seconds and you see what the interviewer can ask about. Press the cross to leave a
+   topic out. A longer interview gets to more of them.
    The green panel at the side shows what you have chosen so far.
 5. Press **Continue**, then **Test my microphone**. Allow the microphone when the browser asks, and
    say something: the bars should move.
@@ -84,6 +85,8 @@ It takes a few minutes to write. You can leave the page; it will be on your dash
 - **How each answer went:** one column per answer. Pick one to jump to its feedback.
 - **Question by question:** four signs show what your answer had: did you answer, with details, a
   reason and a result? The feedback is below them. The bookmark saves a question for practice.
+- **How to approach it:** four steps to build a better answer. Green ones you already had, orange ones are for next
+  time. The small labels appear a little later than the report; they are things to think of.
 - **Transcript:** everything that was said. Save it as Text or Markdown.
 - **Save as PDF:** opens the print window. Choose *Save as PDF* there.
 - **Write this report again:** at the bottom, if something looks wrong. It takes a few minutes and
@@ -94,8 +97,8 @@ The score shows how well your answers are built. It doesn't check every technica
 
 ## 7. Practise
 
-**Practice** holds the questions you answered weakly and the ones you bookmarked. Pick one, press
-**Answer out loud** (or type), correct the text if needed, and press **Get feedback**. You see what
+**Practice** holds the questions you answered weakly and the ones you bookmarked. Pick one, follow the
+steps under **How to approach it**, press **Answer out loud** (or type), correct the text if needed, and press **Get feedback**. You see what
 worked, what to add, a stronger way to say it, and whether you improved. With **Add your own
 question** you can practise anything.
 
@@ -109,7 +112,7 @@ point in the score chart to open that report. The moon button switches between l
 | What you see | What to do |
 |---|---|
 | The page doesn't open | Is the terminal still open and running? Is the address `http://localhost:8000`? |
-| "address already in use" in the terminal | The app is already running in another terminal. Use that one, or stop it with Ctrl+C |
+| "address already in use" in the terminal | The app is already running in another terminal. Use that one, or stop it with Ctrl+C. If another program uses the address, start with `PORT=8001 ./scripts/run.sh` and open `http://localhost:8001` |
 | "The interviewer isn't ready yet" | Follow the line shown under it. Usually Ollama isn't running: type `ollama serve` in a second terminal |
 | The microphone is blocked | Click the icon left of the address, allow the microphone, reload the page |
 | It keeps interrupting itself | Use headphones, or turn off **Let me interrupt** in Options |
