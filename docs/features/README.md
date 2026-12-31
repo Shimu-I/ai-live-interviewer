@@ -1,6 +1,7 @@
 # Features
 
 One page for each: what you see, how it works, and where it is in the code.
+How to use the app, step by step: [user guide](../USER_GUIDE.md).
 
 - [The spoken interview](interview.md)
 - [Interviewers and voices](voices.md)

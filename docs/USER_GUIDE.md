@@ -1,0 +1,110 @@
+# User guide
+
+How to open the app and use every part of it. No technical knowledge needed.
+
+## 1. Open the app
+
+**Every time**
+
+1. Open a terminal in the project folder. In the file manager: right-click inside the folder and
+   choose *Open in Terminal*.
+2. Type this and press Enter:
+
+   ```bash
+   ./scripts/run.sh
+   ```
+
+3. Wait for the line `Uvicorn running on ...`.
+4. Open **http://localhost:8000** in your browser. Use exactly this address: on `0.0.0.0` the
+   browser blocks the microphone.
+
+Leave the terminal open while you use the app. To stop the app, press **Ctrl+C** in it.
+
+**Only the first time on a new computer**
+
+Install Python 3.12 or newer, Node.js 24 and [Ollama](https://ollama.com). Then, in the project
+folder:
+
+```bash
+./scripts/setup.sh            # the app's packages
+./scripts/setup-local-ai.sh   # the AI models, a big download
+```
+
+## 2. Make an account
+
+Choose **Start an interview**, then fill in your name, email and a password. The account exists only
+on this computer. **Write the password down:** there is no "forgot password" yet.
+
+## 3. Set up an interview
+
+Choose **New interview**, then:
+
+1. **Role:** pick one, or type your own.
+2. **Kind, level, difficulty and length:** the choices explain themselves. Start with 10 minutes.
+3. **Who interviews you:** press the play button next to a name to hear the voice.
+4. **Make it yours** (optional): paste your resume and the job description. The questions will be
+   about them.
+5. Press **Continue**, then **Test my microphone**. Allow the microphone when the browser asks, and
+   say something: the bars should move.
+6. Press **Begin the interview**.
+
+## 4. During the interview
+
+Just talk. You don't press anything to answer. Pausing to think is fine, and you can interrupt.
+
+| Button | Key | What it does |
+|---|---|---|
+| I'm done | D | Ends your answer now instead of waiting |
+| Say again | R | Repeats the question |
+| Mute | M | Turns your microphone off |
+| Pause | P | Stops the clock until you press Resume |
+| Type | | Lets you write an answer instead |
+| Options | | "Let me interrupt", and the list of keys |
+| End | | Ends the interview and starts the report |
+
+If you close the page by accident, open the interview again from the dashboard and press
+**Continue**.
+
+## 5. Read your report
+
+It takes a few minutes to write. You can leave the page; it will be on your dashboard.
+
+- **The score** and five skills, what went well, what was missing and how to do better.
+- **Question by question:** feedback on each answer. The bookmark saves a question for practice.
+- **Transcript:** everything that was said. Save it as Text or Markdown.
+- **Save as PDF:** opens the print window. Choose *Save as PDF* there.
+- **Delete:** removes the interview and its report for good.
+
+The score shows how well your answers are built. It doesn't check every technical fact.
+
+## 6. Practise
+
+**Practice** holds the questions you answered weakly and the ones you bookmarked. Pick one, press
+**Answer out loud** (or type), correct the text if needed, and press **Get feedback**. You see what
+worked, what to add, a stronger way to say it, and whether you improved. With **Add your own
+question** you can practise anything.
+
+## 7. Follow your progress
+
+The **Dashboard** shows your minutes, scores over time, skills, and what to work on next. Click a
+point in the score chart to open that report. The moon button switches between light and dark.
+
+## If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| The page doesn't open | Is the terminal still open and running? Is the address `http://localhost:8000`? |
+| "address already in use" in the terminal | The app is already running in another terminal. Use that one, or stop it with Ctrl+C |
+| "The interviewer isn't ready yet" | Follow the line shown under it. Usually Ollama isn't running: type `ollama serve` in a second terminal |
+| The microphone is blocked | Click the icon left of the address, allow the microphone, reload the page |
+| It keeps interrupting itself | Use headphones, or turn off **Let me interrupt** in Options |
+| Replies are slow | Close other heavy programs. The AI runs on your own processor |
+| The voice sounds robotic | The natural voice is missing. Run `./scripts/setup-local-ai.sh` again |
+| You are logged out | Log in again. That happens after a week |
+
+## Your data
+
+Everything is in one file in the project folder: `ai_live_interviewer.db`. To make a backup, stop the
+app and copy that file. Don't share it: it holds your resume and your answers.
+
+More detail about each part: [features](features/README.md).
