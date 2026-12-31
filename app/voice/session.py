@@ -36,8 +36,10 @@ from app.services.prompt_builder import build_instructions, vocabulary
 from app.services.speech import interviewer, speak, speak_cached
 from app.services.text_utils import pick_interrupt
 from app.services.timing import is_wrap_up, remaining_seconds, time_note
+from app.voice.director import GREETING, Director, make_plan
 from app.voice.turns import (
-    REACTIONS, drop_leading_reaction, heard_text, is_backchannel, is_empty_praise, pick_reaction, silence_needed,
+    REACTIONS, drop_leading_reaction, heard_text, is_backchannel, is_empty_praise, is_off_script, last_question,
+    pick_reaction, silence_needed, wants_repeat,
 )
 from app.voice.vad import FRAME, FRAME_SECONDS, BargeIn, SileroVad, SpeechTracker
 
@@ -115,6 +117,7 @@ class LiveInterview:
         self.caption_busy = False
         self.answer_message_id = None  # saved, but could still be continued
         self.ai_message_id = None
+        self.directed, self.direction = 0, ""
         self.nudged = 0
         self.listening_since = 0.0
 
@@ -131,6 +134,13 @@ class LiveInterview:
             self.who = interviewer(interview.interviewer)
             self.system = build_instructions(interview)
             self.words = vocabulary(interview)
+            plan = interview.topics_remaining
+            if not plan and not interview.topics_completed:
+                plan = make_plan(interview.job_role, interview.interview_type.value, interview.duration)
+            self.director = Director(
+                plan or [], interview.topics_completed or [], interview.difficulty.value,
+                interview.resume_text, interview.job_description,
+            )
             rows = (
                 db.query(InterviewMessage)
                 .filter(InterviewMessage.interview_id == interview_id)
@@ -189,7 +199,7 @@ class LiveInterview:
             await self.send("ready")
         else:
             self.opening = self._new_turn("reply")
-            self.reply_task = self.spawn(self._write(self.opening, None))
+            self.reply_task = self.spawn(self._write(self.opening, GREETING))
         for text in {t for group in REACTIONS.values() for t in group}:
             await self._speech(text, cached=True)
 
@@ -198,6 +208,7 @@ class LiveInterview:
             return
         if self.paused_at:
             self._resume_clock()
+        await self._show_topic()
         if self.opening:
             turn, self.opening = self.opening, None
             self.turn = turn
@@ -263,6 +274,8 @@ class LiveInterview:
                     item = drop_leading_reaction(item)
                 if item and turn.kind == "reply" and turn is not self.opening and is_empty_praise(item):
                     praise, item = item, ""
+                if item and is_off_script(item):
+                    item = ""
                 first = first and not item
                 if item:
                     await self._add_line(turn, await self._speech(item))
@@ -285,19 +298,37 @@ class LiveInterview:
         if turn is self.turn:
             await self.send("say_end", turn=turn.id)
 
+    def _save_topics(self) -> None:
+        with SessionLocal() as db:
+            interview = db.get(Interview, self.id)
+            interview.topics_completed, interview.topics_remaining = list(self.director.done), list(self.director.left)
+            db.commit()
+
+    async def _show_topic(self) -> None:
+        d = self.director
+        await self.send("topic", topic=d.topic, basis=d.basis, done=len(d.done), total=len(d.done) + len(d.left))
+
     async def _reply(self, react: bool = True) -> None:
         """The interviewer's answer to what was just said."""
         remaining = self.remaining()
+        closing = is_wrap_up(remaining, self.duration)
+        answer = self.history[-1]["content"] if self.history and self.history[-1]["role"] == "user" else ""
+        # Decided once per answer, so a retry or a longer version of it isn't counted twice.
+        if answer and not closing and self.directed != self.answer_message_id:
+            self.directed = self.answer_message_id
+            self.direction = self.director.direct(answer, remaining)
+            self._save_topics()
+            await self._show_topic()
         note = [time_note(remaining, self.duration)]
+        if answer and not closing:
+            note.append(self.direction)
         turn = self._new_turn("reply")
         self.turn = turn
         self.barge.reset()
         await self.set_state("thinking")
 
-        closing = is_wrap_up(remaining, self.duration)
         turn.final = closing
         self.wrap_given = self.wrap_given or closing
-        answer = self.history[-1]["content"] if self.history and self.history[-1]["role"] == "user" else ""
         reaction = pick_reaction(answer, self.recent_reactions, self.rng) if react and not closing else None
         if self.interrupted:
             note.append("They cut in while you were talking; deal with what they said.")
@@ -541,6 +572,8 @@ class LiveInterview:
         await self.send("answer", text=text)
         if self.remaining() <= 0:
             await self._conclude("closing")
+        elif wants_repeat(text) and len(self.history) > 1 and self.history[-2]["role"] == "assistant":
+            await self._say_fixed(f"Of course. {last_question(self.history[-2]['content'])}", "reply")
         else:
             await self._reply()
 

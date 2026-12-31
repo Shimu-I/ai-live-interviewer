@@ -17,7 +17,13 @@ def clean_for_speech(text: str) -> str:
     text = re.sub(r"[*_`#>]+", "", text)
     text = re.sub(r"^\s*(interviewer|ai|assistant)\s*:\s*", "", text, flags=re.I)
     text = re.sub(r"^\s*(?:[-•]|\d+[.)])\s+", "", text)
-    return re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", text).strip()
+    # Small models like to put their whole line in quotes; streamed, only one end shows.
+    if text.count('"') == 1:
+        text = text.replace('"', "")
+    elif len(text) > 2 and text[0] == text[-1] == '"' and text.count('"') == 2:
+        text = text[1:-1]
+    return text.strip()
 
 
 def _is_abbreviation(segment: str) -> bool:
