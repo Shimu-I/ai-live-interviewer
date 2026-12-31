@@ -21,6 +21,7 @@ node_modules/
 app/static/dist/
 voices/
 .jwt_secret
+*.private.md
 test-results/
 playwright-report/
 .claude/launch.json
