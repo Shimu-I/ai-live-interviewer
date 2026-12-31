@@ -13,3 +13,6 @@ Decisions D1 to D10, made before this folder existed, are in [ROADMAP.md](../ROA
 | [0006](0006-one-live-connection.md) | One live connection, with the server deciding turns |
 | [0007](0007-notes-at-the-end.md) | Changing notes go at the end of the prompt |
 | [0008](0008-reactions-and-filters.md) | Instant reactions, and rules enforced in code |
+| [0009](0009-code-directs-the-interview.md) | Code directs the interview, the model finds the words |
+| [0010](0010-word-matching-for-the-resume.md) | Word matching, not embeddings, to use the resume |
+| [0011](0011-typed-api.md) | A typed API that the front end's types come from |
