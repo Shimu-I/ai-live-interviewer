@@ -13,3 +13,4 @@ numpy==2.6.0
 faster-whisper==1.2.1
 piper-tts==1.9.3
 kokoro-onnx==0.7.0
+pypdf==7.4.2
