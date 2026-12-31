@@ -1,5 +1,6 @@
 """The typed API: accounts, setting up, reports, dashboard, and that nobody sees another
 person's data."""
+import json
 import unittest
 import uuid
 from unittest import mock
@@ -37,6 +38,21 @@ def finished(client, **extra):
 
 
 class ApiV1(unittest.TestCase):
+    def test_scores_follow_from_what_is_in_the_answers(self):
+        client, _ = account()
+        iid = client.post(f"{V1}/interviews", json={"job_role": "Data Scientist", "minutes": 10}).json()["id"]
+        note = {"number": 1, "answered": "yes", "detail": "specific", "reason": False, "result": "measured"}
+        with SessionLocal() as db:
+            add_message(db, iid, Speaker.AI, "How did you split the documents?")
+            add_message(db, iid, Speaker.USER, "By headings, with an overlap of fifty words, because shorter pieces lost their meaning.")
+            finish_interview(db, db.get(Interview, iid), InterviewStatus.COMPLETED, 240)
+
+        def model(messages, form="json", *_):
+            return REPORT if form == "json" else json.dumps({"answers": [note]})
+        with mock.patch("app.services.evaluation._call_ollama", model):
+            run_evaluation(iid)
+        self.assertEqual(client.get(f"{V1}/interviews/{iid}/report").json()["score"], 95)
+
     def test_accounts(self):
         client, email = account()
         me = client.get(f"{V1}/auth/me").json()
