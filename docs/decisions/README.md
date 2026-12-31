@@ -16,3 +16,6 @@ Decisions D1 to D10, made before this folder existed, are in [ROADMAP.md](../ROA
 | [0009](0009-code-directs-the-interview.md) | Code directs the interview, the model finds the words |
 | [0010](0010-word-matching-for-the-resume.md) | Word matching, not embeddings, to use the resume |
 | [0011](0011-typed-api.md) | A typed API that the front end's types come from |
+| [0012](0012-react-served-by-fastapi.md) | React, built to files that FastAPI serves |
+| [0013](0013-sound-in-the-browser.md) | How the browser handles sound |
+| [0014](0014-design-rules.md) | The design rules every page follows |

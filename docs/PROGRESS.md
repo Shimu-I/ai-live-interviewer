@@ -5,10 +5,10 @@ What is finished and what is left. Updated with every step.
 | Step | What | Status |
 |------|------|--------|
 | 1 | Groundwork: latest packages, migrations, known fixes | Done |
-| 2 | Natural voice and hands-free turns | Done (the new screen for it arrives in step 4) |
+| 2 | Natural voice and hands-free turns | Done |
 | 3 | Smarter interviewer and a typed JSON API | Done |
-| 4 | New React design on every page | Next |
-| 5 | Practice center, bookmarks, PDF export | To do |
+| 4 | New React design on every page | Done |
+| 5 | Practice center, bookmarks, PDF export | Next |
 | 6 | Quality checks, limits, real-browser tests | To do |
 | 7 | Release: Docker, licence, README, docs | To do |
 
@@ -53,3 +53,15 @@ real time (`tests/live/talk.py`, a handful of turns, so read these as rough figu
 - Questions link to the part of your resume or the job description that fits the topic.
 - "Could you repeat that?" gets the same question again, straight away.
 - `/api/v1`: a typed JSON API for accounts, setting up, reports and the dashboard.
+
+## Step 4: New React design (done)
+
+- Every page is new: start page, accounts, setup, live interview, report and dashboard. Light
+  and dark, desktop and phone, keyboard and screen reader.
+- The interviewer has a living face: it blinks, looks up while it thinks, and its mouth
+  follows the sound of its own voice. Its words appear as they are spoken.
+- A microphone test and a voice preview before you start. One screen from hello to report.
+- If the connection drops, the page reconnects and the interview goes on.
+- One server and one address: FastAPI serves the built pages. The old templates are gone.
+- Checked with a real browser holding a spoken interview: the reply started 1.8 seconds after
+  the candidate stopped, in both of the two turns.
