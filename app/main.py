@@ -55,7 +55,7 @@ upgrade_database()
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.include_router(api_router)  # typed JSON API, /api/v1
 app.include_router(live.router)  # the live spoken conversation
-app.mount("/static", web.BuiltFiles(directory=web.STATIC, check_dir=False), name="static")
+app.mount("/static", web.BuiltFiles(directory=web.STATIC), name="static")
 app.include_router(web.router)  # the React app: last, because it answers every other address
 
 

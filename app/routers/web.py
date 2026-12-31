@@ -7,6 +7,7 @@ from starlette.staticfiles import StaticFiles
 
 STATIC = Path(__file__).resolve().parents[1] / "static"
 DIST = STATIC / "dist"
+STATIC.mkdir(exist_ok=True)        # holds only built files, so a fresh copy of the project lacks it
 router = APIRouter(include_in_schema=False)
 
 NOT_BUILT = """<!doctype html><meta charset="utf-8"><title>AI Live Interviewer</title>
