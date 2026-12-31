@@ -35,12 +35,19 @@ folder:
 Choose **Start an interview**, then fill in your name, email and a password. The account exists only
 on this computer. **Write the password down:** there is no "forgot password" yet.
 
-## 3. Set up an interview
+## 3. Prepare
+
+Choose **Prepare** in the menu. You don't need an account for this. Pick your job and go through the
+topics one by one: think of your answer, then uncover what a good answer has. Press **I'm ready for this**
+to tick it off. Under each question is a link to where it was published.
+
+## 4. Set up an interview
 
 Choose **New interview**, then:
 
 1. **Role:** pick one, or type your own.
-2. **Kind, level, difficulty and length:** the choices explain themselves. Start with 10 minutes.
+2. **Kind, level, difficulty and length:** the choices explain themselves. Start with 10 minutes, or choose
+   **Custom** and set your own length, up to two hours.
 3. **Who interviews you:** press the play button next to a name to hear the voice.
 4. **Make it yours** (optional): paste your resume and the job description. The questions will be
    about them.
@@ -48,7 +55,7 @@ Choose **New interview**, then:
    say something: the bars should move.
 6. Press **Begin the interview**.
 
-## 4. During the interview
+## 5. During the interview
 
 Just talk. You don't press anything to answer. Pausing to think is fine, and you can interrupt.
 
@@ -62,29 +69,35 @@ Just talk. You don't press anything to answer. Pausing to think is fine, and you
 | Options | | "Let me interrupt", and the list of keys |
 | End | | Ends the interview and starts the report |
 
-If you close the page by accident, open the interview again from the dashboard and press
+The menu is at the top. If you choose something there, the interview pauses and you're asked first.
+
+If you leave or close the page by accident, open the interview again from the dashboard and press
 **Continue**.
 
-## 5. Read your report
+## 6. Read your report
 
 It takes a few minutes to write. You can leave the page; it will be on your dashboard.
 
 - **The score** and five skills, what went well, what was missing and how to do better.
-- **Question by question:** feedback on each answer. The bookmark saves a question for practice.
+- **How each answer went:** one column per answer. Pick one to jump to its feedback.
+- **Question by question:** four signs show what your answer had: did you answer, with details, a
+  reason and a result? The feedback is below them. The bookmark saves a question for practice.
 - **Transcript:** everything that was said. Save it as Text or Markdown.
 - **Save as PDF:** opens the print window. Choose *Save as PDF* there.
+- **Write this report again:** at the bottom, if something looks wrong. It takes a few minutes and
+  replaces the old one. Use it once to get the new pictures for an older report.
 - **Delete:** removes the interview and its report for good.
 
 The score shows how well your answers are built. It doesn't check every technical fact.
 
-## 6. Practise
+## 7. Practise
 
 **Practice** holds the questions you answered weakly and the ones you bookmarked. Pick one, press
 **Answer out loud** (or type), correct the text if needed, and press **Get feedback**. You see what
 worked, what to add, a stronger way to say it, and whether you improved. With **Add your own
 question** you can practise anything.
 
-## 7. Follow your progress
+## 8. Follow your progress
 
 The **Dashboard** shows your minutes, scores over time, skills, and what to work on next. Click a
 point in the score chart to open that report. The moon button switches between light and dark.

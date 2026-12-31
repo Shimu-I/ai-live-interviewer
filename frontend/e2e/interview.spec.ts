@@ -34,7 +34,7 @@ test("from signing up to a report, by voice", async ({ page }) => {
   await expect(page.getByText("You explained your project clearly")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "Acceptable" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Dashboard" }).click();
+  await page.getByRole("link", { name: "Dashboard" }).first().click();
   await expect(page.getByRole("heading", { name: "Welcome back, Sam" })).toBeVisible();
   await expect(page.getByRole("link", { name: /68 Data Scientist/ })).toBeVisible();
   expect(problems).toEqual([]);

@@ -2,7 +2,8 @@ import { ArrowRight, BarChart3, Ear, FileText, Lock, MessagesSquare, Mic, Play, 
 import { Link } from "react-router";
 import wave from "../assets/robot-wave.webp";
 import { Robot } from "../components/Robot";
-import { Logo, ThemeButton } from "../components/Shell";
+import { ROLE_ICONS } from "../components/roleIcons";
+import { SiteHeader } from "../components/Shell";
 import { Appear, ButtonLink, motion } from "../components/ui";
 import { useMe, useOptions, useTitle } from "../lib/hooks";
 import { sampleOf, useListen } from "../lib/listen";
@@ -15,7 +16,7 @@ const WHY = [
 ];
 const STEPS = [
   { icon: <Target />, title: "Pick a role", text: "Choose one of 14 roles or type your own. Add your resume and the job description if you like." },
-  { icon: <Mic />, title: "Have the conversation", text: "Five minutes or forty-five. Pause any time and carry on later." },
+  { icon: <Mic />, title: "Have the conversation", text: "As long as you like. Pause any time and carry on later." },
   { icon: <FileText />, title: "Read your report", text: "It's written a few minutes after you finish, and your dashboard shows what keeps coming up." },
 ];
 const EXAMPLE = [
@@ -31,13 +32,7 @@ export function Landing() {
   const start = me ? "/setup" : "/signup";
   return (
     <div className="overflow-x-clip">
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-5">
-        <Logo />
-        <nav aria-label="Main" className="flex items-center gap-2">
-          <ThemeButton />
-          {me ? <ButtonLink to="/dashboard" look="quiet" size="sm">Dashboard</ButtonLink> : <ButtonLink to="/login" look="quiet" size="sm">Log in</ButtonLink>}
-        </nav>
-      </header>
+      <SiteHeader />
 
       <main>
         <section className="relative mx-auto grid max-w-6xl items-center gap-6 px-4 pt-8 pb-16 lg:grid-cols-[1.05fr_1fr] lg:pt-14">
@@ -88,11 +83,13 @@ export function Landing() {
 
         {roles.length > 0 && (
           <section className="mx-auto max-w-6xl px-4 py-20">
-            <h2 className="text-3xl font-extrabold">What do you want to practise for?</h2>
+            <h2 className="text-3xl font-extrabold">What will they ask you?</h2>
+            <p className="mt-2 text-lg text-muted">Real questions for your job, with their sources. No account needed.</p>
             <ul className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {roles.slice(0, 9).map((r) => (
-                <li key={r.title}>
-                  <Link to={me ? `/setup?role=${encodeURIComponent(r.title)}` : "/signup"} state={{ from: `/setup?role=${encodeURIComponent(r.title)}` }} className="group flex h-full items-center gap-4 rounded-2xl border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-brand hover:shadow-card">
+              {roles.map((r) => (
+                <li key={r.id}>
+                  <Link to={`/prepare/${r.id}`} className="group flex h-full items-center gap-4 rounded-2xl border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-brand hover:shadow-card">
+                    <RoleIcon id={r.id} />
                     <span className="min-w-0 flex-1"><span className="block font-bold">{r.title}</span><span className="block text-sm text-muted">{r.blurb}</span></span>
                     <ArrowRight className="size-4.5 text-muted transition group-hover:translate-x-1 group-hover:text-brand" aria-hidden="true" />
                   </Link>
@@ -132,6 +129,11 @@ export function Landing() {
       </footer>
     </div>
   );
+}
+
+function RoleIcon({ id }: { id: string }) {
+  const Icon = ROLE_ICONS[id];
+  return Icon && <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-tint text-brand-strong"><Icon className="size-5.5" aria-hidden="true" /></span>;
 }
 
 /** Hearing one is more convincing than reading about it. */

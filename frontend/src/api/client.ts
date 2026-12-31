@@ -1,4 +1,4 @@
-import type { Attempt, Dashboard, Health, Heard, InterviewIn, InterviewOut, Login, Me, Ok, Options, PracticeIn, PracticeQuestionOut, Report, ReportStatus, Signup } from "./types";
+import type { Attempt, Dashboard, Guide, Health, Heard, InterviewIn, InterviewOut, Login, Me, Ok, Options, PracticeIn, PracticeQuestionOut, Report, ReportStatus, Signup } from "./types";
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
@@ -41,6 +41,7 @@ export const api = {
   login: (body: Login) => call<Me>("POST", "/auth/login", body),
   logout: () => call<Ok>("POST", "/auth/logout"),
   options: () => call<Options>("GET", "/options"),
+  guide: (role: string) => call<Guide>("GET", `/roles/${encodeURIComponent(role)}`),
   health: () => call<Health>("GET", "/health"),
   create: (body: InterviewIn) => call<InterviewOut>("POST", "/interviews", body),
   interview: (id: string) => call<InterviewOut>("GET", `/interviews/${id}`),

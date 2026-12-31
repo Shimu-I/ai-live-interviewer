@@ -3,6 +3,8 @@
 **What you see.** Questions you answered weakly, and ones you bookmarked. Answer again, out loud or by
 typing, and see what was good, what was missing, a stronger version and whether you improved.
 
+![Questions to practise](../images/practice.png)
+
 **How it works.** After each report, answers under 70 are saved. From 75 on, a question counts as done.
 A spoken answer can be up to three minutes, and you can correct the text before you send it.
 

@@ -14,7 +14,7 @@ from app.deps import get_current_user
 from app.limits import ai_call
 from app.models import Interview, InterviewEvaluation, User
 from app.models.interview import Difficulty, InterviewType
-from app.services import practice, speech
+from app.services import practice, prep, speech
 from app.services.analytics import STATUS_LABELS
 from app.services.evaluation import reset_for_retry, run_evaluation
 from app.services.lifecycle import ENDED
@@ -29,12 +29,25 @@ router = APIRouter(tags=["interviews"])
 @router.get("/options")
 def options() -> s.Options:
     return s.Options(
-        roles=[s.RoleOut(title=r.title, group=r.group, blurb=r.blurb) for r in ROLES],
+        roles=[s.RoleOut(id=r.id, title=r.title, group=r.group, blurb=r.blurb) for r in ROLES],
         levels=["Intern", "Junior", "Mid-level", "Senior", "Lead"],
         durations=[5, 10, 15, 20, 30, 45],
         max_minutes=settings.max_interview_duration_seconds // 60,
         interviewers=[interviewer_out(i) for i in speech.INTERVIEWERS],
     )
+
+
+@router.get("/roles/{role_id}")
+def guide(role_id: str) -> s.Guide:
+    """Published interview questions for a role. For everyone, also without an account."""
+    role = next((r for r in ROLES if r.id == role_id), None)
+    if role is None:
+        raise HTTPException(404, "No such role")
+
+    def listed(questions):
+        return [s.PrepQuestion(short=q.short, question=q.question, points=q.points, source=prep.SOURCES[q.source]._asdict()) for q in questions]
+    return s.Guide(id=role.id, title=role.title, group=role.group, blurb=role.blurb, questions=listed(prep.QUESTIONS[role.id]),
+                   behavioral=listed(prep.BEHAVIORAL), hr=listed(prep.HR))
 
 
 @router.get("/health")

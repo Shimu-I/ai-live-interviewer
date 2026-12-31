@@ -24,6 +24,9 @@ const LEVELS: { value: Level; label: string; hint: string }[] = [
   { value: "HARD", label: "Hard", hint: "Expect to be pushed on details." },
 ];
 
+const SHORTEST = 2;
+const LONGEST = 120;
+
 export default function Setup() {
   useTitle("New interview");
   const go = useNavigate();
@@ -35,6 +38,7 @@ export default function Setup() {
   const [kind, setKind] = useState<Kind>("MIXED");
   const [difficulty, setDifficulty] = useState<Level>("ADAPTIVE");
   const [minutes, setMinutes] = useState(10);
+  const [custom, setCustom] = useState<string | null>(null);      // what is typed, while a length of your own is chosen
   const [who, setWho] = useState("maya");
   const [job, setJob] = useState("");
   const [resume, setResume] = useState("");
@@ -51,13 +55,16 @@ export default function Setup() {
   if (options.isError) return <Notice>{options.error.message}</Notice>;
   const groups = [...new Set(shown.map((r) => r.group))];
   const h = health.data;
+  const longest = Math.min(options.data.max_minutes, LONGEST);
+  const length = custom === null ? minutes : Number(custom);
+  const lengthOk = Number.isInteger(length) && length >= SHORTEST && length <= longest;
 
   return (
     <form
       className="mx-auto grid max-w-3xl grid-cols-1 gap-5"
       onSubmit={(e) => {
         e.preventDefault();
-        create.mutate({ job_role: role, experience_level: level, interview_type: kind, difficulty, minutes, interviewer: who, job_description: job, resume_text: resume });
+        create.mutate({ job_role: role, experience_level: level, interview_type: kind, difficulty, minutes: length, interviewer: who, job_description: job, resume_text: resume });
       }}
     >
       <h1 className="text-3xl font-extrabold">Set up your interview</h1>
@@ -92,7 +99,10 @@ export default function Setup() {
           <Choice name="kind" legend="Type" value={kind} options={KINDS} onChange={setKind} />
           <Choice name="difficulty" legend="Difficulty" value={difficulty} options={LEVELS} onChange={setDifficulty} />
           <Choice name="level" legend="Your level" value={level} options={options.data.levels.map((l) => ({ value: l, label: l }))} onChange={setLevel} />
-          <Choice name="minutes" legend="Length" value={minutes} options={options.data.durations.filter((d) => d <= options.data.max_minutes).map((d) => ({ value: d, label: `${d} min` }))} onChange={setMinutes} />
+          <div>
+            <Choice name="minutes" legend="Length" value={custom === null ? minutes : 0} options={[...options.data.durations.filter((d) => d <= longest).map((d) => ({ value: d, label: `${d} min` })), { value: 0, label: "Custom" }]} onChange={(v) => { if (v) setMinutes(v); setCustom(v ? null : String(minutes)); }} />
+            {custom !== null && <OwnLength text={custom} set={setCustom} longest={longest} ok={lengthOk} />}
+          </div>
         </div>
       </Card>
 
@@ -111,11 +121,27 @@ export default function Setup() {
       {create.isError && <Notice>{create.error.message}</Notice>}
       <div className="sticky bottom-24 z-20 flex items-center gap-4 rounded-full border border-line bg-surface/95 p-2 pl-6 shadow-card backdrop-blur lg:bottom-5">
         <p className="min-w-0 flex-1 truncate text-sm sm:text-base">
-          {role.trim() ? <><strong>{role}</strong><span className="text-muted">, {minutes} minutes with {options.data.interviewers.find((i) => i.id === who)?.name}</span></> : <span className="text-muted">Pick a role to continue</span>}
+          {role.trim() ? <><strong>{role}</strong><span className="text-muted">, {lengthOk ? length : "…"} minutes with {options.data.interviewers.find((i) => i.id === who)?.name}</span></> : <span className="text-muted">Pick a role to continue</span>}
         </p>
-        <Button type="submit" busy={create.isPending} disabled={role.trim().length < 2}>Continue <ArrowRight className="size-4.5" /></Button>
+        <Button type="submit" busy={create.isPending} disabled={role.trim().length < 2 || !lengthOk}>Continue <ArrowRight className="size-4.5" /></Button>
       </div>
     </form>
+  );
+}
+
+function OwnLength({ text, set, longest, ok }: { text: string; set: (v: string) => void; longest: number; ok: boolean }) {
+  const n = Number(text);
+  const topics = Math.max(1, Math.min(20, Math.round((n * 60 - 60) / 150)));
+  return (
+    <div className="mt-4 rounded-2xl bg-sunken p-4">
+      <div className="flex items-center gap-4">
+        <input type="range" aria-label="Length" min={SHORTEST} max={longest} value={ok ? n : SHORTEST} onChange={(e) => set(e.target.value)} className="h-2 min-w-0 flex-1 cursor-pointer accent-brand" />
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          <input type="number" aria-label="Minutes" aria-invalid={!ok} inputMode="numeric" min={SHORTEST} max={longest} value={text} onChange={(e) => set(e.target.value)} className={`h-11 w-20 rounded-xl border bg-page text-center text-lg font-extrabold tabular-nums outline-none focus:border-brand focus:ring-3 focus:ring-brand/20 ${ok ? "border-line" : "border-bad"}`} />min
+        </label>
+      </div>
+      <p role="status" className={`mt-2 text-sm ${ok ? "text-muted" : "font-semibold text-bad"}`}>{ok ? `Time for about ${topics} topic${topics === 1 ? "" : "s"}.` : `Choose a whole number from ${SHORTEST} to ${longest}.`}</p>
+    </div>
   );
 }
 

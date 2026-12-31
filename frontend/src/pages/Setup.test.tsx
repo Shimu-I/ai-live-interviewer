@@ -44,6 +44,23 @@ it("finds a role, takes the choices and opens the interview", async () => {
   expect(sent[0]).toMatchObject({ job_role: "Data Scientist", difficulty: "HARD", interviewer: "george", minutes: 10 });
 });
 
+it("takes a length of your own, within limits", async () => {
+  const user = userEvent.setup();
+  const sent = open();
+  await user.type(await screen.findByLabelText("Role"), "Data Scientist");
+  await user.click(screen.getByRole("radio", { name: "Custom" }));
+  const minutes = screen.getByLabelText("Minutes");
+  await user.clear(minutes);
+  await user.type(minutes, "61");
+  expect(screen.getByText("Choose a whole number from 2 to 60.")).toBeTruthy();
+  expect(screen.getByRole("button", { name: /Continue/ })).toHaveProperty("disabled", true);
+  await user.clear(minutes);
+  await user.type(minutes, "23");
+  await user.click(screen.getByRole("button", { name: /Continue/ }));
+  await screen.findByText("the room");
+  expect(sent[0]).toMatchObject({ minutes: 23 });
+});
+
 it("says so when the AI isn't running, before anyone sets anything up", async () => {
   open({ ready: false, model: { ok: false, detail: "Ollama isn't running." }, hearing: { ok: true, detail: "" } } as never);
   await waitFor(() => expect(screen.getByText(/Ollama isn't running/)).toBeTruthy());

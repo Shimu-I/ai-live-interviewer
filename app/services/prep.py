@@ -1,0 +1,220 @@
+"""What to prepare for each role: eight questions, one for every topic in roles.py, in the same
+order. Every question is on a published list of interview questions, and names that list. The
+wording is ours, and so are the points of a good answer. The interviewer covers the same topics
+in its own words and follows up. How they were chosen: docs/decisions/0022."""
+from typing import NamedTuple
+
+
+class Source(NamedTuple):
+    name: str
+    url: str
+
+
+class Question(NamedTuple):
+    short: str                  # a name for the topic, to put next to an icon
+    question: str
+    points: tuple               # what a good answer has
+    source: str                 # a key of SOURCES
+
+
+SOURCES = {
+    "ml-workable": Source("Workable, machine learning engineer", "https://resources.workable.com/machine-learning-engineer-interview-questions"),
+    "ml-coursera": Source("Coursera, machine learning interviews", "https://www.coursera.org/articles/machine-learning-interview-questions"),
+    "ml-github": Source("Machine learning interview questions on GitHub", "https://github.com/amitshekhariitbhu/machine-learning-interview-questions"),
+    "ai-penn": Source("Penn Career Services, AI engineer", "https://careerservices.upenn.edu/blog/2026/06/25/45-ai-engineer-interview-questions-answers-2026-guide/"),
+    "ai-github": Source("AI engineering interview questions on GitHub", "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"),
+    "rag-interviewbit": Source("InterviewBit, RAG interviews", "https://www.interviewbit.com/varsity/blog/rag-interview-quest-with-ans/"),
+    "ds-builtin": Source("Built In, data science interviews", "https://builtin.com/data-science/data-science-interview-questions"),
+    "ds-github": Source("Devinterview, data scientist", "https://github.com/Devinterview-io/data-scientist-interview-questions"),
+    "nlp-github": Source("Devinterview, NLP", "https://github.com/Devinterview-io/nlp-interview-questions"),
+    "llm-github": Source("Devinterview, language models", "https://github.com/Devinterview-io/llms-interview-questions"),
+    "cv-365": Source("365 Data Science, computer vision", "https://365datascience.com/career-advice/job-interview-tips/computer-vision-interview-questions/"),
+    "cv-github": Source("Devinterview, computer vision", "https://github.com/Devinterview-io/computer-vision-interview-questions"),
+    "mlops-guys": Source("The Interview Guys, MLOps engineer", "https://blog.theinterviewguys.com/mlops-engineer-interview-questions-and-answers/"),
+    "mlops-github": Source("Devinterview, MLOps", "https://github.com/Devinterview-io/mlops-interview-questions"),
+    "mlops-hyring": Source("Hyring, MLOps", "https://hyring.com/jobseeker-toolkit/interview-questions/technical/mlops"),
+    "se-wiz": Source("Wiz, software engineer", "https://www.wiz.io/academy/cloud-careers/software-engineer-interview-questions"),
+    "se-workable": Source("Workable, software engineer", "https://resources.workable.com/software-engineer-interview-questions"),
+    "se-indeed": Source("Indeed for employers, software engineer", "https://www.indeed.com/hire/interview-questions/software-engineer"),
+    "fe-general": Source("Front-end Developer Interview Questions, general", "https://github.com/h5bp/Front-end-Developer-Interview-Questions/blob/main/src/questions/general-questions.md"),
+    "fe-html": Source("Front-end Developer Interview Questions, HTML", "https://github.com/h5bp/Front-end-Developer-Interview-Questions/blob/main/src/questions/html-questions.md"),
+    "fe-testing": Source("Front-end Developer Interview Questions, testing", "https://github.com/h5bp/Front-end-Developer-Interview-Questions/blob/main/src/questions/testing-questions.md"),
+    "be-roadmap": Source("roadmap.sh, backend developer", "https://roadmap.sh/questions/backend"),
+    "be-github": Source("Back-End Developer Interview Questions on GitHub", "https://github.com/arialdomartini/Back-End-Developer-Interview-Questions"),
+    "ux-roberthalf": Source("Robert Half, UX designer", "https://www.roberthalf.com/us/en/insights/hiring-help/20-ux-designer-interview-questions-to-ask-candidates"),
+    "ux-workable": Source("Workable, UX designer", "https://resources.workable.com/ux-designer-interview-questions-3"),
+    "ux-deel": Source("Deel, UI/UX designer", "https://www.deel.com/blog/ui-ux-designer-interview-questions/"),
+    "pm-rippling": Source("Rippling, product manager", "https://www.rippling.com/blog/product-manager-interview-questions"),
+    "pm-workable": Source("Workable, product manager", "https://resources.workable.com/product-manager-interview-questions"),
+    "pm-amplitude": Source("Amplitude, product management", "https://amplitude.com/blog/product-management-interview-questions"),
+    "mm-workable": Source("Workable, marketing manager", "https://resources.workable.com/marketing-manager-interview-questions"),
+    "mm-real": Source("Workable, real questions from marketing interviews", "https://resources.workable.com/tutorial/71-real-life-interview-questions-for-marketing-manager-roles"),
+    "cs-helpscout": Source("Help Scout, customer service", "https://www.helpscout.com/blog/customer-service-interview-questions/"),
+    "cs-zendesk": Source("Zendesk, customer service", "https://www.zendesk.com/dk/blog/customer-service/support/customer-service-interview-questions/"),
+    "cs-real": Source("Workable, real questions from support interviews", "https://resources.workable.com/tutorial/interview-questions-for-customer-support-roles"),
+    "esf": Source("SUNY ESF Career Services", "https://www.esf.edu/career-services/students/interviewing-offers/interview-questions/"),
+}
+
+Q = Question
+QUESTIONS = {
+    "ml-engineer": (
+        Q("Your project", "Which machine learning projects have you worked on?", ("The problem, not only the model", "Your own part", "What came of it"), "ml-coursera"),
+        Q("Features", "How do you make new features out of the ones you have?", ("An example from real data", "Nothing known only later", "Proof that it helped"), "ml-github"),
+        Q("Metrics", "How do you pick the right metric for a problem?", ("Cost of a miss or a false alarm", "Why accuracy can mislead", "Data the model hasn't seen"), "ml-github"),
+        Q("Uneven data", "Your classes are very unevenly spread. How do you go about it?", ("Weights or resampling", "Moving the threshold", "Testing on real proportions"), "ml-github"),
+        Q("Overfitting", "What is overfitting, and how do you prevent it?", ("Training against validation", "More data or a simpler model", "Regularisation"), "ml-coursera"),
+        Q("Production", "How do you bring a model into production?", ("Versions of code and data", "A careful rollout", "A way back"), "ml-github"),
+        Q("Drift", "What is model drift, and what do you do about it?", ("Check the input data first", "Data drift or a changed world", "When you'd retrain"), "ml-github"),
+        Q("Speed", "How fast does your model train and predict, compared with others?", ("Measure before changing", "Batching or a smaller model", "What speed costs in quality"), "ml-workable"),
+    ),
+    "ai-engineer": (
+        Q("Approach", "Prompting, retrieval or fine-tuning: how do you choose?", ("Cheapest option first", "Retrieval for facts", "Fine-tuning for behaviour"), "ai-penn"),
+        Q("Retrieval", "Design a pipeline that takes in many kinds of documents for a language model.", ("Splitting and indexing", "Different file types", "What happens when a step fails"), "ai-penn"),
+        Q("Made-up answers", "Your system makes things up although it was given the right text. How do you fix it?", ("Stick to the source", "Allow \"I don't know\"", "Count how often it's wrong"), "ai-github"),
+        Q("Quality", "How do you evaluate a feature that has no single correct answer?", ("A fixed set of cases", "Clear criteria", "People checking a sample"), "ai-penn"),
+        Q("Cost and speed", "How do you make prompts cheaper and faster?", ("Know where the tokens go", "Shorter context, caching", "A smaller model where it's enough"), "ai-github"),
+        Q("Agents", "How do you handle an agent that fails halfway?", ("Checked inputs", "Limits and retries", "A person for risky steps"), "ai-github"),
+        Q("Safety", "What is prompt injection, and how do you defend against it?", ("Outside text is data", "Few permissions", "Check what comes out"), "ai-github"),
+        Q("Success", "How would you define success for an AI product?", ("What users get from it", "One main number", "One that mustn't get worse"), "ai-penn"),
+    ),
+    "rag-engineer": (
+        Q("Chunks", "How do you choose the right chunk size?", ("Follow the document's structure", "Small finds, large explains", "Test with real questions"), "rag-interviewbit"),
+        Q("Embeddings", "How do you choose an embedding model?", ("Test on your own data", "Your languages", "Size, speed and cost"), "ai-github"),
+        Q("Hybrid search", "What is hybrid search?", ("Exact terms and meaning", "Merging two lists", "Reranking the best few"), "rag-interviewbit"),
+        Q("Evaluation", "How do you evaluate a retrieval pipeline?", ("Search and answer apart", "Questions with known sources", "Is every claim supported?"), "rag-interviewbit"),
+        Q("Made-up answers", "How do you reduce hallucinations?", ("Better search first", "Answers with sources", "Saying \"it isn't in there\""), "rag-interviewbit"),
+        Q("Fresh data", "Documents change often. How do you deal with that?", ("Update only what changed", "Remove what's deleted", "Watch for old answers"), "rag-interviewbit"),
+        Q("Filters", "What is metadata filtering, and how does it work?", ("Labels when indexing", "Filter during the search", "Who may see what"), "rag-interviewbit"),
+        Q("Speed", "How do you make retrieval fast enough for production?", ("Time every step", "Fewer chunks, caching", "Show the answer as it's written"), "ai-github"),
+    ),
+    "data-scientist": (
+        Q("Experiments", "How do you work out how large a sample you need?", ("Smallest effect that matters", "Risk of a wrong answer", "Decided before the test"), "ds-builtin"),
+        Q("Product ideas", "A product manager wants twice as many ads. How do you find out if that's a good idea?", ("What could get worse", "A test on some users", "A clear recommendation"), "ds-builtin"),
+        Q("Messy data", "What are your steps for cleaning data?", ("What one row means", "Gaps, duplicates, odd values", "Ask who made it"), "ds-builtin"),
+        Q("Model choice", "What is the trade-off between bias and variance?", ("Too simple, too flexible", "How you notice either", "When simple is better"), "ds-github"),
+        Q("Cause", "How do you tell a cause from a correlation?", ("Other explanations", "Who chose to take part", "An experiment that tells"), "ds-builtin"),
+        Q("SQL", "Write a query that finds the days warmer than the day before.", ("Join or window function", "Missing days", "Say it aloud as you go"), "ds-builtin"),
+        Q("Metric moves", "Likes go up while the number of users goes down. What could be behind it?", ("Is the data right?", "Split it into groups", "Several causes, then test"), "ds-builtin"),
+        Q("Significance", "How do you judge whether a finding is statistically significant?", ("What a p-value doesn't say", "Size of the effect", "No peeking early"), "ds-builtin"),
+    ),
+    "nlp-engineer": (
+        Q("Attention", "Explain how attention works in a transformer.", ("Plain words first", "An example sentence", "Why it beat older models"), "llm-github"),
+        Q("Tokens", "Your tokeniser breaks important terms into meaningless pieces. What do you do?", ("Show the effect", "Extend the vocabulary", "Check the cost of a change"), "ai-github"),
+        Q("Fine-tuning", "How does learning from examples in the prompt differ from fine-tuning?", ("What changes in the model", "Data and cost", "When you'd use each"), "ai-github"),
+        Q("Checking text", "Your summaries contain facts that aren't in the article. How do you fix it?", ("Compare claims with the text", "Tighter instructions", "Measure before and after"), "ai-github"),
+        Q("Word forms", "When would you use lemmatisation, and when stemming?", ("Dictionary form or cut-off", "Speed or precision", "When you need neither"), "nlp-github"),
+        Q("Languages", "It works in English but not in other languages. What now?", ("Test each language alone", "Multilingual models", "Uneven data"), "ai-github"),
+        Q("Smaller models", "Your distilled model fails where the large one didn't. How do you close the gap?", ("Find which cases fail", "Better training examples", "Send hard cases to the large one"), "ai-github"),
+        Q("Sorting text", "How is naive Bayes used to classify text?", ("The simple idea behind it", "What it wrongly assumes", "Why it's a good baseline"), "nlp-github"),
+    ),
+    "cv-engineer": (
+        Q("Augmentation", "What is data augmentation, and why does it matter?", ("Changes that could really occur", "The label stays true", "An example you used"), "cv-365"),
+        Q("Segmentation", "How do you approach segmenting an image, and what is it used for?", ("Exact shape or just the place", "A model that fits", "What labelling costs"), "cv-365"),
+        Q("Networks", "Explain convolutional networks and why they matter for images.", ("Edges, then shapes, then things", "Shared filters", "Where they fall short"), "cv-365"),
+        Q("Preparation", "Which steps prepare an image before a model sees it?", ("Size and colour range", "Less noise", "Same steps when live"), "cv-github"),
+        Q("Small devices", "What is hard about running vision models on small devices?", ("Memory, speed, battery", "Quantisation and pruning", "Measured on the real device"), "cv-365"),
+        Q("Light", "How do you deal with changing light?", ("Images from bad light", "Contrast and augmentation", "Measured separately"), "cv-365"),
+        Q("Evaluation", "How do you evaluate a computer vision model?", ("Overlap and precision", "Weak classes", "Looking at the worst errors"), "cv-365"),
+        Q("Transfer", "What role does transfer learning play in computer vision?", ("Start from a trained network", "Last layers first", "When it doesn't help"), "cv-365"),
+    ),
+    "mlops-engineer": (
+        Q("Pipeline", "How would you build a pipeline that tests and delivers a model?", ("Checks on data and code", "Better than the current one?", "Approval and rollout"), "mlops-guys"),
+        Q("Versions", "How do you version data in a machine learning system?", ("Data, code and settings together", "Rebuilding an old result", "Large files"), "mlops-guys"),
+        Q("Rollout", "How do you send a new model five percent of the traffic?", ("Same user, same model", "What you compare", "Back in one step"), "mlops-hyring"),
+        Q("Monitoring", "What do you measure on a live model, and when does it alert you?", ("Service, inputs, predictions", "Real outcomes later", "Alerts someone acts on"), "mlops-guys"),
+        Q("Scaling", "Traffic grows tenfold. How does your design cope?", ("Find the limit", "Start-up time of a model", "What is dropped first"), "mlops-guys"),
+        Q("Incident", "Tell me about a model that did worse after launch.", ("How you noticed", "The real cause", "What you changed for good"), "mlops-guys"),
+        Q("Infrastructure", "How does infrastructure as code help machine learning?", ("Changes get reviewed", "The same everywhere", "Quick to rebuild"), "mlops-github"),
+        Q("Computing power", "What matters when you choose hardware for training?", ("Memory before speed", "Cost of a whole run", "Nothing left running idle"), "mlops-github"),
+    ),
+    "software-engineer": (
+        Q("System design", "Design a service that shortens web addresses.", ("Ask about scale first", "Codes that don't collide", "Caching and failures"), "se-wiz"),
+        Q("Hard bug", "Describe a difficult bug and how you went about fixing it.", ("Narrowed down step by step", "The real cause", "Why it won't return"), "se-wiz"),
+        Q("Testing", "How do you test your code?", ("Riskiest parts first", "Fast and slow tests", "What you leave out"), "se-indeed"),
+        Q("Code review", "What do you look at first in someone else's code?", ("Correct, then clear", "Security and tests", "Comments that help"), "se-workable"),
+        Q("Data structures", "How does a hash table work, and what about collisions?", ("Key to place", "Two ways to handle collisions", "When you'd want order instead"), "se-wiz"),
+        Q("Old code", "How do you deal with legacy code?", ("Tests around it first", "Small steps", "No big rewrite"), "be-github"),
+        Q("Speed", "How do you make sure your program runs fast?", ("Measure first", "The slowest part", "Proof that it helped"), "se-workable"),
+        Q("Priorities", "Several things are urgent at once. How do you decide?", ("Effect and risk", "Tell people early", "A smaller version"), "se-wiz"),
+    ),
+    "frontend-developer": (
+        Q("Storage", "What is the difference between cookies, session storage and local storage?", ("How long each lasts", "What is sent to the server", "What never belongs there"), "fe-html"),
+        Q("Loading", "How have you made a website faster?", ("Measured before and after", "Images and JavaScript", "What can load later"), "fe-general"),
+        Q("Accessibility", "What are ARIA and screen readers, and how do you make a site accessible?", ("Built-in elements first", "Keyboard and focus", "Tested for real"), "fe-general"),
+        Q("Rendering", "Rendering on the server or in the browser: what speaks for each?", ("First view or later clicks", "Search engines", "Cost and complexity"), "fe-general"),
+        Q("Upkeep", "What have you done to keep your code easy to maintain?", ("Small, clear components", "Tests and conventions", "A real example"), "fe-general"),
+        Q("Testing", "How does a unit test differ from an integration test?", ("What each one catches", "What the user does", "A sensible mix"), "fe-testing"),
+        Q("Security", "Which front-end security problems have you solved?", ("Script injection", "Never trust input", "Where tokens live"), "fe-general"),
+        Q("Browsers", "Progressive enhancement or graceful degradation: what's the difference?", ("Which end you start from", "The basics always work", "An example"), "fe-general"),
+    ),
+    "backend-developer": (
+        Q("API", "What makes an API RESTful?", ("Resources and methods", "Useful errors", "Versions that don't break"), "be-roadmap"),
+        Q("Database", "How do SQL and NoSQL databases differ?", ("Relations and transactions", "Shape of the data", "Why you'd choose one"), "be-roadmap"),
+        Q("Caching", "When is a cache useless, or even dangerous?", ("Old values", "Data that changes often", "How you clear it"), "be-github"),
+        Q("Failures", "How do you deal with failures between services?", ("Timeouts", "Retries that do no harm", "Working partly"), "be-github"),
+        Q("Security", "What do you do to secure a new API?", ("Rights on every request", "Checked input", "Limits and encryption"), "be-roadmap"),
+        Q("Queues", "What is a message queue good for?", ("Slow or unreliable work", "The same job twice", "Jobs that fail"), "be-roadmap"),
+        Q("Scaling", "Traffic suddenly surges. How do you scale?", ("What breaks first", "Copies and caching", "Protect the database"), "be-roadmap"),
+        Q("Monitoring", "How do you monitor a service's performance?", ("Speed, errors, load", "Following one request", "No personal data in logs"), "be-roadmap"),
+    ),
+    "ui-ux-designer": (
+        Q("Process", "Walk me through your design process.", ("The problem first", "What you threw away", "What changed for users"), "ux-roberthalf"),
+        Q("Research", "How do you go about user research?", ("Watching, not only asking", "A few people, often", "Patterns, not opinions"), "ux-deel"),
+        Q("Feedback", "How do you take criticism of your designs?", ("Listen first", "Ask for the reason", "What got better"), "ux-deel"),
+        Q("Accessibility", "How do you make sure everyone can use your designs?", ("Contrast and text size", "More than colour alone", "Tested with people"), "ux-deel"),
+        Q("Portfolio", "Show us a favourite piece. Which problem did it solve?", ("The problem and the people", "Your own part", "What you'd change today"), "ux-workable"),
+        Q("Teamwork", "How do you work with developers and product managers?", ("Involve them early", "All states, not just the nice one", "Stay available"), "ux-deel"),
+        Q("Proof", "How do you know that what you design works?", ("A goal set beforehand", "Numbers and conversations", "Honest about the result"), "ux-workable"),
+        Q("Our product", "How would you improve our product?", ("Try it before the interview", "One problem, well chosen", "How you'd check it"), "ux-roberthalf"),
+    ),
+    "product-manager": (
+        Q("Roadmap", "How do you decide what goes on the roadmap?", ("A goal first", "Value, effort, certainty", "Say openly what waits"), "pm-rippling"),
+        Q("Stakeholders", "Engineering, design and business pull in different directions. What do you do?", ("What each one needs", "A shared goal", "A decision, explained"), "pm-rippling"),
+        Q("Success", "How do you define and measure success?", ("One main number", "One that mustn't get worse", "A date to decide"), "pm-rippling"),
+        Q("Users", "How does customer feedback shape what you build?", ("Talk to them yourself", "Words and usage data", "Something you changed"), "pm-rippling"),
+        Q("Wrong call", "Tell me about a product decision that turned out wrong.", ("Your own part", "How you noticed", "What you do now"), "pm-rippling"),
+        Q("Engineers", "When did your engineers oppose your decision?", ("Their view, told fairly", "What you did with it", "How it ended"), "pm-workable"),
+        Q("Letting go", "Tell me about a feature you had to stop.", ("What the evidence said", "Money already spent", "How you told people"), "pm-rippling"),
+        Q("Sudden change", "Abandoned shopping carts suddenly spike. What do you do?", ("Is the data right?", "What changed, for whom", "Fix, then prevent"), "pm-amplitude"),
+    ),
+    "marketing-manager": (
+        Q("Launch", "Give us an example of bringing a product to market.", ("One audience, one message", "Few channels", "What came of it"), "mm-real"),
+        Q("Results", "Which numbers show that a campaign works?", ("Cost of a new customer", "What they're worth", "What would've happened anyway"), "mm-real"),
+        Q("Audience", "How do you find the best way to reach your audience?", ("Conversations and data", "Where they already are", "Who it isn't for"), "mm-real"),
+        Q("Failure", "A campaign failed. Which numbers tell you why?", ("What you expected", "Where people dropped off", "What the next one does better"), "mm-workable"),
+        Q("Sales drop", "Sales fell last month. What do you do?", ("Season or real problem?", "Where in the funnel", "Talk to sales"), "mm-real"),
+        Q("Competitors", "Who is our biggest competitor, and what sets us apart?", ("Look it up beforehand", "Who you're better for", "Proof of it"), "mm-workable"),
+        Q("Channels", "Which social media channels would you choose for us?", ("Where customers are", "Small tests", "A few, done well"), "mm-workable"),
+        Q("Small budget", "Tell me about a campaign on a tight budget.", ("What you left out", "What you reused", "The result"), "mm-workable"),
+    ),
+    "customer-support": (
+        Q("Angry customer", "How do you handle an angry customer?", ("Stay calm, let them finish", "Name the problem", "The next step"), "cs-zendesk"),
+        Q("Unknown problem", "Tell me about a technical problem you had no answer to.", ("Say so honestly", "Who or what you asked", "Report back in plain words"), "cs-helpscout"),
+        Q("Priorities", "How do you prioritise your work?", ("Urgency and effect", "Quick answers first", "Tell people how long"), "cs-zendesk"),
+        Q("Judgement", "Tell me about a case no rule covered.", ("What you weighed up", "Whom you involved", "How it ended"), "cs-helpscout"),
+        Q("Improvement", "When did you make a support process better?", ("What went wrong before", "What you changed", "A number that moved"), "cs-real"),
+        Q("Saying no", "Tell me about a time you had to say no to a customer.", ("A clear no with a reason", "What you could offer", "Still friendly"), "cs-zendesk"),
+        Q("Learning", "What was the last skill you learned, and how?", ("Why that one", "Your method", "How you use it"), "cs-helpscout"),
+        Q("Writing", "How do you decide what goes into a reply, and what doesn't?", ("Answer every question", "Short and personal", "No ready-made phrases"), "cs-helpscout"),
+    ),
+}
+BEHAVIORAL = (
+    Q("Conflict", "Tell me about a conflict and how you resolved it.", ("Their view, told fairly", "What you did", "How it ended"), "esf"),
+    Q("Mistake", "Tell me about a mistake you made.", ("A real one", "How you fixed it", "What you do differently"), "esf"),
+    Q("Goal", "Tell me about a goal you reached, and how.", ("Why it was hard", "Your steps", "A number"), "esf"),
+    Q("Stress", "What was your most stressful situation?", ("What was at stake", "What you did first", "What you learned"), "esf"),
+    Q("Leading", "When did you take the lead without having the title?", ("What you saw", "How others joined in", "What came of it"), "esf"),
+    Q("Misunderstanding", "When did you not communicate well?", ("What went wrong", "How you noticed", "How you put it right"), "esf"),
+    Q("Creative idea", "Tell me about a creative solution you came up with.", ("The problem", "Why the usual way failed", "The result"), "esf"),
+    Q("Planning", "When did you set priorities especially well?", ("Everything on your plate", "How you chose", "What had to wait"), "esf"),
+)
+HR = (
+    Q("Why this job", "Why are you interested in this position?", ("Something specific", "How it follows from your past", "What you'd bring"), "esf"),
+    Q("The company", "What do you know about us?", ("Read up beforehand", "What appeals to you", "A question of your own"), "esf"),
+    Q("Strengths", "What are your greatest strengths?", ("One or two", "Proof for each", "Useful in this job"), "esf"),
+    Q("Weakness", "Where do you still need to grow?", ("A real one", "Not central to the job", "What you do about it"), "esf"),
+    Q("Others on you", "How would your colleagues describe you?", ("Words they really used", "A short example", "No bragging"), "esf"),
+    Q("What matters", "What matters most to you in a job?", ("Two or three things", "Why they matter", "That this job has them"), "esf"),
+    Q("A good manager", "What makes a good manager?", ("What helps you", "What you give back", "No complaints"), "esf"),
+    Q("Group or alone", "Do you prefer working in a group or alone?", ("An honest answer", "When each works for you", "An example"), "esf"),
+)

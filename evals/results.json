@@ -3,57 +3,57 @@
   "replies": 11,
   "rules": {
    "asks exactly one question": 11,
-   "is short enough to say (45 words)": 11,
+   "is short enough to say (45 words)": 10,
    "gives no empty praise": 11,
    "doesn't mention its instructions": 11,
    "doesn't repeat a question": 11,
    "is about the answer, the topic or the resume": 11
   },
-  "median_seconds": 4.5,
+  "median_seconds": 5.1,
   "examples": [
    {
     "answer": "I studied statistics, and for the last two years I've been a data analyst at a telecom company, mostly working on customer churn.",
-    "reply": "Mm, I see. So, you've been working on customer churn at a telecom company - can you walk me through a specific project you worked on, and what insights you gained from it?"
+    "reply": "Okay, that helps. So you've been working on customer churn, Can you walk me through the steps you took to build the churn model with gradient boosting in Python?"
    },
    {
     "answer": "I built a churn model with gradient boosting. Recall went from sixty to eighty percent, because we added the call center data, which nobody had used before.",
-    "reply": "So, adding call center data improved recall from 60 to 80 percent - how did you incorporate that data into your model, specifically with gradient boosting?"
+    "reply": "Right. I'd like to dig into that a little. So adding the call center data was a key factor in improving the accuracy of the churn model, Can you tell me more about what kind of insights or information the call center data brought to the table?"
    },
    {
     "answer": "I'm not sure, honestly. I don't remember.",
-    "reply": "That's fine. How would you design an experiment to test the effectiveness of a new machine learning algorithm on a real-world dataset, without a control group to compare against?"
+    "reply": "That's okay. Let's switch gears. When designing an experiment to test the effectiveness of a new feature, how do you typically decide which groups to include, and what are your criteria for selecting them?"
    },
    {
     "answer": "It was fine.",
-    "reply": "Okay. Can you give me a specific example of a time when you used your skills to help your team make a decision or solve a problem in your current role?"
+    "reply": "Right. Can you think of a specific time when you had to explain a technical concept to a non-technical team member, like a sales team in your current role?"
    },
    {
     "answer": "We compared it with a simple logistic regression first. The simple one was easier to explain, but it missed a lot of customers with short contracts.",
-    "reply": "Okay, got it. You mentioned the simple logistic regression missed a lot of customers with short contracts - what specific feature or aspect of the data do you think contributed to that?"
+    "reply": "Okay. Let me pick up on one thing there. You mentioned that the simple logistic regression model missed a lot of customers with short contracts, what kind of customers were they, and what was the impact on your business?"
    },
    {
     "answer": "Um, I would probably watch the input data every week and compare it with the training data, and keep a small group that we don't call.",
-    "reply": "Right. I'd like to dig into that a little. When explaining a complex result to a non-technical person, how do you simplify technical concepts, like the accuracy of your churn model, in a way that's easy to understand?"
+    "reply": "Right. I'd like to dig into that a little. What if you had a new product idea, and you wanted to test its feasibility before investing too much time and resources into it, how would you go about doing that?"
    },
    {
     "answer": "I started in customer support and moved into product two years ago, at a food delivery app.",
-    "reply": "Okay, that helps. Group orders, that sounds like a big change from customer support. How did you find that transition, and what made you think that was the right next step for you?"
+    "reply": "Okay, got it. Group orders, that's a significant change for a customer support lead. What made you think group orders were something you could tackle, and how did you prepare for that transition?"
    },
    {
     "answer": "We launched group orders. It took four months, and about nine percent of orders used it after the first quarter.",
-    "reply": "Got it, thanks. Nine percent is a relatively low adoption rate. What did you think was the main reason it wasn't used more, and how did you think you could improve it?"
+    "reply": "Nine percent adoption rate in the first quarter, that's a relatively slow start. What did you think went wrong, or was there anything that surprised you about how the feature performed?"
    },
    {
     "answer": "Engineering wanted to rebuild the payment part first, and sales wanted the launch before summer. I cut the scope so that both could happen.",
-    "reply": "Okay, got it. When prioritizing a roadmap, how do you handle conflicting demands from different stakeholders, like engineering, sales, and other teams, when launching a new feature?"
+    "reply": "When prioritizing a product roadmap, do you focus on must-haves, nice-to-haves, or try to find a balance between the two, and how do you decide what to prioritize first?"
    },
    {
     "answer": "Can you explain what you mean by that?",
-    "reply": "Sure. I mean, how do you decide which demands to prioritize when they're all important, but can't be done at the same time. Can you give me an example of a time when you had to make a tough decision like that?"
+    "reply": "Yeah, of course. I mean balancing what's essential for the product to work with what's desirable to customers or users. What was the most difficult part of managing competing priorities, like sales wanting a launch before summer?"
    },
    {
     "answer": "I looked at support tickets every Monday, because that is where people tell you what hurts.",
-    "reply": "Mm, I see. So you looked at support tickets on Mondays. What was one specific issue that you commonly saw, and how did that inform your decision to cut the scope of group orders?"
+    "reply": "Mm, I see. So you were looking at support tickets on Mondays, that's a regular cadence. Did you find that it helped you catch trends or issues with the group orders feature?"
    }
   ]
  },
@@ -61,17 +61,9 @@
   "reports": {
    "strong": {
     "score": 76,
-    "seconds": 99,
-    "summary": "You explained your experience and thought process clearly, and provided some strong examples from your work. However, some of your answers lacked context or explanation, and could benefit from more detail and clarity.",
+    "seconds": 85,
+    "summary": "You provided clear and concrete examples of your work, but some of your answers were brief and lacked detail. Your explanations were generally clear and well-organized, but could benefit from more evidence and context.",
     "questions": [
-     [
-      "Tell me about a model you built.",
-      71
-     ],
-     [
-      "How did you know it was good enough?",
-      85
-     ],
      [
       "What went wrong along the way?",
       63
@@ -84,15 +76,11 @@
    },
    "mixed": {
     "score": 57,
-    "seconds": 72,
-    "summary": "You provided clear and concise answers to each question, but could benefit from providing more specific details and results to support your claims. Consider taking the time to explain the context and relevance of your answers and providing more detail in your responses.",
+    "seconds": 70,
+    "summary": "You provided some good starting points for answering these questions, but could benefit from more context and specific details. Be sure to explain why certain techniques or features are useful and provide specific numbers or results to support your claims.",
     "questions": [
      [
       "Tell me about a model you built.",
-      58
-     ],
-     [
-      "How did you know it was good enough?",
       58
      ],
      [
@@ -107,16 +95,12 @@
    },
    "weak": {
     "score": 23,
-    "seconds": 73,
-    "summary": "You provided some general information about your university experience, but struggled to provide specific details and concrete examples to support your answers. You would benefit from practicing this skill to strengthen your responses.",
+    "seconds": 77,
+    "summary": "You provided some general answers, but they lacked specific details and examples. You struggled to provide concrete insights into your thought process and evaluation methods. However, you demonstrated a good foundation in understanding the role of a data scientist.",
     "questions": [
      [
       "Tell me about a model you built.",
       30
-     ],
-     [
-      "How did you know it was good enough?",
-      43
      ],
      [
       "What went wrong along the way?",

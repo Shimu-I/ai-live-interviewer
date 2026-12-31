@@ -11,6 +11,7 @@ What is finished and what is left. Updated with every step.
 | 5 | Practice center, bookmarks, PDF export | Done |
 | 6 | Quality checks, limits, real-browser tests, more interaction | Done |
 | 7 | Release: Docker, licence, README, docs | Done |
+| 8 | Prepare pages, custom length, menu everywhere, visual report | Done |
 
 Each step has a GitHub issue and a pull request. The reasons behind choices are in
 [decisions/](decisions/README.md). The older 22-step plan, with more background, is
@@ -94,6 +95,15 @@ real time (`tests/live/talk.py`, a handful of turns, so read these as rough figu
 - A new README with pictures of the real app, one page for each [feature](features/README.md), and
   [how it fits together](ARCHITECTURE.md).
 - Speech recognition no longer asks the internet for a newer version at every start.
+
+## Step 8: Prepare, and a report you can see (done)
+
+- [Prepare](features/prepare.md): real questions for all 14 jobs with their sources, open without an
+  account. The interviewer covers the same topics.
+- Any length from 2 to 120 minutes. Long interviews have enough topics.
+- The menu is on every page after logging in, also on the start page and during an interview.
+- The report shows its results as charts and signs next to the text, and can be written again.
+- Two unfair marks fixed, found in a real interview.
 
 ## What is left
 

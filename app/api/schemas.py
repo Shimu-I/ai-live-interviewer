@@ -36,9 +36,33 @@ class Me(BaseModel):
 
 # ── setting up ───────────────────────────────────────────────────────────
 class RoleOut(BaseModel):
+    id: str
     title: str
     group: str
     blurb: str
+
+
+class Source(BaseModel):
+    name: str
+    url: str
+
+
+class PrepQuestion(BaseModel):
+    short: str
+    question: str
+    points: list[str]
+    source: Source
+
+
+class Guide(BaseModel):
+    """What to prepare for one role."""
+    id: str
+    title: str
+    group: str
+    blurb: str
+    questions: list[PrepQuestion]
+    behavioral: list[PrepQuestion]
+    hr: list[PrepQuestion]
 
 
 class InterviewerOut(BaseModel):
@@ -109,11 +133,20 @@ class Skill(BaseModel):
     latest: int | None = None
 
 
+class Found(BaseModel):
+    """What was in an answer: the facts its score comes from."""
+    answered: Literal["no", "partly", "yes"]
+    detail: Literal["none", "some", "specific"]
+    reason: bool
+    result: Literal["none", "vague", "measured"]
+
+
 class QuestionFeedback(BaseModel):
     question: str
     answer_summary: str
     feedback: str
     score: int | None
+    found: Found | None = None              # missing in reports from before it was kept
 
 
 class Filler(BaseModel):

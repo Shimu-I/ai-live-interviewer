@@ -4,7 +4,7 @@ import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router";
 import { ApiError } from "./api/client";
-import { AppShell, NotFound, RequireLogin } from "./components/Shell";
+import { AppShell, NotFound, OpenShell, RequireLogin } from "./components/Shell";
 import { Loading } from "./components/ui";
 import "./index.css";
 import { Landing } from "./pages/Landing";
@@ -14,6 +14,8 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Setup = lazy(() => import("./pages/Setup"));
 const Interview = lazy(() => import("./pages/Interview"));
 const Practice = lazy(() => import("./pages/Practice"));
+const PrepareList = lazy(() => import("./pages/Prepare").then((m) => ({ default: m.PrepareList })));
+const PrepareRole = lazy(() => import("./pages/Prepare").then((m) => ({ default: m.PrepareRole })));
 const ReportPage = lazy(() => import("./pages/Report"));
 
 const queries = new QueryClient({
@@ -35,6 +37,10 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/" element={<Landing />} />
               <Route path="/login" element={<Auth key="login" mode="login" />} />
               <Route path="/signup" element={<Auth key="signup" mode="signup" />} />
+              <Route element={<OpenShell />}>
+                <Route path="/prepare" element={<PrepareList />} />
+                <Route path="/prepare/:id" element={<PrepareRole />} />
+              </Route>
               <Route element={<RequireLogin />}>
                 <Route element={<AppShell />}>
                   <Route path="/dashboard" element={<Dashboard />} />
