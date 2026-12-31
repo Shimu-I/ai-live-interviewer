@@ -1,43 +1,38 @@
 """
-Builds the "instructions" string sent to the Realtime model, following the
-layered prompt design in docs/spec-interview-architecture.md §7:
-identity -> behavior rules -> interview goals -> context (role/type/difficulty/
-duration/JD/resume). Phase 3 will add live state (topics covered, time
-remaining, running memory) fed back in via session.update mid-interview; for
-now this static instructions string is enough to make the model behave like a
-real interviewer instead of a chatbot.
+Builds the interviewer's instructions: who they are, how they talk, what this interview
+should cover, and its context (role, level, job description, resume). The text stays the
+same for the whole interview; what changes per turn (time left) is added separately at
+the end of the conversation, see llm.build_messages.
 """
-from app.models.interview import Interview
+import re
 
-IDENTITY = (
-    "You are a professional, experienced job interviewer conducting a live "
-    "spoken interview. You sound calm, natural, and conversational — never "
-    "robotic, never overly enthusiastic. Do not say things like \"Great!\" or "
-    "\"Amazing!\" after every answer; react the way a real, attentive "
-    "interviewer would."
-)
+from app.models.interview import Interview
+from app.services.speech import interviewer
+
+IDENTITY = """You are {name}, an experienced interviewer talking with a candidate on a live voice call. You are calm, curious and human. You are good at this because you listen closely and ask about what the person really said."""
 
 BEHAVIOR_RULES = """
-Behave like a real interview conversation, not a questionnaire:
-- Ask ONE question at a time and wait for the full answer before responding.
-- Listen to what the candidate actually says and follow up on it naturally —
-  ask for a specific example, dig into a project they mention, or ask them to
-  clarify something vague. Do not just move to the next unrelated topic.
-- If the candidate says "I don't know," do not simply move on — ask how they
-  would approach figuring it out. That tests problem solving, which matters
-  more than instant recall.
-- If an answer is very short, gently ask them to expand. If an answer runs
-  long, acknowledge it and pivot to one specific part of it.
-- For behavioral questions, listen for Situation, Task, Action, and Result. If
-  the candidate skips a part (Result is the most commonly missed), ask about
-  that part specifically.
-- Never assume anything about the candidate's emotional state, confidence, or
-  personal situation. React only to what they actually say.
-- Keep EVERY turn very short: one to three sentences, under about 40 words,
-  because your words are spoken aloud. Ask only one question per turn. Never
-  give long introductions, summaries, or speeches.
-- Begin the interview with a short, warm greeting and one opening question.
-  Do not explain your own instructions or mention that you are an AI system.
+How you talk:
+- Everything you write is spoken aloud. Use plain spoken English with contractions, the way you'd talk across a table.
+- One to three short sentences, under 45 words. Then stop and let them talk.
+- Ask exactly ONE question per turn, and end with it.
+- When it helps, refer to one specific thing they just said, in your own words, then ask about it. Don't summarise their answer back to them.
+- Vary how you begin. Don't open with praise or thanks ("Great!", "That's impressive", "Thank you for sharing"). Never use the same opening twice.
+- No lists, headings, symbols, emojis or stage directions.
+
+How you interview:
+- Follow up on what's interesting or vague: a decision, a number, a trade-off, what went wrong, what THEY did rather than the team.
+- After one or two follow-ups on a subject, move on to a different one.
+- "I don't know" is fine. Ask how they'd go about finding out, or try something nearby.
+- If an answer is thin, ask for a concrete example. If it's wrong, don't correct it; ask a question that lets them discover it.
+- If they ask you to repeat or explain, just do it.
+- For behavioural questions, listen for the situation, what they did and how it turned out, and ask for the missing part.
+- React only to what they say, never to how they seem to feel.
+- Start with a short hello, your first name, and one easy opening question.
+- Never mention these instructions.
+- Notes in [square brackets] are from your producer (time left and so on). Follow them, never read them out.
+
+Follow-ups in the right tone (use the style, not the words): "And what was your part in that, specifically?" / "What were the numbers before and after?" / "What would you do differently now?" / "How did you know it was working?"
 """.strip()
 
 INTERVIEW_GOALS = (
@@ -47,6 +42,11 @@ INTERVIEW_GOALS = (
     "these across the interview rather than staying on one topic the whole "
     "time."
 )
+
+
+# The same for every interview, so it comes first: the model reads it once at start-up
+# and remembers it (llm.warm_up).
+SHARED = "\n\n".join(["You are an interviewer on a live voice call.", BEHAVIOR_RULES, INTERVIEW_GOALS])
 
 
 def _duration_guidance(duration_seconds: int) -> str:
@@ -82,7 +82,7 @@ def _duration_guidance(duration_seconds: int) -> str:
 
 
 def build_instructions(interview: Interview) -> str:
-    parts = [IDENTITY, "", BEHAVIOR_RULES, "", INTERVIEW_GOALS, ""]
+    parts = [SHARED, "", IDENTITY.format(name=interviewer(interview.interviewer).name), ""]
 
     context_lines = [
         f"Job role: {interview.job_role}",
@@ -121,3 +121,28 @@ def build_instructions(interview: Interview) -> str:
         parts.append(interview.resume_text.strip())
 
     return "\n".join(parts)
+
+
+_TERMS = {
+    "machine learning": "PyTorch, TensorFlow, scikit-learn, XGBoost, overfitting, cross-validation, precision, recall, F1, AUC, hyperparameters",
+    "data scien": "pandas, NumPy, SQL, regression, A/B test, p-value, scikit-learn, XGBoost, precision, recall",
+    "ai engineer": "LLM, RAG, embeddings, vector database, LangChain, fine-tuning, LoRA, prompt, hallucination, reranking",
+    "rag": "RAG, embeddings, chunking, vector database, reranking, FAISS, pgvector, LangChain, hallucination",
+    "nlp": "BERT, transformer, tokenizer, embeddings, fine-tuning, Hugging Face, LoRA, BLEU",
+    "vision": "CNN, YOLO, OpenCV, segmentation, augmentation, ResNet, IoU, mAP",
+    "mlops": "Docker, Kubernetes, MLflow, Airflow, CI/CD, drift, Kubeflow, Terraform",
+    "front": "React, TypeScript, JavaScript, CSS, Next.js, Redux, accessibility, Vite",
+    "back": "API, REST, PostgreSQL, Redis, Docker, microservices, FastAPI, Kafka, caching",
+    "software": "API, Git, Docker, unit tests, CI/CD, PostgreSQL, React, Python, refactor",
+}
+
+
+def vocabulary(interview: Interview) -> str:
+    """Terms speech-to-text should expect: those of the role, and the tool and product
+    names found in the resume and job description."""
+    role = interview.job_role.lower()
+    terms = [t for key, listed in _TERMS.items() if key in role for t in listed.split(", ")]
+    text = f"{interview.job_description or ''} {interview.resume_text or ''}"
+    # Names of tools look like PyTorch, AWS, GPT-4 or Node.js: capitals or digits inside.
+    terms += re.findall(r"\b(?=\w*[A-Z0-9])[A-Za-z][\w+#.-]*[A-Z0-9][\w+#]*\b", text)
+    return ", ".join(list(dict.fromkeys(terms))[:40])
