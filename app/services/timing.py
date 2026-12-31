@@ -47,4 +47,4 @@ def time_note(remaining: int, duration_seconds: int) -> str:
         return TIME_UP_NOTE
     if is_wrap_up(remaining, duration_seconds):
         return WRAP_NOTE.format(left=format_remaining(remaining))
-    return f"Time remaining in this interview: about {format_remaining(remaining)}. Pace your questions accordingly."
+    return f"{format_remaining(remaining)} left."
