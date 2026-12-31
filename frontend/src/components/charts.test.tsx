@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { expect, it } from "vitest";
 import { ActivityChart, ScoreChart, SkillRadar } from "./charts";
 
@@ -9,9 +10,9 @@ it("shows a day's details when it gets the focus", () => {
 });
 
 it("draws one single score without breaking", () => {
-  render(<ScoreChart points={[{ id: "a", score: 60, date: "30 Dec", role: "Data Scientist" }] as never} />);
+  render(<MemoryRouter><ScoreChart points={[{ id: "a", score: 60, date: "30 Dec", role: "Data Scientist" }] as never} /></MemoryRouter>);
   expect(document.body.innerHTML).not.toContain("NaN");
-  expect(screen.getByRole("button", { name: /Data Scientist: 60/ })).toBeTruthy();
+  expect(screen.getByRole("link", { name: /Data Scientist: 60/ }).getAttribute("href")).toBe("/interviews/a/report");
 });
 
 it("names every skill and hides the latest shape until there is one", () => {

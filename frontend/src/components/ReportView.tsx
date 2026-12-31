@@ -6,6 +6,7 @@ import { api } from "../api/client";
 import type { Message, Report } from "../api/types";
 import { clock } from "../voice/words";
 import { Ring, SkillBars } from "./charts";
+import { Confetti } from "./Confetti";
 import { Robot } from "./Robot";
 import { Button, ButtonLink, Card, Loading, Notice, Score, scoreWord } from "./ui";
 
@@ -73,12 +74,16 @@ function Fact({ value, label }: { value: ReactNode; label: string }) {
 
 function Verdict({ r }: { r: Report }) {
   const s = r.speaking;
+  const history = useQuery({ queryKey: ["dashboard", "all"], queryFn: () => api.dashboard("all") }).data?.scores ?? [];
+  const others = history.filter((h) => h.id !== r.interview.id).map((h) => h.score);
+  const best = r.score !== null && history.at(-1)?.id === r.interview.id && others.length > 0 && r.score > Math.max(...others);
   return (
     <>
-      <section className="print-whole flex flex-col items-center gap-7 rounded-card bg-[#0a4f38] p-6 text-white sm:flex-row sm:p-8">
+      <section className="print-whole relative flex flex-col items-center gap-7 rounded-card bg-[#0a4f38] p-6 text-white sm:flex-row sm:p-8">
+        {best && <Confetti />}
         {r.score !== null && <Ring score={r.score} />}
         <div className="min-w-0 flex-1 max-sm:text-center">
-          {r.score !== null && <h2 className="text-2xl font-extrabold">{scoreWord(r.score)}</h2>}
+          {r.score !== null && <h2 className="text-2xl font-extrabold">{scoreWord(r.score)}{best && <span className="ml-3 inline-block rounded-full bg-mint px-3 py-1 align-middle text-sm font-bold text-[#04190f]">Your best so far</span>}</h2>}
           <p className="mt-2 text-white/90">{r.summary}</p>
           <dl className="mt-5 flex flex-wrap gap-x-9 gap-y-3 max-sm:justify-center">
             <Fact value={clock(r.interview.actual_seconds ?? 0)} label="minutes" />
