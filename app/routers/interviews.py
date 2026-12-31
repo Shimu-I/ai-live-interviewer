@@ -1,5 +1,3 @@
-from datetime import timedelta
-
 from fastapi import APIRouter, BackgroundTasks, Depends, Request, Form, HTTPException
 from fastapi.responses import RedirectResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
@@ -7,6 +5,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
+from app.api.interviews import check_daily_limit
 from app.clock import utcnow
 from app.config import settings
 from app.database import get_db
@@ -18,21 +17,6 @@ from app.services.evaluation import ensure_pending_evaluation, run_evaluation
 
 router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
-
-
-def check_daily_limit(db: Session, user: User) -> None:
-    """At most N new interviews in any 24 hours, so one account can't tie up the AI."""
-    since = utcnow() - timedelta(hours=24)
-    recent = (
-        db.query(func.count(Interview.id))
-        .filter(Interview.user_id == user.id, Interview.created_at >= since)
-        .scalar()
-    )
-    if recent >= settings.max_daily_interviews_per_user:
-        raise HTTPException(
-            status_code=429,
-            detail=f"You've reached today's limit of {settings.max_daily_interviews_per_user} interviews. Try again tomorrow.",
-        )
 
 
 @router.post("/interviews")
