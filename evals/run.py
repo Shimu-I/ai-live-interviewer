@@ -52,16 +52,23 @@ def check_reply(text, answer, context, earlier):
 async def hold_interview(case):
     from app.database import SessionLocal
     from app.models import Interview, User
+    from app.services import focus
+    from app.services.evaluation import ask_json
     from app.services.speech import Speech
     from app.voice.director import make_plan
     from app.voice.session import LiveInterview
 
+    own = []
+    for kind, text in (("job", case.get("job")), ("resume", case["resume"])) if case.get("job") else ():
+        own += focus.read_topics(kind, ask_json(focus.build_messages(kind, case["role"], text), focus.reply_schema(kind), 400, 0.0), text)
+        print(f"  from the {kind}: {', '.join(t['topic'] for t in own if t['source'] == kind)}")
     with SessionLocal() as db:
         user = User(email=f"{time.time()}@evals.test", hashed_password="x")
         db.add(user)
         db.flush()
         interview = Interview(user_id=user.id, job_role=case["role"], experience_level="Junior", duration=900, interviewer="maya",
-                              resume_text=case["resume"], topics_remaining=make_plan(case["role"], "MIXED", 900), topics_completed=[])
+                              resume_text=case["resume"], job_description=case.get("job"), candidate_profile={"focus": own},
+                              topics_remaining=make_plan(case["role"], "MIXED", 900, own), topics_completed=[])
         db.add(interview)
         db.commit()
         iid = interview.id
@@ -95,7 +102,7 @@ async def hold_interview(case):
             await asyncio.wait_for(listening.wait(), 120)
             text = " ".join(now)
             turns.append({"answer": answer, "reply": text, "seconds": round(time.monotonic() - began, 1),
-                          "rules": check_reply(text, answer, f"{topic[0]} {case['resume']} {' '.join(case['answers'])}", earlier)})
+                          "rules": check_reply(text, answer, f"{topic[0]} {case['resume']} {case.get('job', '')} {' '.join(case['answers'])}", earlier)})
             print(f"  {turns[-1]['seconds']:5.1f}s  {text}")
             for rule, ok in turns[-1]["rules"].items():
                 if not ok:

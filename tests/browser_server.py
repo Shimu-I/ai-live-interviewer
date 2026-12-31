@@ -65,7 +65,15 @@ async def prime(*_):
     pass
 
 
-def call_model(_messages, form="json", *_):
+def call_model(messages, form="json", *_):
+    """The shape that is asked for says which job this is."""
+    wanted = {} if form == "json" else form["properties"]
+    if "plans" in wanted:
+        return json.dumps({"plans": [{"step1": ["the support team"], "step2": ["customer calls", "gradient boosting"], "step3": ["easy to explain"],
+                                      "step4": ["customers who stayed"]}] * wanted["plans"]["minItems"]})
+    if "topics" in wanted:
+        lines = [line for line in messages[-1]["content"].splitlines() if len(line.split()) > 3]
+        return json.dumps({"topics": [{"topic": " ".join(line.split()[:4]).lower(), "quote": line} for line in lines[:3]]})
     return json.dumps(REPORT if form == "json" else COACHING)
 
 
