@@ -14,7 +14,7 @@ test("from signing up to a report, by voice", async ({ page }) => {
   await page.getByLabel("Password").fill("long enough");
   await page.getByRole("button", { name: "Create account" }).click();
 
-  await page.getByRole("button", { name: "Data Scientist" }).click();
+  await expect(page.getByRole("button", { name: "Data Scientist" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: /Continue/ }).click();
   await page.getByRole("button", { name: "Test my microphone" }).click();
   await expect(page.getByText("The bars should move")).toBeVisible();

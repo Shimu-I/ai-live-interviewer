@@ -6,7 +6,8 @@ import { api } from "../api/client";
 import type { Attempt, PracticeQuestionOut } from "../api/types";
 import { Meter } from "../components/Meter";
 import { Robot } from "../components/Robot";
-import { Button, ButtonLink, Card, Confirm, Loading, motion, Notice, Score } from "../components/ui";
+import { Banner, EmptyStage, Progress } from "../components/Stage";
+import { Button, ButtonLink, Card, Confirm, Loading, motion, Notice, Tabs, Score } from "../components/ui";
 import { useTitle } from "../lib/hooks";
 import { Mic } from "../voice/mic";
 import { clock } from "../voice/words";
@@ -34,16 +35,10 @@ export default function Practice() {
   if (!all.length) return <Empty />;
   return (
     <div>
-      <h1 className={`mb-5 text-3xl font-extrabold ${open ? "max-lg:hidden" : ""}`}>Practice</h1>
+      <Banner title="Practice" text="Say an answer again until it's strong." className={`mb-6 ${open ? "max-lg:hidden" : ""}`}><Progress done={all.filter(VIEWS.find((v) => v.key === "done")!.has).length} of={all.length} words="strong" /></Banner>
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
         <section aria-label="Questions" className={open ? "max-lg:hidden" : ""}>
-          <div role="group" aria-label="Show" className="mb-3 flex gap-2">
-            {VIEWS.map((v) => (
-              <button key={v.key} type="button" aria-pressed={view === v.key} onClick={() => setView(v.key)} className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${view === v.key ? "border-brand bg-brand text-on-brand" : "border-line bg-surface hover:border-brand"}`}>
-                {v.label} <span className="tabular-nums opacity-75">{all.filter(v.has).length}</span>
-              </button>
-            ))}
-          </div>
+          <Tabs label="Show" className="mb-3" value={view} onChange={setView} options={VIEWS.map((v) => ({ value: v.key, label: <>{v.label} <span className="tabular-nums opacity-75">{all.filter(v.has).length}</span></> }))} />
           <ul className="grid gap-2.5">
             {shown.map((q) => (
               <li key={q.id}>
@@ -59,7 +54,7 @@ export default function Practice() {
         </section>
         {open ? <Question key={open.id} q={open} /> : (
           <div className="hidden rounded-card border border-dashed border-line p-12 text-center lg:block">
-            <Robot mood="happy" className="mx-auto w-40" />
+            <span className="mx-auto grid size-20 place-items-center rounded-3xl bg-tint text-brand-strong"><MicIcon className="size-9" aria-hidden="true" /></span>
             <p className="mt-4 text-muted">Pick a question and answer it out loud.</p>
           </div>
         )}
@@ -70,13 +65,10 @@ export default function Practice() {
 
 function Empty() {
   return (
-    <div className="mx-auto grid max-w-lg justify-items-center py-10 text-center">
-      <Robot mood="happy" className="w-52" />
-      <h1 className="mt-6 text-3xl font-extrabold">Nothing to practise yet</h1>
-      <p className="mt-2 text-muted">After an interview, the questions you struggled with are saved here so you can try them again.</p>
-      <ButtonLink to="/setup" size="lg" className="mt-6">Start an interview</ButtonLink>
-      <div className="mt-2 w-full"><AddQuestion /></div>
-    </div>
+    <EmptyStage title="Nothing to practise yet" text="After an interview, the questions you struggled with are saved here so you can try them again.">
+      <ButtonLink to="/setup" size="lg">Start an interview</ButtonLink>
+      <AddQuestion />
+    </EmptyStage>
   );
 }
 

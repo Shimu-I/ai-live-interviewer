@@ -1,11 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
-import { lazy, StrictMode, Suspense } from "react";
+import { lazy, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router";
 import { ApiError } from "./api/client";
-import { AppShell, NotFound, OpenShell, RequireLogin } from "./components/Shell";
-import { Loading } from "./components/ui";
+import { NotFound, Page, RequireLogin, Shell } from "./components/Shell";
 import "./index.css";
 import { Landing } from "./pages/Landing";
 
@@ -32,17 +31,17 @@ createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={queries}>
       <MotionConfig reducedMotion="user">
         <BrowserRouter>
-          <Suspense fallback={<Loading />}>
-            <Routes>
+          <Routes>
+            <Route element={<Shell />}>
               <Route path="/" element={<Landing />} />
               <Route path="/login" element={<Auth key="login" mode="login" />} />
               <Route path="/signup" element={<Auth key="signup" mode="signup" />} />
-              <Route element={<OpenShell />}>
+              <Route element={<Page />}>
                 <Route path="/prepare" element={<PrepareList />} />
                 <Route path="/prepare/:id" element={<PrepareRole />} />
               </Route>
               <Route element={<RequireLogin />}>
-                <Route element={<AppShell />}>
+                <Route element={<Page />}>
                   <Route path="/dashboard" element={<Dashboard />} />
                   <Route path="/setup" element={<Setup />} />
                   <Route path="/practice" element={<Practice />} />
@@ -54,8 +53,8 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="/interviews/:id/live" element={<ToInterview />} />
               </Route>
               <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
+            </Route>
+          </Routes>
         </BrowserRouter>
       </MotionConfig>
     </QueryClientProvider>

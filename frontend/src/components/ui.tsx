@@ -32,8 +32,8 @@ export function Card({ title, icon, aside, className = "", children }: { title?:
     <section className={`print-whole rounded-card border border-line bg-surface p-5 shadow-card sm:p-6 ${className}`}>
       {title && (
         <header className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-          {icon && <span className="grid size-8 place-items-center rounded-xl bg-tint text-brand-strong [&_svg]:size-4.5">{icon}</span>}
-          <h2 className="text-lg font-bold">{title}</h2>
+          {icon && <span className="grid size-10 place-items-center rounded-xl bg-tint text-brand-strong [&_svg]:size-5">{icon}</span>}
+          <h2 className="text-xl font-extrabold">{title}</h2>
           {aside && <div className="ml-auto text-sm text-muted">{aside}</div>}
         </header>
       )}
@@ -52,23 +52,12 @@ export function Field({ label, hint, className = "", ...rest }: { label: string;
   );
 }
 
-/** One choice out of a few, as real radio buttons so the keyboard and screen readers work. */
-export function Choice<T extends string | number>({ name, value, options, onChange, legend }: {
-  name: string; legend: string; value: T; options: { value: T; label: string; hint?: string }[]; onChange: (v: T) => void;
-}) {
+/** Shows one part of a page out of a few. */
+export function Tabs<T extends string>({ label, value, options, onChange, className = "" }: { label: string; value: T; options: { value: T; label: ReactNode }[]; onChange: (v: T) => void; className?: string }) {
   return (
-    <fieldset>
-      <legend className="mb-2 text-sm font-semibold">{legend}</legend>
-      <div className="flex flex-wrap gap-2">
-        {options.map((o) => (
-          <label key={String(o.value)} className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold transition hover:border-brand has-checked:border-brand has-checked:bg-brand has-checked:text-on-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand">
-            <input type="radio" name={name} className="sr-only" checked={value === o.value} onChange={() => onChange(o.value)} />
-            {o.label}
-          </label>
-        ))}
-      </div>
-      {options.find((o) => o.value === value)?.hint && <p className="mt-2 text-sm text-muted">{options.find((o) => o.value === value)?.hint}</p>}
-    </fieldset>
+    <div role="group" aria-label={label} className={`flex w-fit max-w-full flex-wrap gap-1 rounded-3xl border border-line bg-surface p-1 ${className}`}>
+      {options.map((o) => <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)} className={`flex-1 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap transition ${value === o.value ? "bg-brand text-on-brand" : "text-muted hover:bg-tint hover:text-ink"}`}>{o.label}</button>)}
+    </div>
   );
 }
 

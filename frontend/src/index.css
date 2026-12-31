@@ -25,8 +25,6 @@
   --chart-2: #7a5cd6;
   --chart-fair: #c07f0e;
   --chart-weak: #cf4840;
-  --stage-from: #0c7a55;
-  --stage-to: #bfeed8;
   --shadow: 0 1px 2px rgb(6 60 40 / 0.05), 0 10px 30px -14px rgb(6 60 40 / 0.18);
 }
 [data-theme="dark"] {
@@ -50,8 +48,6 @@
   --chart-2: #8f7be8;
   --chart-fair: #f2bd5c;
   --chart-weak: #ff9c93;
-  --stage-from: #0c4a35;
-  --stage-to: #11271f;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 34px -16px rgb(0 0 0 / 0.6);
 }
 
@@ -81,7 +77,10 @@
 }
 
 @layer base {
-  html { scroll-behavior: smooth; }
+  /* Everything is measured in rem, so this makes the whole app grow with a large screen:
+     the normal size up to 1280 px wide, a quarter larger at 1920. Height counts as well, so a
+     low window doesn't get a page that is too tall for it. */
+  html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; font-size: clamp(100%, 50% + min(0.625vw, 1.35vh), 150%); }
   body { @apply bg-page font-sans text-ink antialiased; word-spacing: 0.06em; min-height: 100dvh; }
   h1, h2, h3 { text-wrap: balance; }
   h1 { letter-spacing: -0.025em; }
@@ -99,8 +98,19 @@
 @page { margin: 14mm; }
 @media print {
   :root, [data-theme="dark"] { color-scheme: light; --page: #fff; --surface: #fff; --ink: #0e241b; --muted: #4c665a; --line: #cfe0d7; --brand: #0b7a54; --tint: #e6f5ed; --sunken: #f1f8f4; --shadow: none; --chart-1: #0b8a5f; --chart-fair: #c07f0e; --chart-weak: #cf4840; --on-brand: #fff; --bad: #b3302b; --warn: #8f5a00; }
+  html { font-size: 100%; }
   .no-print { display: none !important; }
   .print-whole { break-inside: avoid; }
   * { print-color-adjust: exact; }
 }
 @keyframes slide { 0% { translate: -110% 0; } 100% { translate: 330% 0; } }
+
+/* The start page's stage. --x and --y are where the pointer is, from -0.5 to 0.5. */
+.hero-glow { translate: calc(var(--x, 0) * -4rem) calc(var(--y, 0) * -4rem); transition: translate 0.6s ease-out; animation: drift 16s ease-in-out infinite alternate; }
+.hero-lean { translate: calc(var(--x, 0) * 1.4rem) calc(var(--y, 0) * 1rem); transition: translate 0.4s ease-out; }
+.hero-float { animation: float 5.5s ease-in-out infinite; }
+.hero-ring { animation: ring 4.8s ease-out infinite; }
+@keyframes drift { to { transform: translate(5rem, 3rem) scale(1.2); } }
+@keyframes float { 50% { transform: translateY(-0.6rem); } }
+@keyframes ring { from { transform: scale(0.75); opacity: 0.75; } to { transform: scale(1.75); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hero-glow, .hero-lean { translate: none; } }

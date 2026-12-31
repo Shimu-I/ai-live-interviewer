@@ -7,7 +7,8 @@ import type { InterviewOut } from "../api/types";
 import { ReportView } from "../components/ReportView";
 import { Meter } from "../components/Meter";
 import { Robot, type Mood } from "../components/Robot";
-import { NAV, SiteHeader } from "../components/Shell";
+import { LOG_OUT, setAskFirst, useLogOut } from "../components/Shell";
+import { Stage } from "../components/Stage";
 import { AnimatePresence, Button, ButtonLink, Confirm, Loading, motion, Notice } from "../components/ui";
 import { useTitle } from "../lib/hooks";
 import { LiveInterview, type LiveState, type Phase } from "../voice/live";
@@ -62,11 +63,16 @@ function Conversation({ live, interview }: { live: LiveInterview; interview: Int
     return () => removeEventListener("beforeunload", warn);
   }, [joined, ended]);
 
-  const leave = (to: string) => {
-    const running = ["listening", "speaking", "thinking"].includes(s.phase);
-    if (running) live.pause();
-    setLeaving({ to, paused: running });
-  };
+  const logOut = useLogOut();
+  useEffect(() => {
+    if (!joined || ended) return;
+    setAskFirst((to) => {
+      const running = ["listening", "speaking", "thinking"].includes(live.snapshot().phase);
+      if (running) live.pause();
+      setLeaving({ to, paused: running });
+    });
+    return () => setAskFirst(null);
+  }, [joined, ended, live]);
   const stay = () => {
     if (leaving?.paused) live.resume();
     setLeaving(null);
@@ -75,8 +81,7 @@ function Conversation({ live, interview }: { live: LiveInterview; interview: Int
   if (s.ended) {
     const words = { COMPLETED: "That's a wrap", QUIT: "Interview ended early", TIME_EXPIRED: "That's all the time we had" }[s.ended.status];
     return (
-      <div className="mx-auto max-w-5xl px-4 pb-16">
-        <SiteHeader className="px-0!" />
+      <div className="mx-auto max-w-7xl px-4 pt-4 pb-12 lg:px-6">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-6 flex flex-wrap items-end justify-between gap-4 pt-4">
           <div><h1 className="text-3xl font-extrabold">{words}</h1><p className="mt-1 text-muted">You talked with {name} for {clock(s.ended.seconds)}.</p></div>
           <div className="flex gap-2"><ButtonLink to="/dashboard" look="quiet">Dashboard</ButtonLink><ButtonLink to={`/setup?role=${encodeURIComponent(interview.job_role)}`}>Another one</ButtonLink></div>
@@ -88,13 +93,8 @@ function Conversation({ live, interview }: { live: LiveInterview; interview: Int
   if (!joined) return <Lobby live={live} s={s} interview={interview} onJoin={() => setJoined(true)} />;
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[88rem] flex-col gap-4 p-3 sm:p-5 lg:h-dvh">
-      <header className="flex items-center gap-3 rounded-card border border-line bg-surface px-3 py-3 shadow-card sm:gap-4 sm:px-4">
-        <nav aria-label="Main" className="flex gap-1 border-line sm:border-r sm:pr-3">
-          {NAV.map((n, i) => (
-            <button key={n.to} type="button" aria-label={n.label} title={n.label} onClick={() => leave(n.to)} className={`flex h-10 items-center gap-2 rounded-full px-2.5 text-sm font-semibold text-muted transition hover:bg-tint hover:text-ink [&_svg]:size-4.5 ${i ? "max-md:hidden" : ""}`}>{n.icon}{i === 0 && <span className="max-xl:hidden">{n.label}</span>}</button>
-          ))}
-        </nav>
+    <div className="mx-auto flex max-w-7xl flex-col gap-4 p-3 sm:p-4 lg:h-[calc(100dvh-4.1rem)] lg:px-6">
+      <div className="flex items-center gap-3 rounded-card border border-line bg-surface px-3 py-3 shadow-card max-lg:sticky max-lg:top-18 max-lg:z-20 sm:gap-4 sm:px-4">
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-bold">{interview.job_role}</h1>
           <p className="truncate text-sm text-muted">{s.topic ? `Talking about ${s.topic.replace(/\btheir\b/g, "your")}` : `With ${name}`}</p>
@@ -106,14 +106,14 @@ function Conversation({ live, interview }: { live: LiveInterview; interview: Int
         )}
         <Timer live={live} />
         <Button look="danger" size="sm" onClick={() => setAsking(true)}><Square className="size-3.5 fill-current" />End</Button>
-      </header>
+      </div>
 
       <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[1.35fr_1fr]">
-        <Stage live={live} s={s} name={name} />
+        <Talking live={live} s={s} name={name} who={interview.interviewer.id} />
         <TranscriptPanel s={s} name={name} />
       </div>
       <Confirm open={asking} title="End the interview?" yes="End it" danger onYes={() => { setAsking(false); live.end(); }} onNo={() => setAsking(false)}>Your report will be written from what you've said so far.</Confirm>
-      <Confirm open={leaving !== null} title="Leave the interview?" yes="Leave" onYes={() => void go(leaving?.to ?? "/dashboard")} onNo={stay}>It's paused and will be kept. Continue it from your dashboard whenever you like.</Confirm>
+      <Confirm open={leaving !== null} title="Leave the interview?" yes="Leave" onYes={() => void (leaving?.to === LOG_OUT ? logOut() : go(leaving?.to ?? "/dashboard"))} onNo={stay}>It's paused and will be kept. Continue it from your dashboard whenever you like.</Confirm>
     </div>
   );
 }
@@ -156,16 +156,15 @@ function Lobby({ live, s, interview, onJoin }: { live: LiveInterview; s: LiveSta
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-4xl flex-col px-4">
-      <SiteHeader className="w-full px-0!" />
-      <main className="grid flex-1 content-center gap-8 pb-16 md:grid-cols-2 md:items-center">
-        <div className="text-center">
-          <Robot mood={MOOD[s.phase]} className="mx-auto w-64 sm:w-72" />
+    <div className="mx-auto max-w-6xl px-4">
+      <div className="grid min-h-[calc(100dvh-4rem)] content-center gap-8 py-8 md:grid-cols-2 md:items-center">
+        <Stage className="grid h-full place-content-center px-6 py-10 text-center">
+          <Robot who={interview.interviewer.id} mood={MOOD[s.phase]} className="hero-float mx-auto w-52 sm:w-72" />
           <h1 className="mt-6 text-3xl font-extrabold">{again ? `${interview.interviewer.name} is waiting for you` : `Meet ${interview.interviewer.name}`}</h1>
-          <p className="mt-1 text-muted">{interview.job_role}, {Math.round(interview.seconds / 60)} minutes</p>
-        </div>
+          <p className="mt-1 text-lg text-white/85">{interview.job_role}, {Math.round(interview.seconds / 60)} minutes</p>
+        </Stage>
         <div className="grid gap-4 rounded-card border border-line bg-surface p-6 shadow-card">
-          <h2 className="text-lg font-bold">Before you start</h2>
+          <h2 className="text-xl font-extrabold">Before you start</h2>
           <ul className="grid gap-2.5 text-muted">
             {["Just talk. You don't press anything to answer.", "Take your time. Pausing to think is fine.", "You can interrupt, or ask to hear a question again.", "Headphones work best."].map((t) => (
               <li key={t} className="flex gap-2.5"><Check className="mt-0.5 size-4.5 shrink-0 text-brand" aria-hidden="true" />{t}</li>
@@ -188,7 +187,7 @@ function Lobby({ live, s, interview, onJoin }: { live: LiveInterview; s: LiveSta
           <Button size="lg" disabled={!ready} busy={!ready && !s.error} onClick={() => void join(false)}>{ready ? (again ? "Continue" : "Begin the interview") : s.error ? "Not available" : `${interview.interviewer.name} is getting ready`}</Button>
           <button type="button" disabled={!ready} onClick={() => void join(true)} className="text-sm font-semibold text-muted underline underline-offset-4 hover:text-ink disabled:opacity-50">I can't talk right now, let me type</button>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
@@ -206,7 +205,7 @@ function status(s: LiveState, name: string): string {
   return s.hearing ? "Listening" : s.caption ? "Take your time" : "Your turn, just talk";
 }
 
-function Stage({ live, s, name }: { live: LiveInterview; s: LiveState; name: string }) {
+function Talking({ live, s, name, who }: { live: LiveInterview; s: LiveState; name: string; who: string }) {
   const [settings, setSettings] = useState(false);
   const question = s.lines.findLast((l) => l.who === "AI")?.text ?? "";
   const mine = s.phase === "listening";
@@ -248,16 +247,17 @@ function Stage({ live, s, name }: { live: LiveInterview; s: LiveState; name: str
     live.setTyping(!s.typing);
   };
   return (
-    <section aria-label="Interviewer" className="relative flex min-h-[34rem] flex-col items-center overflow-hidden rounded-card border border-line bg-linear-to-b/oklch from-[var(--stage-from)] via-[var(--stage-to)] via-55% to-surface p-4 shadow-card sm:p-6 lg:min-h-0">
+    <Stage label="Interviewer" className="flex min-h-[34rem] flex-col items-center overflow-x-hidden p-4 sm:p-6 lg:min-h-0 lg:overflow-y-auto">
       <div role="status" className="self-start rounded-full bg-surface px-3.5 py-1.5 text-sm font-semibold shadow-card">
         <i className={`mr-2 inline-block size-2.5 rounded-full ${mine ? "bg-brand" : s.phase === "speaking" ? "bg-chart-2" : "bg-warn"} ${s.hearing || s.phase === "speaking" ? "animate-pulse" : ""}`} />{status(s, name)}
       </div>
-      <div className="flex min-h-0 w-full flex-1 items-center justify-center gap-3 sm:gap-6">
+      {/* On a computer the robot takes the room that the question and the buttons leave. */}
+      <div className="flex w-full flex-1 items-center justify-center gap-3 sm:gap-6 lg:min-h-32 lg:[container-type:size]">
         <div className="w-20 sm:w-32"><Meter level={level} bars={12} className="h-20 bg-white/80" /></div>
-        <Robot mood={MOOD[s.phase]} level={live.player.level} className="w-44 shrink-0 sm:w-56 xl:w-80 [@media(max-height:760px)]:w-44" />
+        <Robot who={who} mood={MOOD[s.phase]} level={live.player.level} className="w-44 shrink-0 sm:w-56 lg:w-[min(24rem,98cqh,46cqw)]" />
         <div className="w-20 sm:w-32"><Meter level={level} bars={12} className="h-20 bg-white/80" /></div>
       </div>
-      <p className="mt-3 min-h-20 max-w-2xl text-center text-xl leading-snug font-semibold sm:text-2xl">{question}</p>
+      <p className="mt-3 min-h-20 max-w-2xl [@media(min-width:64rem)_and_(max-height:700px)]:min-h-8 text-center text-xl leading-snug font-semibold sm:text-2xl">{question}</p>
       <AnimatePresence>
         {s.basis && (
           <motion.p key={s.basis.text} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-2 line-clamp-2 flex max-w-xl items-start gap-2 text-sm text-muted">
@@ -291,7 +291,7 @@ function Stage({ live, s, name }: { live: LiveInterview; s: LiveState; name: str
         </p>
         </div>
       )}
-    </section>
+    </Stage>
   );
 }
 

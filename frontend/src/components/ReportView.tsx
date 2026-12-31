@@ -9,6 +9,7 @@ import { Ring, SkillRadar } from "./charts";
 import { Confetti } from "./Confetti";
 import { anchor, AnswerChart, FoundIn, LengthChart, SmallRing } from "./reportCharts";
 import { Robot } from "./Robot";
+import { Stage } from "./Stage";
 import { Button, ButtonLink, Card, Loading, Notice, scoreWord } from "./ui";
 
 /** Loads a report and, while it is still being written, waits for it. */
@@ -92,7 +93,7 @@ function Verdict({ r }: { r: Report }) {
   const best = r.score !== null && history.at(-1)?.id === r.interview.id && others.length > 0 && r.score > Math.max(...others);
   return (
     <>
-      <section className="print-whole relative flex flex-col items-center gap-7 rounded-card bg-[#0a4f38] p-6 text-white sm:flex-row sm:p-8">
+      <Stage className="flex flex-col items-center gap-7 p-6 sm:flex-row sm:p-8">
         {best && <Confetti />}
         {r.score !== null && <Ring score={r.score} />}
         <div className="min-w-0 flex-1 max-sm:text-center">
@@ -104,8 +105,8 @@ function Verdict({ r }: { r: Report }) {
             <Fact icon={<Text />} value={Math.round(s.avg_words_per_answer)} label="words per answer" />
           </dl>
         </div>
-        <Robot mood={(r.score ?? 0) >= 60 ? "happy" : "listening"} className="no-print hidden w-40 shrink-0 self-end lg:block" />
-      </section>
+        <Robot who={r.interview.interviewer.id} mood={(r.score ?? 0) >= 60 ? "happy" : "listening"} className="no-print hidden w-40 shrink-0 self-end lg:block" />
+      </Stage>
       {r.questions.length > 1 && (
         <Card title="How each answer went" icon={<BarChart3 />} aside="Pick a column to read about it"><AnswerChart questions={r.questions} /></Card>
       )}

@@ -4,11 +4,11 @@ import { useState, type KeyboardEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { api, ApiError } from "../api/client";
 import type { Guide, PrepQuestion } from "../api/types";
-import { Robot } from "../components/Robot";
 import { ROLE_ICONS } from "../components/roleIcons";
 import { NotFound } from "../components/Shell";
+import { Banner, Progress } from "../components/Stage";
 import { TOPIC_ICONS } from "../components/topicIcons";
-import { AnimatePresence, Appear, Button, ButtonLink, Card, Loading, motion, Notice } from "../components/ui";
+import { AnimatePresence, Appear, Button, ButtonLink, Card, Loading, motion, Notice, Tabs } from "../components/ui";
 import { useMe, useOptions, useTitle } from "../lib/hooks";
 import { usePrepared } from "../lib/prepared";
 
@@ -23,14 +23,8 @@ export function PrepareList() {
   if (options.isError) return <Notice>{options.error.message}</Notice>;
   const roles = options.data.roles;
   return (
-    <div className="mx-auto grid max-w-5xl gap-12">
-      <section className="flex items-center gap-8 overflow-hidden rounded-[2rem] bg-[#0a4f38] px-6 pt-8 text-white sm:px-10">
-        <div className="flex-1 pb-8">
-          <h1 className="text-3xl font-extrabold sm:text-4xl">Know what's coming</h1>
-          <p className="mt-3 max-w-md text-white/85">Real interview questions for {roles.length} jobs, each with a link to where it's published. Pick yours.</p>
-        </div>
-        <Robot mood="happy" className="w-52 shrink-0 max-sm:hidden" />
-      </section>
+    <div className="grid gap-12">
+      <Banner title="Know what's coming" text={`Real interview questions for ${roles.length} jobs, each with a link to where it's published. Pick yours.`} />
       {[...new Set(roles.map((r) => r.group))].map((g) => (
         <section key={g}>
           <h2 className="text-xl font-extrabold">{g}</h2>
@@ -85,7 +79,7 @@ function AnswerShape() {
 
 // ── one role ─────────────────────────────────────────────────────────────
 type Part = "job" | "you" | "fit";
-const PARTS: { id: Part; label: string }[] = [{ id: "job", label: "The job" }, { id: "you", label: "Your stories" }, { id: "fit", label: "You and them" }];
+const PARTS: { value: Part; label: string }[] = [{ value: "job", label: "The job" }, { value: "you", label: "Your stories" }, { value: "fit", label: "You and them" }];
 
 export function PrepareRole() {
   const id = useParams().id!;
@@ -108,24 +102,14 @@ function Role({ guide }: { guide: Guide }) {
   const setup = `/setup?role=${encodeURIComponent(guide.title)}`;
   const sources = [...new Map([...guide.questions, ...guide.behavioral, ...guide.hr].map((q) => [q.source.url, q.source])).values()];
   return (
-    <div className="mx-auto grid max-w-5xl gap-6">
+    <div className="grid gap-6">
       <Link to="/prepare" className="flex w-fit items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft className="size-4" aria-hidden="true" />All jobs</Link>
-      <section className="flex flex-wrap items-center gap-5 rounded-[2rem] bg-[#0a4f38] p-6 text-white sm:p-8">
-        <span className="grid size-18 shrink-0 place-items-center rounded-3xl bg-mint text-[#04190f]"><Icon className="size-9" aria-hidden="true" /></span>
-        <div className="min-w-52 flex-1">
-          <h1 className="text-3xl font-extrabold">{guide.title}</h1>
-          <p className="mt-1 text-white/85">{guide.blurb}</p>
-          <div className="mt-4 flex max-w-xs items-center gap-3">
-            <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/20"><motion.span className="block h-full rounded-full bg-mint" animate={{ width: `${(ready / guide.questions.length) * 100}%` }} /></span>
-            <span className="text-sm font-bold tabular-nums" role="status">{ready} of {guide.questions.length} ready</span>
-          </div>
-        </div>
-        <ButtonLink to={me ? setup : "/signup"} state={{ from: setup }} look="quiet" size="lg"><Mic className="size-4.5" />Practise this interview</ButtonLink>
-      </section>
+      <Banner
+        title={guide.title} text={guide.blurb} icon={<Icon aria-hidden="true" />} robot={false}
+        action={<ButtonLink to={me ? setup : "/signup"} state={{ from: setup }} size="lg"><Mic className="size-4.5" />Practise this interview</ButtonLink>}
+      ><Progress done={ready} of={guide.questions.length} words="ready" /></Banner>
 
-      <div role="group" aria-label="Kind of question" className="flex gap-1 rounded-full border border-line bg-surface p-1 sm:w-fit">
-        {PARTS.map((p) => <button key={p.id} type="button" aria-pressed={part === p.id} onClick={() => setPart(p.id)} className={`flex-1 rounded-full px-3 py-2 text-sm font-semibold whitespace-nowrap transition sm:px-6 ${part === p.id ? "bg-brand text-on-brand" : "text-muted hover:text-ink"}`}>{p.label}</button>)}
-      </div>
+      <Tabs label="Kind of question" value={part} options={PARTS} onChange={setPart} />
 
       <Deck key={part} questions={questions} ready={of(set)} toggle={(topic) => toggle(set, topic)} role={guide.title} back={`/prepare/${guide.id}`} />
 
