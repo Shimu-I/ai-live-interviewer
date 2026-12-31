@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 os.chdir(ROOT)  # templates and static files are loaded relative to the project root
 _TMP = tempfile.mkdtemp(prefix="ali-smoke-")
 os.environ["DATABASE_URL"] = f"sqlite:///{_TMP}/smoke.db"
-os.environ["JWT_SECRET"] = "smoke-test-secret"
+os.environ["JWT_SECRET"] = "smoke-test-secret-that-is-long-enough-for-hs256"
 
 from fastapi.testclient import TestClient  # noqa: E402  (imported after the environment is set)
 from app.main import app  # noqa: E402

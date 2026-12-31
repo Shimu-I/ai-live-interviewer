@@ -1,10 +1,10 @@
 import enum
 import uuid
-from datetime import datetime
 
 from sqlalchemy import Column, String, Integer, DateTime, ForeignKey, Enum, Text
 from sqlalchemy.orm import relationship
 
+from app.clock import utcnow
 from app.database import Base
 
 
@@ -31,6 +31,6 @@ class InterviewMessage(Base):
     # so the Practice Center can surface it later.
     needs_practice = Column(Integer, default=0)  # 0/1 boolean flag (SQLite-friendly)
 
-    timestamp = Column(DateTime, default=datetime.utcnow)
+    timestamp = Column(DateTime, default=utcnow)
 
     interview = relationship("Interview", back_populates="messages")

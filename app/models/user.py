@@ -1,9 +1,9 @@
 import uuid
-from datetime import datetime
 
 from sqlalchemy import Column, String, DateTime
 from sqlalchemy.orm import relationship
 
+from app.clock import utcnow
 from app.database import Base
 
 
@@ -18,6 +18,6 @@ class User(Base):
     email = Column(String, unique=True, index=True, nullable=False)
     hashed_password = Column(String, nullable=False)
     full_name = Column(String, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
     interviews = relationship("Interview", back_populates="user", cascade="all, delete-orphan")

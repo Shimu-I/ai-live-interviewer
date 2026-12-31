@@ -3,7 +3,16 @@ Central app configuration. Reads from environment variables / .env file.
 Keep every tunable (limits, secrets, model names) here — nothing hardcoded
 elsewhere in the app.
 """
-from pydantic_settings import BaseSettings
+import os
+import secrets
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+SECRET_FILE = PROJECT_ROOT / ".jwt_secret"
+# Values that have been published in this repository, so they protect nothing.
+PUBLIC_SECRETS = {"", "change-me", "change-me-in-production"}
 
 
 class Settings(BaseSettings):
@@ -15,7 +24,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./ai_live_interviewer.db"
 
     # Auth
-    jwt_secret: str = "change-me-in-production"
+    jwt_secret: str = ""  # empty = a private one is generated, see load_or_create_secret
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60 * 24 * 7  # 1 week
 
@@ -38,12 +47,29 @@ class Settings(BaseSettings):
     piper_voice: str = "en_US-lessac-medium"
 
     # Cost / usage limits
-    max_interview_duration_seconds: int = 1800
+    max_interview_duration_seconds: int = 7200
     max_daily_interviews_per_user: int = 10
 
-    class Config:
-        env_file = ".env"
-        extra = "ignore"  # unrecognized .env vars (leftovers from old edits) are ignored, not fatal
+    # Unrecognised .env entries (leftovers from old edits) are ignored, not fatal.
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+
+def load_or_create_secret(path: Path = SECRET_FILE) -> str:
+    """The key that signs login cookies. Anyone who knows it can log in as anyone, so
+    when none is configured we generate one and keep it in a git-ignored file."""
+    if path.is_file():
+        saved = path.read_text().strip()
+        if len(saved) >= 32:
+            return saved
+    secret = secrets.token_urlsafe(48)
+    path.write_text(secret + "\n")
+    try:
+        os.chmod(path, 0o600)
+    except OSError:
+        pass  # NTFS and similar drives have no Unix permissions
+    return secret
 
 
 settings = Settings()
+if settings.jwt_secret.strip() in PUBLIC_SECRETS:
+    settings.jwt_secret = load_or_create_secret()

@@ -7,10 +7,10 @@ report page and feeds the user's dashboard analytics.
 """
 import logging
 import threading
-from datetime import datetime
 
 import httpx
 
+from app.clock import utcnow
 from app.config import settings
 from app.database import SessionLocal
 from app.models.interview import Interview
@@ -118,7 +118,7 @@ def _evaluate(db, interview_id: str) -> None:
     ev.improvement_tips = result["improvement_tips"]
     ev.question_feedback = result["question_feedback"]
     ev.model_used = settings.ollama_eval_model or settings.ollama_model
-    ev.updated_at = datetime.utcnow()
+    ev.updated_at = utcnow()
 
     # Mirror the headline results onto the interview row (columns already exist).
     interview.overall_score = result["overall_score"]
@@ -150,3 +150,20 @@ def run_evaluation(interview_id: str) -> None:
         db.close()
         with _lock:
             _running.discard(interview_id)
+
+
+def resume_unfinished() -> int:
+    """Finish reports left on PENDING by a restart, one at a time. Returns how many."""
+    db = SessionLocal()
+    try:
+        ids = [
+            row.interview_id
+            for row in db.query(InterviewEvaluation)
+            .filter(InterviewEvaluation.status == "PENDING")
+            .order_by(InterviewEvaluation.created_at)
+        ]
+    finally:
+        db.close()
+    for interview_id in ids:
+        run_evaluation(interview_id)
+    return len(ids)

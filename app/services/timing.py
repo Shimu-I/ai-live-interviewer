@@ -3,7 +3,7 @@ Time awareness for a live interview: when to warn the candidate that time is
 nearly up, how much time is left, and the extra instruction the AI interviewer
 receives so its own replies wrap up naturally. Pure functions — no I/O.
 """
-from datetime import datetime
+from app.clock import utcnow
 
 
 def wrap_up_seconds(duration_seconds: int) -> int:
@@ -16,7 +16,7 @@ def remaining_seconds(started_at, duration_seconds: int, now=None) -> int:
     """Seconds left, measured from when the interview actually started."""
     if started_at is None:
         return int(duration_seconds)
-    now = now or datetime.utcnow()
+    now = now or utcnow()
     return max(0, int(duration_seconds - (now - started_at).total_seconds()))
 
 

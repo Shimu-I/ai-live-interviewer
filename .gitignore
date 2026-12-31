@@ -15,3 +15,15 @@ updates/*.zip
 # Downloaded Piper voice models (large; fetched by scripts/setup-local-ai.sh)
 *.onnx
 *.onnx.json
+
+# Local environments and build output
+.venv-*/
+node_modules/
+app/static/dist/
+voices/
+.jwt_secret
+test-results/
+playwright-report/
+
+# Original mockups stay on the PC
+design-references/

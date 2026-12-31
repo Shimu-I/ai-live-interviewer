@@ -7,11 +7,12 @@ Uses the `bcrypt` library directly rather than going through `passlib`.
 that crashes on bcrypt 4.1+ (AttributeError: module 'bcrypt' has no attribute
 '__about__'). Calling bcrypt's own hashpw/checkpw avoids that entirely.
 """
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import bcrypt
 import jwt
 
+from app.clock import utcnow
 from app.config import settings
 
 # bcrypt only uses the first 72 bytes of a password; truncate defensively so
@@ -30,7 +31,7 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 
 def create_access_token(user_id: str) -> str:
-    expire = datetime.utcnow() + timedelta(minutes=settings.access_token_expire_minutes)
+    expire = utcnow() + timedelta(minutes=settings.access_token_expire_minutes)
     payload = {"sub": user_id, "exp": expire}
     return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 

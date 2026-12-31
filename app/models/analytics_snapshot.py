@@ -1,8 +1,8 @@
 import uuid
-from datetime import datetime
 
 from sqlalchemy import Column, String, Integer, Float, DateTime, ForeignKey
 
+from app.clock import utcnow
 from app.database import Base
 
 
@@ -27,4 +27,4 @@ class AnalyticsSnapshot(Base):
     quit_interviews = Column(Integer, default=0)
     average_score = Column(Float, nullable=True)
 
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)

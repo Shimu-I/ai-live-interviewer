@@ -1,8 +1,8 @@
 import uuid
-from datetime import datetime
 
 from sqlalchemy import Column, String, Integer, DateTime, ForeignKey, JSON, Text
 
+from app.clock import utcnow
 from app.database import Base
 
 
@@ -37,5 +37,5 @@ class InterviewEvaluation(Base):
     model_used = Column(String, nullable=True)
     error = Column(Text, nullable=True)
 
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)

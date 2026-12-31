@@ -24,15 +24,15 @@ DURATIONS = [1, 5, 10, 20, 30, 45, 60]
 
 @router.get("/")
 def landing(request: Request, user: User | None = Depends(get_current_user_optional)):
-    return templates.TemplateResponse("landing.html", {"request": request, "user": user})
+    return templates.TemplateResponse(request, "landing.html", {"user": user})
 
 
 @router.get("/setup")
 def setup_page(request: Request, user: User = Depends(get_current_user)):
     return templates.TemplateResponse(
+        request,
         "setup.html",
         {
-            "request": request,
             "user": user,
             "job_roles": JOB_ROLES,
             "experience_levels": EXPERIENCE_LEVELS,
@@ -59,12 +59,12 @@ def interview_live(
         raise HTTPException(status_code=404, detail="Interview not found")
     if interview.status.value in ("COMPLETED", "QUIT", "TIME_EXPIRED"):
         return templates.TemplateResponse(
-            "interview_ready.html", {"request": request, "user": user, "interview": interview}
+            request, "interview_ready.html", {"user": user, "interview": interview}
         )
     return templates.TemplateResponse(
+        request,
         "interview_live.html",
         {
-            "request": request,
             "user": user,
             "interview": interview,
             "wrap_up_seconds": wrap_up_seconds(interview.duration),
